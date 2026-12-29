@@ -119,7 +119,7 @@
 - ה-HTML נוצר בגודל 952 KB (בטווח הצפוי של מדריכי DS23).
 
 ### 5.2 בדיקות runtime (Playwright/Chromium)
-הסקריפט `/tmp/claude-0/s/277409454939/scratchpad/test_psycho.js` בודק:
+סקריפט Playwright headless (שאוחסן מחוץ ל-repo לצורכי בדיקה חד-פעמית) בודק:
 - טעינת הדף.
 - הפעלת JavaScript (`.js-enabled`).
 - מספר השאלות הפעילות (מחזיר 1, כמצופה).
