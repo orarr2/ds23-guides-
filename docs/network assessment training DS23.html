@@ -2256,7 +2256,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <thead><tr><th>רכיב לוגי</th><th>תפקיד</th><th>כיצד זה עובד</th><th>שימושים טיפוסיים</th></tr></thead>
 <tbody>
 <tr><td><b>BGP AS-Path</b></td><td>מסלול הארגונים שחבילה עוברת דרכם.</td><td>כל ASN מוסיף עצמו ל-attribute AS_PATH בכל UPDATE message.</td><td>לראות path: bgp.tools, Hurricane Electric looking glass, RIPE RIS.</td></tr>
-<tr><td><b>iBGP + Route Reflectors</b></td><td>הפצת BGP routes בתוך ASN.</td><td>במקום full-mesh בין כל ה-routers, יש RR שמפיץ.</td><td>כל רשת של ISP גדולה (בזק, סלקום).</td></tr>
+<tr><td><b>iBGP + Route Reflectors</b></td><td>הפצת BGP routes בתוך ASN.</td><td>במקום full-mesh בין כל ה-routers, יש RR שמפיץ.</td><td>כל רשת של ISP גדולה (בזק, HOT).</td></tr>
 <tr><td><b>eBGP</b></td><td>החלפת routes בין ASNs.</td><td>בין peers חיצוניים.</td><td>IXP peering, transit, customer links.</td></tr>
 <tr><td><b>MPLS LSP</b> (Label Switched Path)</td><td>נתיב קבוע מראש בתוך ISP.</td><td>תוויות MPLS מתווספות ל-packet ב-ingress ומוסרות ב-egress. ה-forwarding דרך ה-LSP מהיר (label swap, לא IP lookup).</td><td>חיסכון בכוח עיבוד, QoS, traffic engineering.</td></tr>
 <tr><td><b>VRF</b> (Virtual Routing Forwarding)</td><td>Routing table נפרד בתוך router.</td><td>Multiple virtual routers באותו device.</td><td>MPLS L3VPN - כל לקוח ב-VRF משלו.</td></tr>
