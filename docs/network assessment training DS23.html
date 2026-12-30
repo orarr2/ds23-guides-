@@ -2478,25 +2478,25 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <table class="data-tbl">
 <thead><tr><th>סוג רכיב</th><th>סימנים בתעבורה</th><th>פילטר Wireshark / שיטת זיהוי</th></tr></thead>
 <tbody>
-<tr><td><b>Routers (לפי יצרן)</b></td><td><b>Cisco IOS</b>: Default TTL=255 ב-ICMP TTL-exceeded. SSH banner <code>Cisco-1.25</code>. SNMP sysDescr <code>Cisco IOS</code>. CDP (MAC 01:00:0C:CC:CC:CC). <b>Juniper</b>: SSH banner <code>SSH-2.0-OpenSSH_6.9 PKIX</code> (Junos). <b>MikroTik</b>: SSH banner <code>ROSSH</code>. Winbox port 8291. <b>HP/Aruba</b>: SSH banner <code>HP OfficeConnect</code>.</td><td>Wireshark: <code>icmp.type == 11</code> (TTL-exceeded) - IP source הוא הrouter. <code>cdp</code> לציוד Cisco. <code>snmp</code> סינון.</td></tr>
-<tr><td><b>Firewalls - Perimeter</b></td><td><b>Palo Alto</b>: תגובת SSL עם <code>CN=paloaltonetworks.com</code> או redirect ל-<code>/global-protect/portal</code>. <b>Fortinet FortiGate</b>: HTTP server header <code>xxxxxxxx-xxxxx</code> (מחרוזת ייחודית), SSL cert עם <code>FortiGate</code>. <b>Cisco ASA</b>: HTTP header <code>Server: ASA</code>. <b>Check Point</b>: HTTP redirect ל-<code>/sslvpn/</code>.</td><td>סריקת פורט 443 + ניתוח tls certificates: <code>tls.handshake.extensions_server_name</code>. או דרך crt.sh.</td></tr>
-<tr><td><b>Firewalls - לפי התנהגות</b></td><td>תגובה ל-port scan: Stateful firewalls מחזירים TCP RST אחיד על פורטים סגורים; חלקם משתמשים ב-TCP DROP שקט (שונה בין יצרן ליצרן).</td><td>nmap עם <code>-sS</code> (אקטיבי, דורש רשות). פסיבי: ניתוח של SYN ללא SYN-ACK.</td></tr>
-<tr><td><b>Load Balancers - F5 BIG-IP</b></td><td>Cookie בפורמט <code>BIGipServerPOOL=84124096.0.0000</code> (ה-encoded bytes הם pool member ID). HTTP Server header <code>BigIP</code> לפעמים.</td><td>Wireshark: <code>http.cookie contains "BIGipServer"</code>. הסקיפט <code>bigip-decoder.py</code> מפענח את ה-IP האמיתי של השרת האחורי.</td></tr>
-<tr><td><b>Load Balancers - Citrix NetScaler/ADC</b></td><td>Cookie <code>NSC_WT.corp.local=encoded</code>, <code>NSC_AAAC=</code>. HTTP header <code>X-Citrix-*</code>.</td><td><code>http.cookie contains "NSC_"</code>.</td></tr>
-<tr><td><b>Load Balancers - HAProxy</b></td><td>Cookie <code>SERVERID=s1</code> או <code>SRV=s2</code>. HTTP header <code>Via: 1.1 haproxy</code> במדפסים מסוימים.</td><td><code>http.cookie contains "SERVERID"</code>.</td></tr>
-<tr><td><b>Load Balancers - Nginx upstream</b></td><td>HTTP header <code>X-Upstream-Addr: 10.1.2.3:8080</code> אם מנהל לא כיבה. Server <code>nginx</code>.</td><td>בכל תגובה.</td></tr>
-<tr><td><b>WAFs - Cloudflare</b></td><td>Header <code>cf-ray: 7f1a2b3c4d5e-TLV</code> (TLV=Tel Aviv data center). <code>Server: cloudflare</code>. Cookie <code>__cf_bm</code>, <code>cf_clearance</code>.</td><td><code>http.header contains "cf-ray"</code>.</td></tr>
-<tr><td><b>WAFs - Akamai</b></td><td>Headers <code>X-Akamai-Transformed</code>, <code>X-Akamai-Request-ID</code>. <code>Server: AkamaiGHost</code>. Akamai IP ranges ב-<code>techdocs.akamai.com</code>.</td><td><code>http.server contains "Akamai"</code>.</td></tr>
-<tr><td><b>WAFs - Imperva (Incapsula)</b></td><td>Cookie <code>incap_ses_</code>, <code>visid_incap_</code>. Header <code>X-Iinfo</code>. Challenge page אם קיים חשד.</td><td><code>http.cookie contains "incap"</code>.</td></tr>
-<tr><td><b>WAFs - AWS CloudFront / WAF</b></td><td>Header <code>X-Amz-Cf-Id</code>, <code>X-Amz-Cf-Pop</code>. <code>Server: CloudFront</code>. IP ranges ב-<code>ip-ranges.amazonaws.com</code>.</td><td><code>http.header contains "X-Amz-Cf"</code>.</td></tr>
-<tr><td><b>CDN - Fastly</b></td><td>Header <code>X-Served-By: cache-tlv1234-TLV</code>, <code>X-Fastly-Request-ID</code>. <code>Server: Varnish</code> (Fastly מבוסס על Varnish).</td><td><code>http.header contains "X-Served-By"</code>.</td></tr>
-<tr><td><b>Reverse Proxies - Nginx/Apache/IIS</b></td><td><code>Server: nginx/1.24.0</code>, <code>Server: Apache/2.4.58 (Ubuntu)</code>, <code>Server: Microsoft-IIS/10.0</code>. Headers <code>Via</code>, <code>X-Forwarded-For</code>, <code>X-Real-IP</code>.</td><td>בכל תגובה.</td></tr>
-<tr><td><b>Authoritative DNS vs Recursive</b></td><td>Response עם <code>AA=1</code> (Authoritative Answer) - authoritative. <code>RA=1</code> (Recursion Available) - recursive. NS records של זון מראים מי ה-authoritative.</td><td>Wireshark: <code>dns.flags.authoritative</code>. <code>dig +short NS example.com</code>.</td></tr>
-<tr><td><b>DNS Server - לפי התנהגות</b></td><td><b>BIND</b>: תגובת version TXT. <code>dig @ns1 version.bind TXT CHAOS</code>. <b>Unbound</b>: תגובה שונה. <b>Microsoft DNS</b>: תומך ב-Dynamic Updates של Active Directory. <b>PowerDNS</b>, <b>dnsmasq</b>.</td><td><code>dig version.bind TXT CHAOS @target</code>.</td></tr>
-<tr><td><b>IDS/IPS - Suricata/Snort</b></td><td>לא תמיד שולחים RST; אם כן - ה-TTL ב-RST שונה מהTTL של השרת האמיתי (הרבה פעמים TTL=64 גם אם השרת Linux Windows).</td><td>ניתוח של TCP RST timings ו-TTL.</td></tr>
-<tr><td><b>EDR/XDR - CrowdStrike/SentinelOne/MDE</b></td><td>תקשורת יוצאת של סוכן ל-CDN: <code>ts01-b.cloudsink.net</code> (CrowdStrike), <code>sentinelone.net</code>, <code>login.microsoftonline.com/</code>+<code>wd.microsoft.com</code> (MDE).</td><td><code>dns.qry.name contains "cloudsink" or contains "sentinelone"</code>.</td></tr>
-<tr><td><b>VPN Concentrators</b></td><td><b>Cisco AnyConnect</b>: <code>/CSCOSSLC/config-auth</code>. <b>FortiClient VPN</b>: <code>/remote/login</code>. <b>Palo GlobalProtect</b>: <code>/global-protect/portal</code>. <b>OpenVPN</b>: port 1194 UDP ברירת מחדל. <b>WireGuard</b>: port 51820 UDP, אין handshake גלוי.</td><td>סינון לפי path HTTP או לפי פורט.</td></tr>
-<tr><td><b>IoT devices</b></td><td>תקשורת יוצאת של סוכן ל-cloud של היצרן. דוגמאות: Nest=<code>*.nest.com</code>, Ring=<code>*.ring.com</code>, Philips Hue=<code>*.philips-hue.com</code>, Xiaomi IoT=<code>*.mi.com</code>, TP-Link=<code>*.tplinkcloud.com</code>, Samsung SmartThings=<code>*.smartthings.com</code>.</td><td><code>dns.qry.name</code> סינון.</td></tr>
+<tr><td><b>Routers - נתבים (לפי יצרן)</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">מכשירי רשת שמעבירים חבילות בין רשתות שונות לפי טבלת ניתוב. יצרנים מובילים: Cisco, Juniper, MikroTik, HP/Aruba - כל אחד עם banner וחתימת פרוטוקולים ייחודית.</div></td><td><b>Cisco IOS</b>: Default TTL=255 ב-ICMP TTL-exceeded. SSH banner <code>Cisco-1.25</code>. SNMP sysDescr <code>Cisco IOS</code>. CDP (MAC 01:00:0C:CC:CC:CC). <b>Juniper</b>: SSH banner <code>SSH-2.0-OpenSSH_6.9 PKIX</code> (Junos). <b>MikroTik</b>: SSH banner <code>ROSSH</code>. Winbox port 8291. <b>HP/Aruba</b>: SSH banner <code>HP OfficeConnect</code>.</td><td>Wireshark: <code>icmp.type == 11</code> (TTL-exceeded) - IP source הוא הrouter. <code>cdp</code> לציוד Cisco. <code>snmp</code> סינון.</td></tr>
+<tr><td><b>Firewalls - חומות-אש היקפיות</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">מגנות על הגבול בין הרשת הארגונית לאינטרנט. סוננות traffic יוצא ונכנס לפי כללים. יצרנים: Palo Alto, Fortinet FortiGate, Cisco ASA, Check Point.</div></td><td><b>Palo Alto</b>: תגובת SSL עם <code>CN=paloaltonetworks.com</code> או redirect ל-<code>/global-protect/portal</code>. <b>Fortinet FortiGate</b>: HTTP server header <code>xxxxxxxx-xxxxx</code> (מחרוזת ייחודית), SSL cert עם <code>FortiGate</code>. <b>Cisco ASA</b>: HTTP header <code>Server: ASA</code>. <b>Check Point</b>: HTTP redirect ל-<code>/sslvpn/</code>.</td><td>סריקת פורט 443 + ניתוח tls certificates: <code>tls.handshake.extensions_server_name</code>. או דרך crt.sh.</td></tr>
+<tr><td><b>Firewalls - זיהוי לפי התנהגות</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">אם ה-banner לא חושף את היצרן, אפשר לזהות firewall לפי האופן שהוא מגיב לחבילות (הפסקת TCP, שליחת RST, השלכת SYN).</div></td><td>תגובה ל-port scan: Stateful firewalls מחזירים TCP RST אחיד על פורטים סגורים; חלקם משתמשים ב-TCP DROP שקט (שונה בין יצרן ליצרן).</td><td>nmap עם <code>-sS</code> (אקטיבי, דורש רשות). פסיבי: ניתוח של SYN ללא SYN-ACK.</td></tr>
+<tr><td><b>Load Balancer - F5 BIG-IP (מאזן עומסים)</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">מכשיר/תוכנה שמחלק/ת traffic בין מספר שרתים אחוריים כדי למנוע עומס ולהבטיח זמינות. F5 BIG-IP הוא המוביל בשוק הארגוני.</div></td><td>Cookie בפורמט <code>BIGipServerPOOL=84124096.0.0000</code> (ה-encoded bytes הם pool member ID). HTTP Server header <code>BigIP</code> לפעמים.</td><td>Wireshark: <code>http.cookie contains "BIGipServer"</code>. הסקיפט <code>bigip-decoder.py</code> מפענח את ה-IP האמיתי של השרת האחורי.</td></tr>
+<tr><td><b>Load Balancer - Citrix NetScaler/ADC</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">מאזן עומסים של Citrix (ADC = Application Delivery Controller). נפוץ בארגונים עם Citrix VDI/XenApp.</div></td><td>Cookie <code>NSC_WT.corp.local=encoded</code>, <code>NSC_AAAC=</code>. HTTP header <code>X-Citrix-*</code>.</td><td><code>http.cookie contains "NSC_"</code>.</td></tr>
+<tr><td><b>Load Balancer - HAProxy (קוד פתוח)</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">מאזן עומסים פתוח ובינר, פופולרי מאוד בסטרטאפים ובענן. ביצועים גבוהים, בעיקר ל-HTTP/TCP.</div></td><td>Cookie <code>SERVERID=s1</code> או <code>SRV=s2</code>. HTTP header <code>Via: 1.1 haproxy</code> במדפסים מסוימים.</td><td><code>http.cookie contains "SERVERID"</code>.</td></tr>
+<tr><td><b>Load Balancer - Nginx upstream</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">שימוש ב-Nginx (שרת web/reverse proxy פופולרי) כמאזן עומסים דרך הגדרת upstream. חינמי, גמיש.</div></td><td>HTTP header <code>X-Upstream-Addr: 10.1.2.3:8080</code> אם מנהל לא כיבה. Server <code>nginx</code>.</td><td>בכל תגובה.</td></tr>
+<tr><td><b>WAF - Cloudflare (חומת-אש אפליקטיבית)</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">WAF (Web Application Firewall) מגן על אפליקציות web מפני SQL injection, XSS, DDoS. Cloudflare מספק גם CDN וגם WAF בענן.</div></td><td>Header <code>cf-ray: 7f1a2b3c4d5e-TLV</code> (TLV=Tel Aviv data center). <code>Server: cloudflare</code>. Cookie <code>__cf_bm</code>, <code>cf_clearance</code>.</td><td><code>http.header contains "cf-ray"</code>.</td></tr>
+<tr><td><b>WAF - Akamai</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">פלטפורמת CDN+WAF ותיקה, חזקה בבנקים, חברות מדיה וארגוני enterprise. ייחודית בכיסוי גאוגרפי רחב (300,000+ שרתים).</div></td><td>Headers <code>X-Akamai-Transformed</code>, <code>X-Akamai-Request-ID</code>. <code>Server: AkamaiGHost</code>. Akamai IP ranges ב-<code>techdocs.akamai.com</code>.</td><td><code>http.server contains "Akamai"</code>.</td></tr>
+<tr><td><b>WAF - Imperva (Incapsula)</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">WAF/DDoS protection ישראלי במקורו (נקנה ע"י Thoma Bravo). חזק בהגנה על מסדי נתונים ואפליקציות.</div></td><td>Cookie <code>incap_ses_</code>, <code>visid_incap_</code>. Header <code>X-Iinfo</code>. Challenge page אם קיים חשד.</td><td><code>http.cookie contains "incap"</code>.</td></tr>
+<tr><td><b>WAF - AWS CloudFront / AWS WAF</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">השילוב של CDN (CloudFront) + WAF (AWS WAF) של אמזון. אינטגרציה טבעית עם S3, EC2, Lambda.</div></td><td>Header <code>X-Amz-Cf-Id</code>, <code>X-Amz-Cf-Pop</code>. <code>Server: CloudFront</code>. IP ranges ב-<code>ip-ranges.amazonaws.com</code>.</td><td><code>http.header contains "X-Amz-Cf"</code>.</td></tr>
+<tr><td><b>CDN - Fastly (רשת הפצת תוכן)</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">CDN (Content Delivery Network) - רשת שרתים מפוזרת גאוגרפית שמשרתת תוכן מקרוב למשתמש, להאצת טעינה. Fastly נפוץ באתרי חדשות ו-SaaS.</div></td><td>Header <code>X-Served-By: cache-tlv1234-TLV</code>, <code>X-Fastly-Request-ID</code>. <code>Server: Varnish</code> (Fastly מבוסס על Varnish).</td><td><code>http.header contains "X-Served-By"</code>.</td></tr>
+<tr><td><b>Reverse Proxy - פרוקסי הפוך</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">שרת שמקבל בקשות מבחוץ ומעביר אותן לשרתים הפנימיים (הפוך מ-proxy רגיל). משמש להסתרת מבנה פנימי, SSL termination, caching.</div></td><td><code>Server: nginx/1.24.0</code>, <code>Server: Apache/2.4.58 (Ubuntu)</code>, <code>Server: Microsoft-IIS/10.0</code>. Headers <code>Via</code>, <code>X-Forwarded-For</code>, <code>X-Real-IP</code>.</td><td>בכל תגובה.</td></tr>
+<tr><td><b>שרתי DNS - Authoritative לעומת Recursive</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">Authoritative DNS מחזיק את הרשומות האמיתיות של דומיין (למשל <code>ns1.example.com</code>). Recursive DNS שואל authoritative שרתים בשביל הלקוח (למשל 8.8.8.8 של Google).</div></td><td>Response עם <code>AA=1</code> (Authoritative Answer) - authoritative. <code>RA=1</code> (Recursion Available) - recursive. NS records של זון מראים מי ה-authoritative.</td><td>Wireshark: <code>dns.flags.authoritative</code>. <code>dig +short NS example.com</code>.</td></tr>
+<tr><td><b>זיהוי שרת DNS - לפי התנהגות</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">אם banner לא חושף את הסוג (BIND, Microsoft, Unbound, PowerDNS), אפשר לזהות דרך התנהגות ברורה (רקורסיה, cache poisoning resistance, response times).</div></td><td><b>BIND</b>: תגובת version TXT. <code>dig @ns1 version.bind TXT CHAOS</code>. <b>Unbound</b>: תגובה שונה. <b>Microsoft DNS</b>: תומך ב-Dynamic Updates של Active Directory. <b>PowerDNS</b>, <b>dnsmasq</b>.</td><td><code>dig version.bind TXT CHAOS @target</code>.</td></tr>
+<tr><td><b>IDS/IPS - מערכות זיהוי/חסימת חדירה</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">IDS (Intrusion Detection System) מזהה פעולות חשודות ברשת ומתריע. IPS (Prevention) גם חוסם. Suricata ו-Snort הם הפתרונות הפתוחים המובילים.</div></td><td>לא תמיד שולחים RST; אם כן - ה-TTL ב-RST שונה מהTTL של השרת האמיתי (הרבה פעמים TTL=64 גם אם השרת Linux Windows).</td><td>ניתוח של TCP RST timings ו-TTL.</td></tr>
+<tr><td><b>EDR/XDR - הגנה על תחנות קצה ושרתים</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">EDR (Endpoint Detection &amp; Response) = סוכן על כל תחנה/שרת שמנטר התנהגות ומגיב. XDR מרחיב לרשת, זהויות וענן. מובילים: CrowdStrike Falcon, SentinelOne, Microsoft Defender for Endpoint (MDE).</div></td><td>תקשורת יוצאת של סוכן ל-CDN: <code>ts01-b.cloudsink.net</code> (CrowdStrike), <code>sentinelone.net</code>, <code>login.microsoftonline.com/</code>+<code>wd.microsoft.com</code> (MDE).</td><td><code>dns.qry.name contains "cloudsink" or contains "sentinelone"</code>.</td></tr>
+<tr><td><b>VPN Concentrators - מרכזי VPN</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">שרתים שמנהלים חיבורי VPN מרוחקים של עובדים (IPsec, SSL-VPN). דוגמאות: Cisco AnyConnect, FortiClient, Palo GlobalProtect, OpenVPN, WireGuard.</div></td><td><b>Cisco AnyConnect</b>: <code>/CSCOSSLC/config-auth</code>. <b>FortiClient VPN</b>: <code>/remote/login</code>. <b>Palo GlobalProtect</b>: <code>/global-protect/portal</code>. <b>OpenVPN</b>: port 1194 UDP ברירת מחדל. <b>WireGuard</b>: port 51820 UDP, אין handshake גלוי.</td><td>סינון לפי path HTTP או לפי פורט.</td></tr>
+<tr><td><b>IoT devices - מכשירי אינטרנט של הדברים</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">מכשירים חכמים ברשת: מצלמות IP, רמקולי Alexa/Google, תרמוסטטים חכמים (Nest), נורות חכמות (Philips Hue), מדפסות, חיישנים תעשייתיים.</div></td><td>תקשורת יוצאת של סוכן ל-cloud של היצרן. דוגמאות: Nest=<code>*.nest.com</code>, Ring=<code>*.ring.com</code>, Philips Hue=<code>*.philips-hue.com</code>, Xiaomi IoT=<code>*.mi.com</code>, TP-Link=<code>*.tplinkcloud.com</code>, Samsung SmartThings=<code>*.smartthings.com</code>.</td><td><code>dns.qry.name</code> סינון.</td></tr>
 </tbody>
 </table>
 
@@ -2509,16 +2509,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <li>TTL של תגובות שנראות קורלטיביות עם זה - הפסקולט נגמר 3 hops מהCloudflare PoP.</li>
 <li>Response header <code>X-Powered-By: ASP.NET</code> - האפליקציה היא IIS/ASP.NET מאחורי כל זה.</li>
 </ul>
-<p>מסקנה: ארכיטקטורה של Cloudflare (edge) ← F5 BIG-IP (internal LB) ← IIS pool. כעת אתה יודע מה יש בטופולוגיה הלוגית של הארגון בלי לגעת במערכות שלהם.</p></div></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">6 משימות ניתוח של pcap</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>תרגול מסכם לפרק:</b> קיבלת pcap קצר של תעבורה יוצאת מרשת של ארגון בינוני (120 מכשירים). מצא:</p>
-<ol>
-<li>כמה מערכות הפעלה שונות ברשת? לפי אילו fingerprints הגעת למסקנה?</li>
-<li>איזה יצרנים יש בכרטיסי הרשת? מה זה אומר על הארגון (רק Dell? רק Lenovo? מעורב? או יש גם Raspberry Pi/IoT?)</li>
-<li>מצא לפחות 3 שמות משתמשים שדלפו בתעבורה. באיזה פרוטוקולים?</li>
-<li>איזה LB או WAF מגן על השרתים? איזה rules לעקוף אותו?</li>
-<li>איזה EDR/XDR רץ במכשירים? איך זיהית?</li>
-<li>האם יש קשר לcloud (AWS/Azure/GCP)? איזה שירותים? לפי אילו headers או SNI?</li>
-</ol>
-<p>המלצה: מלא טבלת inventory באקסל לפי התבנית מפרק עקרונות - שורה למכשיר/שרת, עמודות MAC/OUI/OS/user/services/components. סיימת? השווה לפתרון שלך בפרק מקרי הבוחן.</p></div></details></div><div class="box ml"><div class="box-title">המחסנית מקצה לקצה</div><div><p>פרק זה בונה את הידע הטכני הדרוש כדי להתמודד עם שאלת מבחן על רשת סלולר ישראלית - בעיקר מנקודת מבט של Security Architect או Network Architect שצריך להסביר אילו רכיבים יש, איך האיתות עובד, ומה הפגיעויות הטיפוסיות. הדוגמה המרכזית היא <b>סלקום (Cellcom Israel Ltd)</b>, שמניותיה נסחרות בבורסה בת"א ובנאסד"ק (TASE: CEL, NYSE: CEL), אבל אותם עקרונות חלים גם על פרטנר, HOT Mobile, הוט אינטרנשיונל ועל כל מפעיל טלקום בעולם.</p>
+<p>מסקנה: ארכיטקטורה של Cloudflare (edge) ← F5 BIG-IP (internal LB) ← IIS pool. כעת אתה יודע מה יש בטופולוגיה הלוגית של הארגון בלי לגעת במערכות שלהם.</p></div></div><div class="box ml"><div class="box-title">המחסנית מקצה לקצה</div><div><p>פרק זה בונה את הידע הטכני הדרוש כדי להתמודד עם שאלת מבחן על רשת סלולר ישראלית - בעיקר מנקודת מבט של Security Architect או Network Architect שצריך להסביר אילו רכיבים יש, איך האיתות עובד, ומה הפגיעויות הטיפוסיות. הדוגמה המרכזית היא <b>סלקום (Cellcom Israel Ltd)</b>, שמניותיה נסחרות בבורסה בת"א ובנאסד"ק (TASE: CEL, NYSE: CEL), אבל אותם עקרונות חלים גם על פרטנר, HOT Mobile, הוט אינטרנשיונל ועל כל מפעיל טלקום בעולם.</p>
 <p>המחסנית בנויה שכבה-על-שכבה: Radio Access Network (RAN) → Transmission (backhaul) → Core → Interconnect. כל דור (2G/3G/4G/5G) שינה את הרכיבים אבל שמר על הארכיטקטורה הכללית. ישראל בפועל רצה בדורות 4G LTE + 5G NSA + 5G SA, עם 2G/3G שבהמשך הדרגתי לכיבוי (sunset).</p>
 <p><b>הגדרות משפטיות חשובות:</b> רשת סלולר ציבורית מוגדרת ב<b>חוק התקשורת (בזק ושידורים) התשמ"ב-1982</b>, הרישיון של מפעיל הוא מסמך פומבי (נמצא באתר משרד התקשורת). ההאזנה לתעבורת המנויים אסורה לפי <b>חוק האזנת סתר 1979</b>, למעט במסגרת Lawful Interception עם צו שופט לפי <b>חוק סדר הדין הפלילי</b>.</p></div></div><div class="box ml"><div class="box-title">קבוצת סלקום - רקע תאגידי פומבי</div><div><p><b>סלקום ישראל בע"מ</b> הוקמה ב-1994, זוכת הזיכיון השני בישראל לאחר פלאפון. הנהלתה בפתח תקווה. מידע תאגידי פומבי:</p>
 
@@ -2816,51 +2807,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <li>הHL: 20-30 ms (Netflix CDN קרוב) או 100+ ms (אם ה-content לא קאש וצריך origin).</li>
 </ol>
 
-<p><b>דוגמה של traffic engineering:</b> Bezeq רוצה לשפר חוויית הלקוחות ל-YouTube. פותחת peering ישיר עם Google ב-IsraelDix. BGP prefer local policy מעדיף AS-Path קצר - AS8551 → AS15169 (Google). לפני ה-peering, התעבורה עברה דרך NTT (AS2914) או Cogent (AS174) - 3-4 hops נוספים.</p></div></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">Case study + תרגול מעשי</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>Mapping exercise - מעבר ממה שרואים לוגית למה שקורה פיזית.</b> ניקח case study: קיבלת pcap של תעבורה מישראל ל-AWS N. Virginia. יש בו:</p>
-
-<ul>
-<li>MTR output מראה: ISP שלי (AS8551 Bezeq International) → AS174 (Cogent) → AS16509 (Amazon).</li>
-<li>Latency: hop1=1ms, hop2=3ms, hop3=85ms, hop4=86ms, hop5=86ms (AWS).</li>
-<li>TraceRoute geolocation: hop3 ב-London, hop4 ב-Virginia.</li>
-</ul>
-
-<p><b>פענוח פיזי:</b></p>
-<ol>
-<li>מהבית שלך → PoP של בזק בגוש דן (fiber FTTH או כבל נחושת).</li>
-<li>PoP → Backbone של בזק אינטרנשיונל, ל-landing station בחיפה.</li>
-<li>Landing station חיפה → כבל ימי (לדוגמה EIG או MedNautilus) ליבשת → PoP של Cogent במפרץ מרסיי או מילאנו → באירופה אל לונדון (hop3).</li>
-<li>לונדון → כבל טרנס-אטלנטי (AEConnect, Grace Hopper, Marea) → ניו יורק → Virginia (hop4-5).</li>
-<li>סה"כ מרחק פיזי ~10,000 ק"מ. Speed of light ב-fiber = 200,000 ק"מ/שנייה. מינימום latency תאורטי = 10,000/200,000 = 50 ms חד כיווני, או 100 ms RTT. המדידה שלך 85 ms RTT = optimized קטן יותר בגלל נתיב ישיר ו-cables עם index of refraction קטן.</li>
-</ol>
-
-<p><b>פענוח לוגי:</b></p>
-<ol>
-<li>BGP AS-Path: 8551 → 174 → 16509 (3 ASes).</li>
-<li>Bezeq International משתמש ב-Cogent (AS174) כ-transit לAmazon.</li>
-<li>Amazon פרסם את ה-prefix באיזור us-east-1 כ-anycast עם AS16509.</li>
-<li>ה-IGP בתוך Bezeq (IS-IS לרוב) בחר נתיב ל-border router עם ה-Cogent peering.</li>
-<li>Cogent routed דרך IP backbone שלה (MPLS? SR? זה פנימי).</li>
-</ol>
-
-<p><b>מה שארכיטקט רוצה לבדוק:</b></p>
-<ul>
-<li><b>Resilience</b>: אם ה-link של Cogent נופל - האם Bezeq International יש ל-backup transit (כן, לרוב NTT, Lumen, Telia)?</li>
-<li><b>Jurisdiction</b>: תעבורה שעוברת UK - לכפוף ל-UK law. חשוב לארגונים עם רגולציה.</li>
-<li><b>Latency anomaly</b>: אם hop3 היה 150ms במקום 85 - אולי יש congestion או BGP suboptimal.</li>
-<li><b>Peering alternative</b>: האם קיים direct peering Bezeq-Amazon דרך AWS Direct Connect במיקום מסוים (למשל Marseille)? זה יחסוך hop ו-latency.</li>
-</ul>
-
-<p><b>כלים לחקירה:</b> <code>mtr --report-wide target</code>, <code>traceroute -A target</code>, <code>bgp.tools/looking-glass</code>, <code>peeringdb.com/net/XXX</code>, <code>stat.ripe.net/data/looking-glass</code>, <code>radar.cloudflare.com/traffic</code>.</p>
-
-<p><b>תרגול מסכם לפרק:</b></p>
-<ol>
-<li>בחר יעד באינטרנט (אתר ישראלי, אתר אמריקאי, אתר סיני, אתר רוסי).</li>
-<li>הרץ <code>mtr --report</code> ושמור את הפלט.</li>
-<li>לכל hop - זהה את ה-ASN (bgp.tools) ואת המיקום הגיאוגרפי (RIPE Atlas probes, geofeed, לעיתים סוף הfqdn של ה-hop).</li>
-<li>שרטט דיאגרמה עם פיזי + לוגי - קווים מקבילים שמראים מה עובר בכל שכבה.</li>
-<li>הוסף ליד כל hop את ה-latency.</li>
-<li>אם הגיוני גיאוגרפית = נתיב יעיל. אם לא (לדוגמה: תעבורה מישראל לישראל שעוברת אירופה) - מצב של routing suboptimal, שווה לבדוק.</li>
-</ol></div></details></div><div class="box ml"><div class="box-title">7 קטגוריות של כלי OSINT פסיביים</div><div><p>פרק זה הוא הסבר תיאורטי של תוכנות OSINT אזרחיות (Open Source Intelligence) - מה כל אחת עושה, איזה מידע היא מגלה, איך להשתמש בה ברמה המושגית. <b>אין כאן תרגול מעשי</b> - חלק מהכלים דורשים מנוי בתשלום, חלק דורשים API keys של ארגון, וחלק יעילים רק עם ידע הקשרי מוקדם. לעתים גם ברמת ה-rate limiting של ה-free tier - אי אפשר לעשות משהו רציני.</p>
+<p><b>דוגמה של traffic engineering:</b> Bezeq רוצה לשפר חוויית הלקוחות ל-YouTube. פותחת peering ישיר עם Google ב-IsraelDix. BGP prefer local policy מעדיף AS-Path קצר - AS8551 → AS15169 (Google). לפני ה-peering, התעבורה עברה דרך NTT (AS2914) או Cogent (AS174) - 3-4 hops נוספים.</p></div></div><div class="box ml"><div class="box-title">7 קטגוריות של כלי OSINT פסיביים</div><div><p>פרק זה הוא הסבר תיאורטי של תוכנות OSINT אזרחיות (Open Source Intelligence) - מה כל אחת עושה, איזה מידע היא מגלה, איך להשתמש בה ברמה המושגית. <b>אין כאן תרגול מעשי</b> - חלק מהכלים דורשים מנוי בתשלום, חלק דורשים API keys של ארגון, וחלק יעילים רק עם ידע הקשרי מוקדם. לעתים גם ברמת ה-rate limiting של ה-free tier - אי אפשר לעשות משהו רציני.</p>
 <p>כל הכלים בפרק הם <b>פסיביים</b> - הם משתמשים במידע שכבר פורסם ברחבי האינטרנט. הם לא תוקפים את היעד.</p>
 <p>הסדר בפרק הוא לפי קטגוריה - לכל קטגוריה יש 3-7 כלים טיפוסיים. בוחרים כלי אחד מכל קטגוריה לעבודה אמיתית.</p></div></div><div class="box ml"><div class="box-title">Shodan, Censys, ZoomEye, FOFA, Netlas, BinaryEdge, LeakIX</div><div><p><b>קטגוריה 1: מנועי חיפוש של ציוד מחובר לאינטרנט (Internet-wide scanners).</b> אלה הכלים המפורסמים ביותר. הם סורקים את כל IPv4 (וחלק מ-IPv6) באופן קבוע, מתעדים פתיחת פורטים, banners, certificates. מאגרים היסטוריים שהולכים שנים אחורה.</p>
 
@@ -5273,7 +5220,60 @@ BGP hijacking הוא התקפה שבה תוקף מכריז (announce) ש-ASN ש�
 <p><b>המסוכנות המיוחדת:</b> אין צורך להיכנס פיזית ל-DC. לא צריך הרשאת Admin מקומית על DC. מספיקה הרשאה אחת ברמת האובייקט של הדומיין (שיכולה להיות מוענקת בטעות למשתמש או קבוצה). ואין על זה monitoring טבעי - replication תקין וזיופי נראים זהים.</p>
 <p><b>הגנה:</b> לבדוק מי מחזיק ב-"Replicate Directory Changes" ו-"Replicate Directory Changes All" ולהגביל רק ל-DCs. מעקב אחרי תעבורת MS-DRSR שמקורה לא מ-DC מוכר.</p>
 </div></details>
-</div></div></section>
+</div></div><div class="box ml"><div class="box-title">תרגילי יישום מהפרק התיאורטי</div><div><p>שני התרגילים הבאים הועברו מהפרק התיאורטי לכאן, במקום הטבעי שלהם. הם מסכמים את יכולות הזיהוי (pcap analysis + case study עם ASN/BGP).</p><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">6 משימות ניתוח של pcap</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>תרגול מסכם לפרק:</b> קיבלת pcap קצר של תעבורה יוצאת מרשת של ארגון בינוני (120 מכשירים). מצא:</p>
+<ol>
+<li>כמה מערכות הפעלה שונות ברשת? לפי אילו fingerprints הגעת למסקנה?</li>
+<li>איזה יצרנים יש בכרטיסי הרשת? מה זה אומר על הארגון (רק Dell? רק Lenovo? מעורב? או יש גם Raspberry Pi/IoT?)</li>
+<li>מצא לפחות 3 שמות משתמשים שדלפו בתעבורה. באיזה פרוטוקולים?</li>
+<li>איזה LB או WAF מגן על השרתים? איזה rules לעקוף אותו?</li>
+<li>איזה EDR/XDR רץ במכשירים? איך זיהית?</li>
+<li>האם יש קשר לcloud (AWS/Azure/GCP)? איזה שירותים? לפי אילו headers או SNI?</li>
+</ol>
+<p>המלצה: מלא טבלת inventory באקסל לפי התבנית מפרק עקרונות - שורה למכשיר/שרת, עמודות MAC/OUI/OS/user/services/components. סיימת? השווה לפתרון שלך בפרק מקרי הבוחן.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">Case study + תרגול מעשי</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>Mapping exercise - מעבר ממה שרואים לוגית למה שקורה פיזית.</b> ניקח case study: קיבלת pcap של תעבורה מישראל ל-AWS N. Virginia. יש בו:</p>
+
+<ul>
+<li>MTR output מראה: ISP שלי (AS8551 Bezeq International) → AS174 (Cogent) → AS16509 (Amazon).</li>
+<li>Latency: hop1=1ms, hop2=3ms, hop3=85ms, hop4=86ms, hop5=86ms (AWS).</li>
+<li>TraceRoute geolocation: hop3 ב-London, hop4 ב-Virginia.</li>
+</ul>
+
+<p><b>פענוח פיזי:</b></p>
+<ol>
+<li>מהבית שלך → PoP של בזק בגוש דן (fiber FTTH או כבל נחושת).</li>
+<li>PoP → Backbone של בזק אינטרנשיונל, ל-landing station בחיפה.</li>
+<li>Landing station חיפה → כבל ימי (לדוגמה EIG או MedNautilus) ליבשת → PoP של Cogent במפרץ מרסיי או מילאנו → באירופה אל לונדון (hop3).</li>
+<li>לונדון → כבל טרנס-אטלנטי (AEConnect, Grace Hopper, Marea) → ניו יורק → Virginia (hop4-5).</li>
+<li>סה"כ מרחק פיזי ~10,000 ק"מ. Speed of light ב-fiber = 200,000 ק"מ/שנייה. מינימום latency תאורטי = 10,000/200,000 = 50 ms חד כיווני, או 100 ms RTT. המדידה שלך 85 ms RTT = optimized קטן יותר בגלל נתיב ישיר ו-cables עם index of refraction קטן.</li>
+</ol>
+
+<p><b>פענוח לוגי:</b></p>
+<ol>
+<li>BGP AS-Path: 8551 → 174 → 16509 (3 ASes).</li>
+<li>Bezeq International משתמש ב-Cogent (AS174) כ-transit לAmazon.</li>
+<li>Amazon פרסם את ה-prefix באיזור us-east-1 כ-anycast עם AS16509.</li>
+<li>ה-IGP בתוך Bezeq (IS-IS לרוב) בחר נתיב ל-border router עם ה-Cogent peering.</li>
+<li>Cogent routed דרך IP backbone שלה (MPLS? SR? זה פנימי).</li>
+</ol>
+
+<p><b>מה שארכיטקט רוצה לבדוק:</b></p>
+<ul>
+<li><b>Resilience</b>: אם ה-link של Cogent נופל - האם Bezeq International יש ל-backup transit (כן, לרוב NTT, Lumen, Telia)?</li>
+<li><b>Jurisdiction</b>: תעבורה שעוברת UK - לכפוף ל-UK law. חשוב לארגונים עם רגולציה.</li>
+<li><b>Latency anomaly</b>: אם hop3 היה 150ms במקום 85 - אולי יש congestion או BGP suboptimal.</li>
+<li><b>Peering alternative</b>: האם קיים direct peering Bezeq-Amazon דרך AWS Direct Connect במיקום מסוים (למשל Marseille)? זה יחסוך hop ו-latency.</li>
+</ul>
+
+<p><b>כלים לחקירה:</b> <code>mtr --report-wide target</code>, <code>traceroute -A target</code>, <code>bgp.tools/looking-glass</code>, <code>peeringdb.com/net/XXX</code>, <code>stat.ripe.net/data/looking-glass</code>, <code>radar.cloudflare.com/traffic</code>.</p>
+
+<p><b>תרגול מסכם לפרק:</b></p>
+<ol>
+<li>בחר יעד באינטרנט (אתר ישראלי, אתר אמריקאי, אתר סיני, אתר רוסי).</li>
+<li>הרץ <code>mtr --report</code> ושמור את הפלט.</li>
+<li>לכל hop - זהה את ה-ASN (bgp.tools) ואת המיקום הגיאוגרפי (RIPE Atlas probes, geofeed, לעיתים סוף הfqdn של ה-hop).</li>
+<li>שרטט דיאגרמה עם פיזי + לוגי - קווים מקבילים שמראים מה עובר בכל שכבה.</li>
+<li>הוסף ליד כל hop את ה-latency.</li>
+<li>אם הגיוני גיאוגרפית = נתיב יעיל. אם לא (לדוגמה: תעבורה מישראל לישראל שעוברת אירופה) - מצב של routing suboptimal, שווה לבדוק.</li>
+</ol></div></details></div></div></div></section>
 <section class="slide" data-idx="4" data-layer="4" id="s4"><div class="layer-context"><span class="layer-name">ארגז כלים ותוכנית חקירה</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>ארגז כלים אזרחיים + תוכנית חקירה לדוגמה לפי MITRE</h2><span class="en-name">Civilian tools catalog + example MITRE investigation plan</span></div><div class="box ml"><div class="box-title">ארגז כלים אזרחיים למיפוי, זיהוי ותקיפה (מסודר לפי טקטיקת ATT&amp;CK)</div><div><p><b>הערה חשובה לפני:</b> כל הכלים ברשימה הם dual-use - משמשים גם במתגוננים (Red Team פנימי, פורנזיקה, pen-testing מבוקר) וגם בתוקפים. הפעלה של כל כלי אקטיבי (סריקה, Fuzzing, brute force, exploitation) מחייבת <b>אישור בכתב של בעל הנכס</b> (Rules of Engagement - ROE), אחרת זו עבירה פלילית לפי חוק המחשבים 1995. הרשימה נועדה להכרה מקצועית לראיונות ולעבודה במסגרת מורשית בלבד.</p>
 
 <p><b>Reconnaissance (טקטיקה 1) - מיפוי פסיבי של הארגון מבחוץ, בלי לגעת בו:</b></p>
