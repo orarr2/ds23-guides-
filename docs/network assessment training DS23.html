@@ -205,8 +205,37 @@ footer.bottomnav {
 .dot.passed { background: var(--accent-light); color: var(--accent); }
 
 /* AI guide entries */
-.meta-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-.meta-table tr td { padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+/* Inline code - isolate LTR fragments from surrounding RTL Hebrew flow */
+code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  background: #F3F4F6;
+  color: #B91C1C;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.92em;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: baseline;
+  line-height: 1.4;
+  margin: 0 2px;
+}
+.code-block code, pre code { white-space: pre; display: block; background: transparent; color: inherit; padding: 0; margin: 0; }
+/* Dark mode support */
+[data-theme="dark"] code { background: #1F2937; color: #F87171; }
+/* Tables with mixed Hebrew/English: let lines wrap at natural word boundaries,
+   not mid-word, and keep code tokens together */
+.meta-table td, .meta-table th {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  line-height: 1.6;
+}
+.meta-table td b, .meta-table th b { unicode-bidi: isolate; }
+
+.meta-table { width: 100%; border-collapse: collapse; margin: 12px 0; table-layout: auto; }
+.meta-table tr td { padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
 .meta-table tr td.k { background: #EFF6FF; color: var(--muted); font-weight: 600; width: 32%; }
 
 @media (max-width: 720px) {
