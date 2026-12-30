@@ -1774,6 +1774,75 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <tr><td>Password audit</td><td><b>DSInternals</b></td><td>בדיקה אם hashes מ-NTDS.dit מופיעים בדליפות ידועות.</td></tr>
 </tbody>
 </table>
+</div></div><div class="box ml"><div class="box-title">Active Directory - המערכת, זרימת ההתחברות, ותקיפות מפתח</div><div><p><b>מה זה Active Directory (AD).</b> שירות ספריה מרכזי של Microsoft שמנהל את כל הזהויות והמשאבים ברשת ארגונית Windows: משתמשים, מחשבים, קבוצות, הרשאות, מדיניות, מדפסות, חשבונות שירות ושאר נכסים. הוא מקור האמת היחיד לשאלות "מי קיים בארגון, מה הסיסמה שלו, לאילו קבוצות הוא שייך, לאילו משאבים מורשה להיכנס". רוב הארגונים הגדולים (בנקים, ממשלה, תעשייה) בנויים סביבו ולכן בראיונות לתפקידי Network/Security Engineer/Architect מצפים הבנה מעמיקה.</p>
+
+<p><b>ההיררכיה:</b> <b>Forest</b> (יחידת האבטחה העליונה; מכיל דומיין אחד או יותר) ← <b>Domain</b> (יחידת ניהול; לדוגמה <code>corp.example.com</code>) ← <b>OU - Organizational Unit</b> (תת-קיבוץ של אובייקטים לפי מחלקה או מיקום) ← <b>Objects</b> (Users, Computers, Groups, Service Accounts, GPOs).</p>
+
+<p><b>Domain Controller (DC).</b> השרת שמחזיק את מסד הנתונים של AD (קובץ <code>NTDS.dit</code>, מוצפן ב-System Key). מריץ את שירות AD DS (Directory Services). בכל דומיין יש לפחות 2 DCs ליתירות. <b>פריצה ל-DC = שליטה בכל הדומיין</b> - זהו היעד העליון של כל תוקף בארגון Windows. דוגמה ל-FQDN: <code>dc01.corp.example.com</code>, נגיש בפורטים 88 (Kerberos), 389/636 (LDAP/LDAPS), 445 (SMB), 53 (DNS), 464 (kpasswd).</p>
+
+<p><b>מה באמת קורה בבוקר כשעובד מקליד שם משתמש וסיסמה - שלב אחר שלב (זהו הפרוטוקול Kerberos v5):</b></p>
+<ol>
+<li>העובד מקליד <code>john@corp.local</code> + <code>Password123!</code> במסך ה-login של Windows.</li>
+<li><b>תחנת הקצה אינה שולחת את הסיסמה ברשת.</b> היא מחשבת NT hash (MD4) של הסיסמה בזיכרון.</li>
+<li>היא בונה חותם זמן נוכחי (timestamp) ומצפינה אותו ב-NT hash. התוצר נקרא <b>PA-ENC-TIMESTAMP</b> (pre-authentication).</li>
+<li>היא שולחת ל-DC הודעה <b>AS-REQ</b> (Authentication Service Request) על פורט 88: "אני user <code>john</code>, הנה הוכחה שאני יודע את הסיסמה: החותם זמן המוצפן".</li>
+<li>ה-DC שולף מ-<code>NTDS.dit</code> את ה-NT hash של <code>john</code>, מפענח את החותם זמן, ובודק: <b>(א)</b> אם הפענוח הצליח - הסיסמה נכונה. <b>(ב)</b> אם החותם זמן בטווח של כ-5 דקות מהזמן הנוכחי - לא replay attack.</li>
+<li>אם שניהם עברו, ה-DC שולח חזרה <b>AS-REP</b> עם <b>TGT (Ticket Granting Ticket)</b>. ה-TGT מוצפן באמצעות hash של חשבון מיוחד בשם <b>krbtgt</b>. רק DC יכול לפענח TGTs.</li>
+<li>תחנת הקצה שומרת את ה-TGT בזיכרון (LSASS). תוקף שגונב את ה-TGT מ-LSASS - יכול להתחזות ל-john עד שה-TGT פג (ברירת מחדל 10 שעות).</li>
+<li>כשהעובד מנסה להיכנס לשרת קבצים <code>\\fileserver\share</code>: תחנת הקצה שולחת <b>TGS-REQ</b> ל-DC עם ה-TGT, ומבקשת ticket לשירות <code>CIFS/fileserver.corp.local</code>.</li>
+<li>ה-DC מוציא <b>TGS (Service Ticket)</b> המוצפן ב-hash של חשבון המחשב של ה-fileserver, ומחזיר אותו לתחנת הקצה.</li>
+<li>תחנת הקצה שולחת את ה-TGS ל-fileserver. <b>הfileserver הוא היחיד שיודע לפענח את ה-TGS</b> (כי הוא יודע את ה-hash של עצמו), והוא קורא מתוכו: "זה user <code>john</code>, בקבוצות <code>Finance, Users</code>, את הזמן יצר ה-TGT ב-08:12". השרת מחליט אם לתת גישה.</li>
+<li>הגישה ל-share מתבצעת מעל SMB (port 445). ה-user לא רואה אף אחד מהשלבים האלה - הם מתרחשים בשניות.</li>
+</ol>
+
+<p><b>המרכיבים החשובים שחייב לזכור:</b></p>
+<ul>
+<li><b>krbtgt</b> - חשבון מערכתי מיוחד שה-hash שלו מצפין את כל ה-TGTs בדומיין. אם תוקף משיג את ה-hash של krbtgt (לרוב דרך DCSync על DC שנפרץ), הוא יכול לזייף TGT לכל משתמש, כל קבוצה, כל זמן תפוגה שירצה = <b>Golden Ticket</b>. Microsoft ממליצים להחליף את סיסמת krbtgt <b>פעמיים</b> כל 6-12 חודשים (פעמיים כדי לנקות את פרק החפיפה בין הגרסאות).</li>
+<li><b>SPN (Service Principal Name)</b> - מזהה ייחודי של שירות ברשת, לדוגמה <code>MSSQLSvc/sql01.corp.local:1433</code>. חשבונות שירות שרשומים כ-SPN פגיעים ל-Kerberoasting.</li>
+<li><b>NTLM</b> - פרוטוקול אימות ישן יותר (challenge-response). עדיין משמש fallback (אם Kerberos נכשל, אם IP במקום hostname, אם workgroup). הסיסמה אף פעם לא נשלחת ברשת, אבל ה-hash הוא "key equivalent" - מספיק hash להתחבר. ה-hashes מקוריים (NTLMv1) וגם NetNTLMv2 (challenge-response).</li>
+<li><b>LDAP</b> - פרוטוקול הקריאה הסטנדרטי ל-AD. פורט 389 (plain), 636 (LDAPS - עם TLS). כלים כמו BloodHound ו-PowerView משתמשים ב-LDAP לאסוף את כל האובייקטים והקשרים.</li>
+<li><b>GPO (Group Policy Object)</b> - תצורה מרוכזת ש-DC דוחף לכל המחשבים (סיסמאות, סקריפטים, firewall, software installation). נשמר ב-SYSVOL share על כל DC. ההיסטוריה החמורה: עד 2014 אפשר היה למצוא סיסמאות ב-<code>Groups.xml</code> של GPO (MS14-025).</li>
+<li><b>Trust</b> - יחסי אמון בין דומיינים או forests, מאפשרים אימות חוצה-גבולות. Trust תקין בין domain pentester ל-production הוא חור אבטחה נפוץ.</li>
+</ul>
+
+<p><b>קבוצות קריטיות שחייב להכיר:</b> <b>Domain Admins</b> (שליטה מלאה בדומיין), <b>Enterprise Admins</b> (שליטה ב-forest, רק ב-root domain), <b>Schema Admins</b> (שינוי המבנה של AD עצמו), <b>Account/Backup/Server Operators</b> (קבוצות מערכתיות עם הרשאות גבוהות - לרוב דגל אדום אם משתמשים רגילים שם), <b>DNSAdmins</b> (יכול לרוץ קוד כ-SYSTEM על DC דרך dnscmd + malicious DLL - תקיפה ידועה), <b>Protected Users</b> (קבוצת הגנה: חברים בה לא ניתן לcache את הסיסמה, אין NTLM, אין unconstrained delegation).</p>
+
+<p><b>תקיפות מפתח ב-AD (חייב לדעת לראיון, ממופה ל-ATT&amp;CK):</b></p>
+<table class="meta-table"><thead><tr><th>תקיפה</th><th>מה קורה</th><th>הגנה</th></tr></thead><tbody>
+<tr><td><b>Kerberoasting</b> (T1558.003)</td><td>משתמש רגיל מבקש TGS לכל SPN בדומיין. TGS מוצפן ב-hash של חשבון השירות. פיצוח offline ב-hashcat (mode 13100).</td><td>סיסמאות ארוכות (25+ תווים) לחשבונות שירות, gMSA (group managed service accounts) עם סיסמאות שמסתובבות אוטומטית, AES-only encryption.</td></tr>
+<tr><td><b>AS-REP Roasting</b> (T1558.004)</td><td>משתמשים עם flag "do not require pre-authentication" מחזירים AS-REP עם hash. פיצוח offline (hashcat mode 18200).</td><td>הסר דגל preauth מכל משתמש; ניטור שינויים ב-UserAccountControl.</td></tr>
+<tr><td><b>Golden Ticket</b> (T1558.001)</td><td>יש לתוקף את ה-hash של krbtgt (בדר"כ דרך DCSync). הוא מזייף TGT לכל משתמש שרוצה, לכל קבוצה (כולל Enterprise Admins), ל-10 שנים. שליטה מוחלטת ללא אפשרות ביטול עד החלפת krbtgt.</td><td>החלפה כפולה של סיסמת krbtgt; ניטור תפוגת tickets חריגה; alert על TGTs ארוכים מ-10 שעות.</td></tr>
+<tr><td><b>Silver Ticket</b></td><td>יש לתוקף hash של חשבון שירות ספציפי (למשל של fileserver). הוא מזייף TGS ישירות לאותו שירות - <b>בלי לעבור דרך DC</b>, לכן לא משאיר עקבות ב-DC logs.</td><td>הסתכל בלוגים של השרת עצמו (event 4624 חריג); ציין AES-only; החלף סיסמאות machine account כל 30 יום.</td></tr>
+<tr><td><b>DCSync</b> (T1003.006)</td><td>תוקף עם הרשאת "Replicate Directory Changes" מחקה DC, מתחיל Replication (MS-DRSR), ומקבל את כל ה-hashes של כל הדומיין, כולל krbtgt. אין צורך לפרוץ ל-DC פיזית.</td><td>הגבל את הרשאת Replication Changes רק ל-DCs עצמם (לא למשתמשים); ניטור DRSR traffic בחיצוניות.</td></tr>
+<tr><td><b>Pass-the-Hash (PtH)</b> (T1550.002)</td><td>עם NTLM hash של משתמש, התוקף משתמש בו ישירות (בלי לפצח) לאימות מול שרתים אחרים ברשת. למשל <code>sekurlsa::pth /user:admin /ntlm:HASH</code>.</td><td>LAPS (Local Administrator Password Solution - סיסמה אקראית ייחודית לכל מחשב); tiered admin model (Tier 0 לא מתחבר ל-Tier 2); SMB signing enforcement.</td></tr>
+<tr><td><b>Pass-the-Ticket (PtT)</b> (T1550.003)</td><td>תוקף גונב TGT או TGS מ-LSASS של משתמש מחובר, inject לתוך הsession שלו. זיופות של ticket בעצם.</td><td>Protected Users group; Credential Guard (Virtualization-Based Security); תפוגה קצרה של tickets.</td></tr>
+<tr><td><b>AD CS ESC1-ESC15</b> ("Certified Pre-Owned")</td><td>פגיעויות ב-Active Directory Certificate Services - משתמש רגיל יכול לבקש תעודה client-auth בשם Domain Admin אם template מוגדר עם EnrolleeSuppliesSubject. חילוץ הזהות דרך PKINIT.</td><td><code>certipy audit</code> לזיהוי; הגדרות מחמירות על templates (Manager Approval, No EnrolleeSuppliesSubject, Signing requirements); monitor event 4886-4889.</td></tr>
+<tr><td><b>Unconstrained Delegation</b></td><td>שרת עם unconstrained delegation אוסף TGTs של כל מי שמתחבר אליו (print spooler bug מאפשר לכפות DC להתחבר ל-server כזה). שליטה בשרת כזה = יכולת לאסוף TGT של Domain Admin.</td><td>החלף ל-constrained delegation (ל-specific SPNs) או resource-based constrained delegation; שים DAs ב-Protected Users.</td></tr>
+<tr><td><b>DNSAdmins to SYSTEM on DC</b></td><td>חבר ב-DNSAdmins יכול לרשום DLL מרוחק דרך <code>dnscmd</code>; שירות DNS ב-DC טוען את ה-DLL כ-SYSTEM.</td><td>הסר חברות ב-DNSAdmins כמעט מכל אחד; אם חייב - jump host מבוקר עם PAM.</td></tr>
+<tr><td><b>LDAP Injection / LDAP relay</b></td><td>תוקף ברשת פנימית תופס אימות LDAP, מעביר אותו (NTLM relay) ל-LDAPS של DC - שם הוא יכול להוסיף את עצמו לקבוצות.</td><td><code>LDAP Signing</code> required + <code>Channel Binding</code> ב-LDAPS (MS16-101); ldap-signing-required GPO.</td></tr>
+</tbody></table>
+
+<p><b>איך בודקים AD בפועל (כלים):</b></p>
+<ul>
+<li><b>BloodHound + SharpHound</b> - אוסף כל AD relationships ומייצר graph. השאילתה המרכזית: "shortest path to Domain Admins" ממשתמש רגיל. גם לגילוי: Kerberoastable users, AS-REP roastable, unconstrained delegation hosts, DCSync rights.</li>
+<li><b>PingCastle</b> - סקירה דיפנסיבית בדקות בודדות. מחולל דוח ציון סיכון (0-100) ורשימת תיקונים מסודרת לפי חומרה. חינמי לשימוש פנימי.</li>
+<li><b>ADExplorer (Sysinternals)</b> - עיון חי בעץ של AD. יוצר snapshot שאפשר לפתוח offline.</li>
+<li><b>PowerView / ActiveDirectory module</b> - PowerShell cmdlets ל-<code>Get-ADUser</code>, <code>Get-ADGroupMember</code>, <code>Get-ADObject</code> וכו'.</li>
+<li><b>Impacket</b> - Python toolbox: <code>secretsdump.py</code> (DCSync), <code>GetUserSPNs.py</code> (Kerberoast), <code>GetNPUsers.py</code> (AS-REP roast), <code>smbexec.py</code>, <code>wmiexec.py</code>.</li>
+<li><b>Rubeus (GhostPack)</b> - C# tool ל-Kerberos abuse: Kerberoasting, AS-REP roasting, Pass-the-Ticket, S4U delegation abuse.</li>
+<li><b>Certipy</b> - מיפוי של AD CS misconfigurations (ESC1-ESC15) וזיוף תעודות.</li>
+<li><b>ldapsearch / adfind / ldapdomaindump</b> - CLI queries ל-LDAP לenumeration פשוטה.</li>
+</ul>
+
+<p><b>שאלות ראיון טיפוסיות על AD:</b></p>
+<ul>
+<li><b>מה ההבדל בין NTLM ל-Kerberos?</b> NTLM = challenge-response ישן, לא מרשת חותם זמן, רלוונטי ל-local accounts ול-workgroup. Kerberos = ticket-based, עם חותם זמן (מונע replay), דורש DC שידע את הסיסמה של כל הצדדים. Kerberos מועדף: אימות הדדי (mutual), ביצועים טובים יותר (אין צורך ל-DC בכל פנייה), עמידות לrelay attacks גבוהה יותר. NTLM עדיין קיים כ-fallback.</li>
+<li><b>מה זה krbtgt ולמה חשוב להחליף את הסיסמה שלו?</b> חשבון מערכתי שה-hash שלו מצפין את כל ה-TGTs בדומיין. אם תוקף משיג אותו (למשל ב-DCSync) = Golden Ticket forever. Microsoft ממליצים להחליף פעמיים (לנקות את פרק החפיפה של שתי הגרסאות הידועות של הסיסמה) כל 6-12 חודש. <b>לא מחליפים</b> בלי תכנון כי זה יכול לנתק users מחוברים.</li>
+<li><b>אתה SOC analyst, רואה Event 4769 (TGS request) בנפח גבוה למשתמש אחד תוך דקה. מה זה אומר?</b> סימן מובהק ל-Kerberoasting: תוקף מבקש TGS לכל SPN בדומיין כדי לפענח אופליין. בדוק איזה SPNs נדרשו, מי המקור, ובדוק אם ה-service accounts בעלי סיסמאות חזקות. איומי המשך: לאחר הפיצוח, יש לתוקף סיסמה של service account.</li>
+<li><b>מה זה Tiered Admin Model?</b> הפרדה של admin accounts לשלוש שכבות: <b>Tier 0</b> = DCs, AD CS, krbtgt, Entra Connect - הנכסים הכי קריטיים. <b>Tier 1</b> = application servers, databases. <b>Tier 2</b> = workstations ו-user devices. Admin של Tier 0 לעולם לא מתחבר למכונה של Tier 2 (שם ה-credentials שלו יישארו ב-LSASS של מכונה פגיעה). כל שכבה משתמשת ב-admin נפרד.</li>
+<li><b>קיבלת גישה כ-user רגיל בדומיין. מה הצעדים הראשונים שלך?</b> (1) BloodHound + SharpHound לאיסוף כל יחסי AD + שאילתה shortest path ל-Domain Admins. (2) Kerberoast על כל SPN (GetUserSPNs.py). (3) AS-REP Roast על משתמשים שלא דורשים preauth. (4) חפש שרתים עם unconstrained delegation. (5) <code>certipy find -vulnerable</code> לבדיקת AD CS. (6) בדוק ACLs חריגים - למשל user בפירוש עם הרשאת WriteDACL על קבוצה חשובה. (7) חפש סיסמאות ב-SYSVOL (עבר, אבל עדיין קורה). (8) חפש LAPS - אם לא מוטמע, סיסמאות Local Admin זהות בכל התחנות.</li>
+<li><b>מה זה DCSync ולמה הוא מסוכן?</b> משתמש עם הרשאת "Replicate Directory Changes" (יכולה להיות מוענקת שלא במכוון) יכול לדמות DC ולבקש מ-DC אחר את כל ה-hashes בדומיין דרך MS-DRSR, כולל krbtgt. אין צורך לפרוץ פיזית ל-DC. התוצאה - שליטה מוחלטת. הגנה: רק DCs אמורים להיות עם ההרשאה; audit המדיניות; ניטור חיבורי DRSR חיצוניים לDC.</li>
+</ul>
 </div></div><div class="box ml"><div class="box-title">טופולוגיות רשת - מה כל סוג אומר למיפוי</div><div><p><b>לפני שאתה מתחיל למפות ארגון, זהה את הטופולוגיה הדומיננטית.</b> היא קובעת איפה הדבר הקריטי נמצא, איך תעבורה זורמת, ומה נקודות הכשל והתקיפה. אלה 6 הטופולוגיות שחייבים להבחין בראיון:</p>
 <table class="meta-table"><thead><tr><th>טופולוגיה</th><th>מבנה</th><th>איפה פוגשים</th><th>מה זה אומר למיפוי ולהגנה</th></tr></thead><tbody>
 <tr><td><b>Star</b> (כוכב)</td><td>כל המכשירים מחוברים למרכיב מרכזי אחד (switch/hub/AP).</td><td>LAN קלאסי, WiFi, רשת משרד בינונית.</td><td>המרכיב המרכזי הוא single point of failure וגם single point of visibility - שם שמים port mirroring/SPAN לכל התעבורה. פגיעה בו = נפילת כל הרשת.</td></tr>
