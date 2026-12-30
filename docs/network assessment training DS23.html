@@ -1862,7 +1862,6 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <tr><td><b>CERT-IL</b></td><td>הצוות הלאומי לתגובה לאירועי סייבר בישראל (מערך הסייבר הלאומי).</td></tr>
 </tbody></table></details>
 
-<p style="margin-top:14px;background:#F0FDF4;border-right:3px solid #166534;padding:10px 14px;border-radius:4px;font-size:13px;"><b>טיפ לראיון:</b> אם מראיין משתמש בקיצור שאתה לא בטוח בו - <b>תעצור ותשאל</b>. "ציינת X - אתה מתכוון ל-Y או ל-Z?" מראה בגרות מקצועית, לא חולשה. תוקפים אמיתיים לעולם לא ינחשו - הם מאמתים לפני שהם מניחים.</p>
 </div></div><div class="box ml"><div class="box-title">העקרונות המרכזיים</div><div><p>העקרונות מסודרים לפי שלבי העבודה - מהרגע שקיבלת את החומר ועד שהדו"ח מוגש.</p>
 
 <h3>שלב א - הכנה (15 דקות ראשונות)</h3>
@@ -2062,7 +2061,69 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <li>הגישה לקבצים זורמת מעל פרוטוקול SMB (Server Message Block, "הודעות שרת") על פורט 445. העובד לא רואה אף אחד מהשלבים האלה - הכל קורה בשניות.</li>
 </ol>
 
-<p><b>פרוטוקול Kerberos:</b> שם של פרוטוקול האימות המתואר למעלה (Kerberos v5). השם לקוח מהכלב ראש-שלוש של השאול במיתולוגיה היוונית - כי בפרוטוקול יש שלושה צדדים: המשתמש, ה-DC, והשירות. פותח ב-MIT בשנות ה-80, נכנס ל-Windows 2000.</p>
+<p><b>פרוטוקול Kerberos:</b> שם של פרוטוקול האימות המתואר למעלה (Kerberos v5). השם לקוח מהכלב ראש-שלוש של השאול במיתולוגיה היוונית - כי בפרוטוקול יש שלושה צדדים: המשתמש, ה-DC, והשירות. פותח ב-MIT בשנות ה-80 (פרויקט אתנה, 1979), גרסה 5 פורסמה בספטמבר 1993 (RFC 1510, לאחר מכן RFC 4120), והגרסה הפעילה היום היא 5.1.3. גרסה 4 הוצאה משימוש.</p>
+
+<h4 style="margin-top:16px;">פרטים טכניים נוספים שחייב להכיר (נדרש לראיון מתקדם)</h4>
+
+<p><b>KDC - Key Distribution Center.</b> בפרוטוקול Kerberos התקני, ה-DC נקרא KDC ("מרכז הפצת מפתחות"). ה-KDC מורכב משלושה חלקים לוגיים שלרוב רצים על אותה מכונה פיזית:</p>
+<ul>
+<li><b>Database</b> - מסד הנתונים המוצפן במפתח מאסטר, מכיל את כל ה-principals (משתמשים, שרתים, שירותים), המפתחות שלהם, מספרי גרסה, ומאפיינים. ב-Microsoft AD זה קובץ <code>NTDS.dit</code>.</li>
+<li><b>AS (Authentication Server)</b> - הנקודה הראשונה שהלקוח פונה אליה. רק ב-AS המשתמש "מקליד סיסמה". ה-AS הוא זה שמנפיק את ה-TGT.</li>
+<li><b>TGS (Ticket Granting Service / Server)</b> - שרת נפרד (לוגית) שמנפיק טיקטי שירות ללקוחות שהציגו TGT תקף.</li>
+</ul>
+<p>לכן ההודעות בפרוטוקול מופרדות: <b>AS-REQ / AS-REP</b> מדברים עם ה-AS; <b>TGS-REQ / TGS-REP</b> מדברים עם ה-TGS. ה-Microsoft Domain Controller מאחד את שני התפקידים.</p>
+
+<p><b>Authenticator - למה TGT לבדו לא מספיק.</b> אם לקוח היה שולח רק את ה-TGT לשרת כדי להוכיח זהות, תוקף שתפס את ה-TGT בעבר היה יכול להציג אותו שוב (replay attack). לכן בכל בקשה שהלקוח שולח ל-TGS או לשירות, הוא מצרף <b>Authenticator</b> - חותמת זמן נוכחית + שם המשתמש, מוצפנים ב-<b>מפתח השיחה</b> (session key) שהונפק יחד עם ה-TGT. השרת מפענח את ה-Authenticator עם מפתח השיחה ובודק: (א) שהזמן טרי (פער עד 5 דקות משעון השרת), (ב) ששם המשתמש תואם לזה שבטיקט. רק אם שניהם תקינים, הגישה מאושרת.</p>
+
+<p><b>Mutual Authentication - אימות הדדי אופציונלי.</b> ב-Kerberos יש אפשרות שהשרת יוכיח גם הוא זהות ללקוח (למנוע rogue servers). בשלב 9 של הפרוטוקול, השרת מחזיר ללקוח את חותם הזמן שקיבל, מוצפן במפתח השיחה. אם הלקוח מצליח לפענח ולקבל את אותו חותם זמן שהוא שלח - סימן שהשרת באמת מכיר את המפתח ולא תוקף שמתחזה. ב-SMB ו-LDAP זה המצב הדיפולטיבי בארגונים מודרניים.</p>
+
+<p><b>Replay Cache - מה נוסף בגרסה 5.</b> גם עם Authenticator עם חותמת זמן, תוקף יכול לשלוח את אותה בקשה פעמיים בתוך חלון הזמן של 5 דקות. גרסה 5 הוסיפה את ה-<b>Replay Cache</b> בכל שרת - מטמון של Authenticators שראו לאחרונה. אם מגיע Authenticator זהה פעמיים, השני נדחה. ב-Microsoft זה מתוחזק על ידי ה-LSA.</p>
+
+<p><b>Credential Cache - איפה נשמרים הטיקטים בלקוח.</b> לאחר שהלקוח קיבל TGT ו-TGSs, הוא שומר אותם ב-"מטמון הרשאות":</p>
+<ul>
+<li>ב-<b>Linux (MIT Kerberos)</b> - קובץ במערכת הקבצים (<code>/tmp/krb5cc_UID</code> לרוב), אפשר לראות עם <code>klist</code>.</li>
+<li>ב-<b>Windows (Microsoft AD)</b> - בזיכרון של LSASS בלבד (כברירת מחדל). אפשר לראות עם <code>klist</code> מה-cmd. תוקף שגונב את זיכרון LSASS מקבל את ה-TGT (ראה Pass-the-Ticket).</li>
+<li>ב-<b>macOS</b> - API Credential Cache.</li>
+</ul>
+
+<p><b>Delegation - האצלת סמכויות (יתרון מרכזי של Kerberos).</b> תרחיש שכיח: עובד מתחבר לאתר web (IIS), והאתר צריך לגשת בשם העובד למסד נתונים SQL פנימי. ב-NTLM זה לא אפשרי - האתר לא מכיר את הסיסמה של העובד. ב-Kerberos יש שלוש רמות של delegation:</p>
+<ul>
+<li><b>Unconstrained Delegation</b> - השרת מקבל את ה-TGT של הלקוח במלואו ויכול לייצג אותו לכל שירות. מסוכן - אם השרת נפרץ, התוקף אוסף TGTs של כל מי שמתחבר. כדאי להימנע.</li>
+<li><b>Constrained Delegation (S4U2Proxy)</b> - השרת מוגבל לייצג את הלקוח רק מול שירותים ספציפיים שרשומים מראש ב-AD. בטוח יותר.</li>
+<li><b>Resource-Based Constrained Delegation (RBCD)</b> - השרת היעד (לא השרת המתווך) מגדיר מי יכול להתחזות אליו. הגמיש והבטוח ביותר - מומלץ.</li>
+</ul>
+
+<p><b>אלגוריתמי ההצפנה הנתמכים ב-Kerberos (Encryption Types, etypes).</b> הפרוטוקול הוא "מסגרת" שתומכת בכמה אלגוריתמים:</p>
+<table class="meta-table" style="margin-top:6px;"><thead><tr><th style="width:150px;">אלגוריתם</th><th>סטטוס</th><th>הערות אבטחה</th></tr></thead><tbody>
+<tr><td><b>DES-CBC-MD5 / DES-CBC-CRC</b></td><td>deprecated</td><td>מפתח 56-bit - נשבר בשעות. Microsoft ביטלו ב-Windows 7+.</td></tr>
+<tr><td><b>RC4-HMAC (etype 23)</b></td><td>legacy אבל קיים</td><td>משתמשים ב-NT hash כמפתח - פגיע ל-<b>Kerberoasting</b> (פיצוח offline מהיר ב-hashcat mode 13100).</td></tr>
+<tr><td><b>AES128-CTS-HMAC-SHA1-96 (etype 17)</b></td><td>נתמך, מודרני</td><td>ברירת מחדל ב-Windows Server 2008+.</td></tr>
+<tr><td><b>AES256-CTS-HMAC-SHA1-96 (etype 18)</b></td><td>המועדף היום</td><td>הכי חזק הנפוץ. Kerberoasting של AES256 מעשי רק מול סיסמאות חלשות מאוד.</td></tr>
+<tr><td><b>AES128/256-CTS-HMAC-SHA384 (etype 19/20)</b></td><td>RFC 8009, חדש</td><td>Microsoft תומכים מ-Windows Server 2025.</td></tr>
+</tbody></table>
+<p>המלצת הגנה: ב-GPO להגדיר <code>Network security: Configure encryption types allowed for Kerberos</code> כך שרק AES יתקבל (<code>AES128 + AES256 + Future</code>, בלי RC4 ובלי DES). זה מונע Kerberoasting של RC4 וחושף תוקפים שמנסים \"downgrade attack\".</p>
+
+<p><b>PKINIT - התחברות עם תעודה דיגיטלית (ללא סיסמה).</b> הרחבה של Kerberos (RFC 4556) שמאפשרת למשתמש להתחבר עם Smart Card או FIDO2 במקום סיסמה. ה-AS-REQ מוצפן באמצעות המפתח הציבורי של ה-KDC (X.509), ה-KDC מפענח במפתח הפרטי שלו. אחרי שהוא מאמת את התעודה, הוא מנפיק TGT רגיל. PKINIT הוא גם הנתיב של ESC1-ESC15 של AD CS - תוקף שהצליח להנפיק תעודה בשם Domain Admin משתמש ב-PKINIT כדי לקבל TGT עבורו.</p>
+
+<p><b>יתרונות של Kerberos על פני NTLM (לפי הערך בוויקיפדיה).</b> (1) הסיסמאות לא עוברות ברשת - גם לא כ-hash, אלא כהוכחת ידע מוצפנת. (2) הצפנה חזקה יותר (AES מול MD4). (3) תמיכה באימות הדדי. (4) תמיכה ב-Delegation. (5) ביצועים טובים יותר - אין צורך לפנות ל-KDC בכל חיבור חדש, רק פעם אחת ליום ל-TGT ואז פעם אחת לכל שירות חדש. (6) לא פגיע ל-NTLM Relay attacks שגוף הפרוטוקול מאפשר.</p>
+
+<p><b>חסרונות ומגבלות שחייב להכיר.</b></p>
+<ul>
+<li><b>Single Point of Failure</b> - אם ה-KDC קורס, שום משתמש לא יכול להתחבר. לכן מפעילים לפחות 2-3 KDCs ליתירות.</li>
+<li><b>Clock Skew</b> - כל הצדדים חייבים שעונים מסונכרנים (פער עד 5 דקות). ברשת ארגונית חייבים NTP מרכזי. סנכרון שעון מאובטח הוא בעיה קריפטוגרפית בפני עצמה.</li>
+<li><b>Offline Password Guessing</b> - אם תוקף תפס TGT (למשל דרך AS-REP Roasting של משתמש בלי pre-auth), הוא יכול לנחש את הסיסמה offline.</li>
+<li><b>מפתחות בזיכרון</b> - ה-KDC מחזיק את כל מפתחות המשתמשים בזיכרון. פריצה פיזית ל-KDC = שליטה בכל הדומיין.</li>
+<li><b>תלות ב-DNS</b> - Kerberos מסתמך על FQDN (שמות מלאים). אם DNS misconfigured או זמנית לא עובד, האימות נכשל.</li>
+</ul>
+
+<p><b>מימושים נפוצים של Kerberos מלבד Microsoft AD:</b></p>
+<ul>
+<li><b>MIT Kerberos</b> - ההטמעה הרשמית, הבסיס לרוב ההפצות (Red Hat, Ubuntu). בשימוש ב-Hadoop, Oracle DB.</li>
+<li><b>Heimdal</b> - הטמעה חלופית שפותחה בשוודיה (KTH), רישיון BSD. בשימוש ב-Samba.</li>
+<li><b>Shishi</b> - הטמעה חינמית תחת GPL של GNU.</li>
+<li><b>Apple Open Directory</b> - משתמש ב-Heimdal.</li>
+<li><b>FreeIPA / Red Hat Identity Management</b> - מלבד AD, הפתרון הפתוח המקביל לארגוני Linux (משתמש ב-MIT Kerberos).</li>
+</ul>
 
 <h4 style="margin-top:18px;">המושגים שחייבים להכיר - עם הסבר מלא</h4>
 <ul>
