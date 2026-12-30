@@ -1918,6 +1918,8 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <tr><td><b>Censys</b> (censys.io)</td><td>דומה ל-Shodan עם דגש על tls certificates ו-scan data. יש free tier, Enterprise.</td><td>Free limited.</td></tr>
 <tr><td><b>Amass</b> (owasp.org/amass)</td><td>OWASP framework ל-subdomain enumeration (פסיבי+אקטיבי). משלב 55+ מקורות.</td><td>Open Source.</td></tr>
 <tr><td><b>Subfinder</b></td><td>CLI מהיר של ProjectDiscovery, passive subdomain enumeration.</td><td>Open Source.</td></tr>
+<tr><td><b>dig / dnsrecon / dnsenum</b></td><td>CLI classics ל-DNS reconnaissance. <code>dig axfr @dns1.corp example.com</code> לניסיון zone transfer; <code>dnsrecon -d example.com -t std,brt</code> ל-standard + brute enumeration.</td><td>Open Source.</td></tr>
+<tr><td><b>bgp.tools / Hurricane Electric BGP</b></td><td>חיפוש ASN של ארגון, הקידומות שהוא מפרסם, peers, upstream providers. חשוב לפני התקפה על infrastructure של ISP או לפני תכנון חיבור WAN.</td><td>Free (web).</td></tr>
 <tr><td><b>crt.sh, Censys Certificates</b></td><td>חיפוש ב-Certificate Transparency Logs - גילוי subdomains דרך תעודות SSL שהונפקו.</td><td>Free.</td></tr>
 <tr><td><b>Sherlock</b></td><td>בדיקת נוכחות של username ב-400+ רשתות חברתיות.</td><td>Open Source.</td></tr>
 <tr><td><b>GHunt</b></td><td>חילוץ מידע מחשבון Google (profile, GAIA ID, reviews, calendar).</td><td>Open Source.</td></tr>
@@ -1935,6 +1937,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <tr><td><b>Rustscan</b></td><td>wrapper מהיר ל-Nmap, מריץ תחילה סריקה בקצב גבוה ואז nmap deep על הפתוחים.</td><td>Open Source.</td></tr>
 <tr><td><b>Angry IP Scanner / SoftPerfect / Advanced IP Scanner</b></td><td>סורקי LAN GUI לווינדוס. פשוטים, לא רק פתיחת פורט אלא גם hostname, MAC, יצרן.</td><td>Free/Shareware.</td></tr>
 <tr><td><b>Nuclei</b> (projectdiscovery.io)</td><td>Template-based vulnerability scanner. אלפי templates (CVE, misconfigs) בפורמט YAML.</td><td>Open Source.</td></tr>
+<tr><td><b>Scapy</b></td><td>Python library ל-crafting של חבילות רשת מכל סוג (ARP, TCP, DNS, custom). שימושי לבדיקת firewall rules, יצירת traffic מזויף מבוקר, fuzzing של protocols.</td><td>Open Source.</td></tr>
 </tbody></table>
 
 <p><b>Credential Access + Discovery + Lateral Movement (טקטיקות 8, 9, 10) - עבודה פנימית ב-Active Directory ובמערכות Windows:</b></p>
@@ -1956,6 +1959,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <tr><td><b>John the Ripper (JtR)</b></td><td>CPU-based cracker עם heuristics חזקים. "Jumbo" version תומך בעוד פורמטים.</td><td>Open Source.</td></tr>
 <tr><td><b>Hydra / Medusa</b></td><td>Network brute force מול שירותים (SSH, RDP, HTTP forms, FTP, SMB).</td><td>Open Source.</td></tr>
 <tr><td><b>CrackMapExec (CME) / NetExec</b></td><td>Swiss Army knife לעבודה מול Windows networks: enumeration, spray, lateral movement במכה אחת.</td><td>Open Source.</td></tr>
+<tr><td><b>DSInternals</b></td><td>PowerShell module לניתוח offline של <code>NTDS.dit</code> (database של AD). מאפשר השוואת hashes לדליפות ידועות (HIBP corpus), ניטור חולשות של סיסמאות ב-domain, dump של hashes ממצב shadow copy.</td><td>Open Source.</td></tr>
 </tbody></table>
 
 <p><b>Exploitation + Initial Access (טקטיקות 3, 4) - frameworks להרצה של payloads:</b></p>
@@ -1993,6 +1997,16 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <tr><td><b>Qualys VMDR</b></td><td>SaaS enterprise. מתקין agent, סריקות שוטפות.</td><td>Commercial.</td></tr>
 <tr><td><b>Rapid7 InsightVM / Nexpose</b></td><td>vuln management מסחרי, שולב עם Metasploit.</td><td>Commercial.</td></tr>
 <tr><td><b>Lynis</b></td><td>Host hardening audit ל-Unix/Linux. בודק קונפיגורציות מקומיות.</td><td>Open Source.</td></tr>
+</tbody></table>
+
+<p><b>כלי תיעוד, ראיתיזציה ודירוג סיכונים (להכנת דוח מסודר):</b></p>
+<table class="meta-table"><thead><tr><th>כלי</th><th>מה הוא עושה</th><th>רישיון</th></tr></thead><tbody>
+<tr><td><b>Draw.io (diagrams.net)</b></td><td>עורך דיאגרמות חינמי מלא ב-browser. ייצוא ל-PNG/SVG/PDF. הכלי הסטנדרטי לבניית network diagrams, data flow diagrams, attack paths. ללא רישום.</td><td>Free, Open Source.</td></tr>
+<tr><td><b>Lucidchart, Microsoft Visio</b></td><td>חלופות מסחריות מלוטשות יותר. Visio חלק מ-Microsoft 365.</td><td>Commercial.</td></tr>
+<tr><td><b>Graphviz (dot)</b></td><td>יצירת דיאגרמות מתוך תיאור טקסטואלי (<code>graph.dot</code>). משמש לגרפי BloodHound, dependency graphs.</td><td>Open Source.</td></tr>
+<tr><td><b>FIRST.org CVSS Calculator</b></td><td>חישוב ציון CVSS 3.1 / 4.0 (Base + Temporal + Environmental) לפגיעות. הסטנדרט הבינלאומי לדירוג חומרה 0.0-10.0. ציון הופך לקטגוריה (Low/Medium/High/Critical).</td><td>Free (web).</td></tr>
+<tr><td><b>EPSS (Exploit Prediction Scoring System)</b></td><td>משלים ל-CVSS - מעריך את ההסתברות שהפגיעות תנוצל בפועל ב-30 הימים הקרובים (0-1). שימושי לעדיפות אמיתית: CVE עם CVSS 9.8 ו-EPSS 0.01 פחות דחופה מ-CVE עם CVSS 7.0 ו-EPSS 0.95.</td><td>Free.</td></tr>
+<tr><td><b>MITRE ATT&amp;CK Navigator</b> (ראה בלוק נפרד למעלה)</td><td>בניית layers של כיסוי טכניקות, השוואה עם קבוצות APT, תכנון gap analysis. JSON export ל-SIEM.</td><td>Free, Open Source.</td></tr>
 </tbody></table>
 
 <p><b>Operating distros שארוזים מראש עם כל הכלים:</b> <b>Kali Linux</b> (Offensive Security - מכיל 600+ כלים), <b>Parrot OS</b> (חלופה קלה יותר), <b>BlackArch</b> (על Arch Linux, 2800+ כלים). לניתוח פורנזי: <b>SIFT Workstation</b> (SANS), <b>REMnux</b> (malware analysis), <b>CAINE</b> (DFIR).</p>
