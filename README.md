@@ -95,13 +95,11 @@ On iOS, if you want to open the local HTML files (not the live site) with full J
 
 ## Rebuilding the psychometric assessment
 
-The analyst psychometric HTML is generated from a validated Python builder in `scripts/build_psychometric.py`. It produces 206 questions with SVG stimuli, four options each, correct-answer and per-distractor rationale, then validates id uniqueness, option count, option uniqueness and the presence of a rule + explanation before writing `docs/analyst psychometric guide DS23.html`. To rebuild:
+The analyst psychometric HTML is generated from a Python builder in `scripts/build_psychometric.py`. It produces the full question bank with SVG stimuli, four options each, a correct-answer index and per-distractor rationale, and writes `docs/analyst psychometric guide DS23.html`. To rebuild:
 
 ```bash
 python3 scripts/build_psychometric.py
 ```
-
-A short JSON summary is also written to `scripts/psychometric_bank_summary.json` for QA.
 
 ## Disclaimer
 

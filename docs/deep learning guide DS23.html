@@ -301,7 +301,7 @@ mark.search-hit.current { background: #f97316; color: white; }
 /* MOBILE_PACK_v1 */
 
 /* ============================================================
-   Mobile optimizations — Phone (≤640px), small phone (≤360px),
+   Mobile optimizations - Phone (≤640px), small phone (≤360px),
    landscape phone (height ≤500px)
    Added: comprehensive responsive treatment for one-hand use.
    ============================================================ */
@@ -413,7 +413,7 @@ mark.search-hit.current { background: #f97316; color: white; }
 }
 
 /* ============================================================
-   Extra-small phones (≤360px) — iPhone SE 1st gen, small Android
+   Extra-small phones (≤360px) - iPhone SE 1st gen, small Android
    ============================================================ */
 @media (max-width: 360px) {
   .topbar { padding: 0 5px; gap: 4px; }
@@ -431,7 +431,7 @@ mark.search-hit.current { background: #f97316; color: white; }
 }
 
 /* ============================================================
-   Landscape phone (low height) — keep topbar/footer slimmer
+   Landscape phone (low height) - keep topbar/footer slimmer
    ============================================================ */
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 900px) {
   .topbar { height: 44px; }
@@ -483,7 +483,7 @@ html, body {
 }
 .slide:last-of-type { border-bottom: none; }
 
-/* Hide inert UI shell when no JS — topbar (counter/search/drawerBtn are
+/* Hide inert UI shell when no JS - topbar (counter/search/drawerBtn are
    inside it, so all children are hidden too) and footer (prev/next/dots).
    Leave drawer + backdrop alone; their default `display:none` / off-screen
    positioning already keeps them invisible without JS. */
@@ -1029,7 +1029,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 
 /* SESSION23_DRAWER_FIX_v1: prevent slide content being overrun by drawer.
    The .slides-area rule at line 498 uses `inset: 56px 0 76px !important`,
-   which pins the container's right edge to 0 — overriding any
+   which pins the container's right edge to 0 - overriding any
    `margin-inline-end` fix. In RTL, the drawer opens from the physical right,
    so we must shrink the container's right edge (not inline-end which is left in RTL). */
 html.js-enabled body.drawer-open .slides-area {
@@ -1534,7 +1534,7 @@ model.eval()                     # dropout מכובה
 with torch.no_grad():
     preds = model(x_test)</pre></div>
 <div class="box ana1"><div class="box-title">💡 שימושים מהעולם האמיתי</div><ul><li><span dir="ltr">AlexNet</span> (2012) - הראשונה שהשתמשה ב-<span dir="ltr">Dropout</span>, זכתה ב-<span dir="ltr">ImageNet</span> וההצתה של מהפכת ה-<span dir="ltr">Deep Learning</span></li><li><span dir="ltr">VGG, ResNet, DenseNet</span> - כמעט כל רשת סיווג תמונות משתמשת ב-Dropout בשכבות ה-fully-connected</li><li>מודלי המלצה של <span dir="ltr">YouTube, Instagram, TikTok</span> - Dropout על שכבות ה-embedding למניעת memorization של משתמשים ספציפיים</li><li>רשתות מדיקליות של <span dir="ltr">Google Health / DeepMind</span> - Dropout קריטי לקבלת הכלליות בין בתי חולים שונים</li><li>טרנספורמרים (<span dir="ltr">BERT, GPT</span>) - Dropout על attention weights ועל FFN outputs, לרוב p=0.1</li></ul></div>
-<div class="box ml"><div class="box-title">✓ יתרונות</div><ul><li><b>הפחתה דרמטית של overfitting</b> בלי צורך בהרבה דאטה נוסף</li><li>מיישמים ב-2 שורות קוד — יעילות פדגוגית וכלכלית עצומה</li><li>שקול תיאורטית ל-<b>ensembling של אלפי רשתות</b> - בזול</li><li>מתאים לכל שכבה: <span dir="ltr">FC, Conv, Attention</span></li><li>משפר את הרגישות של המודל לפיצ’רים גולמיים, מונע <span dir="ltr">shortcut learning</span></li></ul></div>
+<div class="box ml"><div class="box-title">✓ יתרונות</div><ul><li><b>הפחתה דרמטית של overfitting</b> בלי צורך בהרבה דאטה נוסף</li><li>מיישמים ב-2 שורות קוד - יעילות פדגוגית וכלכלית עצומה</li><li>שקול תיאורטית ל-<b>ensembling של אלפי רשתות</b> - בזול</li><li>מתאים לכל שכבה: <span dir="ltr">FC, Conv, Attention</span></li><li>משפר את הרגישות של המודל לפיצ’רים גולמיים, מונע <span dir="ltr">shortcut learning</span></li></ul></div>
 <div class="box ex"><div class="box-title">✗ חסרונות</div><ul><li><b>מוסיף רעש לאימון</b> - קונברגנציה עלולה להיות איטית יותר, לעיתים דורש יותר epochs</li><li>אם <span dir="ltr">p</span> גבוה מדי - underfitting, המודל לא לומד מספיק</li><li>הבחירה של <span dir="ltr">p</span> היא היפר-פרמטר - דורש כיוונון (0.1 עד 0.5 מקובל)</li><li><b>הבאג השקט הנפוץ:</b> שכחת <span dir="ltr">model.eval()</span> - תחזיות מתפזרות בייצור</li><li>לא מתאים לכל ארכיטקטורה - ב-<span dir="ltr">CNN</span> על שכבות conv עדיף <span dir="ltr">Batch Normalization</span> או <span dir="ltr">Spatial Dropout</span></li></ul></div>
 <div class="box ana2"><div class="box-title">🎯 מומלץ עבור</div><ul><li>רשתות עמוקות עם מיליוני פרמטרים על דאטה בגודל בינוני</li><li>שכבות <span dir="ltr">fully-connected</span> (FC) - האזור הכי נוטה ל-overfitting</li><li>טרנספורמרים - <span dir="ltr">p=0.1</span> על attention ו-FFN</li><li>רשתות רב-משימות שיש להן טנדנציה להסתמך על פיצ’ר בודד</li><li>סטארטאפ עם דאטה מוגבל - <span dir="ltr">Dropout</span> חוסך את הצורך ב-fine-tuning ידני</li></ul></div>
 <div class="box ex"><div class="box-title">⚠️ לא מומלץ עבור</div><ul><li>רשת שאומנה על <b>מיליארדי דוגמאות</b> - יש מספיק דאטה, Dropout רק מאט</li><li>רשתות רגרסיה קטנות עם <span dir="ltr">&lt;1M</span> פרמטרים - overkill</li><li>שכבות <span dir="ltr">BatchNorm</span> - יש חפיפה, לעיתים גורם לניגוד</li><li>שכבות ה-<span dir="ltr">output</span> של המודל - אין סיבה לכבות את התחזית הסופית</li></ul></div>
@@ -2376,10 +2376,10 @@ for epoch in range(100):
 <b>הרעיון בפשטות:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li>ה-kernel הוא "גלאי" של פיצ&rsquo;ר מסוים (למשל קצה אנכי)</li>
-<li>בכל מיקום מקבלים <b>מספר אחד</b> — כמה הפיצ&rsquo;ר "קיים" שם</li>
-<li>אחרי הזזה על כל התמונה — <b>מפת פעילות</b> של אותו פיצ&rsquo;ר</li>
+<li>בכל מיקום מקבלים <b>מספר אחד</b> - כמה הפיצ&rsquo;ר "קיים" שם</li>
+<li>אחרי הזזה על כל התמונה - <b>מפת פעילות</b> של אותו פיצ&rsquo;ר</li>
 </ul>
-<b>דוגמת התא בשקופית:</b> kernel של גלאי קצה אנכי על patch מאוזן מחזיר 0 — אין קצה. על patch עם גרדיאנט חד — ערך גדול.
+<b>דוגמת התא בשקופית:</b> kernel של גלאי קצה אנכי על patch מאוזן מחזיר 0 - אין קצה. על patch עם גרדיאנט חד - ערך גדול.
 <br><br>
 <b>איך CNN מנצל את זה:</b> הרשת <b>לומדת</b> אילו kernels הכי מועילים למשימה. שכבה ראשונה = גלאי קצוות, שכבות עמוקות = גלאי פנים, פרווה, מכוניות.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - חותמת שאתה מזיז על התמונה</div><div>תדמיין <b>חותמת קטנה 3×3</b> עם דוגמה מוטבעת (למשל: קו אנכי). אתה מזיז אותה על התמונה, ובכל מיקום בודק: <b>עד כמה הדוגמה שבחותמת "מתאימה" למה שמתחתיה?</b> אם הדוגמה מתאימה - התוצאה גבוהה. אם היא לא - התוצאה 0 או שלילית. ב-CNN, ה<b>חותמת היא ה-kernel</b>, ופעולת ההזזה+ההשוואה היא <b>קונבולוציה</b>. הרשת <b>לומדת</b> את הדוגמות שבחותמות: בשכבה ראשונה - חותמות של קצוות ופינות; בשכבות עמוקות - חותמות של עיניים, פרווה, פנים.</div></div>
@@ -2472,7 +2472,7 @@ edges = F.conv2d(image.unsqueeze(0), sobel_v, padding=1)</pre></div>
 <section class="slide" data-idx="114" data-layer="2">
 <div class="layer-context"><span class="layer-name">CNN &amp; RNN - מכניקה ותרגול</span> · ערך 2 מתוך 6</div>
 <div class="entry-head"><h2>גודל פלט + Max Pooling</h2><span class="en-name">Output-Size Formula & MaxPool</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>לפני שכותבים CNN — <b>חייבים לדעת לחשב את גודל הפלט של כל שכבה</b>.
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>לפני שכותבים CNN - <b>חייבים לדעת לחשב את גודל הפלט של כל שכבה</b>.
 <br><br>
 <b>הנוסחה:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
@@ -2481,9 +2481,9 @@ edges = F.conv2d(image.unsqueeze(0), sobel_v, padding=1)</pre></div>
 <li><span dir="ltr">p</span> = padding</li>
 <li><span dir="ltr">s</span> = stride</li>
 </ul>
-<b>המקרה הפופולרי — Same padding:</b> <span dir="ltr">k=3, p=1, s=1</span> — הגודל נשמר.
+<b>המקרה הפופולרי - Same padding:</b> <span dir="ltr">k=3, p=1, s=1</span> - הגודל נשמר.
 <br><br>
-<b>שגיאה קלאסית:</b> לא לחשב את גודל הפלט לפני <span dir="ltr">nn.Linear</span> — ואז לקבל <span dir="ltr">RuntimeError: mat1 and mat2 shapes cannot be multiplied</span>.
+<b>שגיאה קלאסית:</b> לא לחשב את גודל הפלט לפני <span dir="ltr">nn.Linear</span> - ואז לקבל <span dir="ltr">RuntimeError: mat1 and mat2 shapes cannot be multiplied</span>.
 <br><br>
 <b>Max Pooling</b> משלים את התמונה:
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
@@ -2557,16 +2557,16 @@ classifier = nn.Sequential(nn.Flatten(), nn.Linear(flat, 128))</pre></div>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li><b>MLP:</b> 62% דיוק עם 234K פרמטרים</li>
 <li><b>SmallCNN:</b> 94.9% דיוק עם 105K פרמטרים</li>
-<li><b>פחות פרמטרים, יותר דיוק</b> — שיפור של 33 נקודות אחוז</li>
+<li><b>פחות פרמטרים, יותר דיוק</b> - שיפור של 33 נקודות אחוז</li>
 </ul>
 <b>הסוד: שיתוף משקלים במרחב</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li>Kernel <span dir="ltr">3×3</span> = 9 פרמטרים בלבד</li>
 <li>פועל על כל 28×28 המיקומים בתמונה</li>
-<li>אם ה-patch בפינה הימנית או השמאלית — <b>אותו גלאי מזהה אותו</b></li>
-<li>MLP רואה pixel רק כמספר — לומד פרמטר עבור כל מיקום</li>
+<li>אם ה-patch בפינה הימנית או השמאלית - <b>אותו גלאי מזהה אותו</b></li>
+<li>MLP רואה pixel רק כמספר - לומד פרמטר עבור כל מיקום</li>
 </ul>
-<b>מבחן ההרס:</b> אם מבצעים <span dir="ltr">shuffle</span> קבוע של הפיקסלים — MLP לא נפגע, CNN קורס. זה מוכיח ש-CNN <b>באמת מנצל את המבנה המרחבי</b>.</div></div>
+<b>מבחן ההרס:</b> אם מבצעים <span dir="ltr">shuffle</span> קבוע של הפיקסלים - MLP לא נפגע, CNN קורס. זה מוכיח ש-CNN <b>באמת מנצל את המבנה המרחבי</b>.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - צילום עם עדשה אחת מול אלף מצלמות</div><div>MLP הוא כמו לבנות <b>מצלמה נפרדת לכל פיקסל</b> בתמונה: אם התמונה 28×28, יש לך 784 מצלמות, וכל אחת צריכה ללמוד את הפיצ'ר שלה מאפס. אף מצלמה לא משתפת אותו הידע עם מצלמה אחרת. CNN הוא <b>עדשה אחת שאתה מזיז על כל התמונה</b> - אותה עדשה, אותה כוונון, בכל מיקום. אם למדת מהעדשה שקצה אנכי נראה כמו X, אתה יודע לזהות אותו בכל פינה של התמונה. <b>שיתוף משקלים = לימוד פעם אחת, שימוש בכל מקום</b>.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">מספר פרמטרים ב-Conv אחד (kernel k×k, C_in→C_out):</span><span class="eq">params<sub>Conv</sub> = (k · k · C<sub>in</sub> + 1) · C<sub>out</sub></span><span class="eq-label">מספר פרמטרים ב-FC (D_in→D_out):</span><span class="eq">params<sub>FC</sub> = D<sub>in</sub> · D<sub>out</sub> + D<sub>out</sub></span><span class="eq-label">דוגמה על תמונת 28×28 עם 16 kernels 3×3:</span><span class="eq">Conv: (9 · 1 + 1) · 16 = 160 פרמטרים</span><span class="eq">FC (784→16): 784 · 16 + 16 = 12,560 פרמטרים</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg">
@@ -2639,7 +2639,7 @@ print(count_params(SmallCNN()))      # 105,411</pre></div>
 <section class="slide" data-idx="116" data-layer="2">
 <div class="layer-context"><span class="layer-name">CNN &amp; RNN - מכניקה ותרגול</span> · ערך 4 מתוך 6</div>
 <div class="entry-head"><h2>RNN - מצב חבוי צעד אחר צעד</h2><span class="en-name">RNN Hidden State · Step by Step</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>ה-<b>hidden state</b> הוא ה"זיכרון" של RNN — וקטור שמתעדכן בכל צעד זמן ומעביר מידע קדימה. הנוסחה: <span dir="ltr">h_t = tanh(W_x · x_t + W_h · h_{t-1} + b)</span>. במילים: המצב החדש הוא <b>שילוב</b> של הקלט החדש (<span dir="ltr">W_x · x_t</span>) והזיכרון מהצעד הקודם (<span dir="ltr">W_h · h_{t-1}</span>), ואז <span dir="ltr">tanh</span> כדי לשמור בטווח <span dir="ltr">(-1,1)</span>. <b>שיתוף משקלים בזמן:</b> אותם <span dir="ltr">W_x, W_h</span> נמצאים בשימוש <b>בכל צעד</b> — RNN עם רצף באורך 100 משתמש באותו קסת פרמטרים כמו RNN עם רצף באורך 10. זה מקביל ל-<b>שיתוף המשקלים המרחבי</b> ב-CNN, רק על ציר זמן. <b>דוגמה חישובית מהתא:</b> <span dir="ltr">W_x=[0.5, 1.0]</span>, <span dir="ltr">W_h=diag(0.8)</span>, <span dir="ltr">h_0=0</span>, ורצף <span dir="ltr">[1.0, 0.5, -1.0, 0.0]</span>. עוקבים אחרי המצב צעד-אחר-צעד: <span dir="ltr">h_1=[0.46, 0.76] → h_2=[0.55, 0.80] → h_3=[-0.06, -0.34] → h_4=[-0.05, -0.27]</span>. הרעש מ-<span dir="ltr">x_3=-1</span> "מנקה" את הזיכרון של הצעדים הראשונים.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>ה-<b>hidden state</b> הוא ה"זיכרון" של RNN - וקטור שמתעדכן בכל צעד זמן ומעביר מידע קדימה. הנוסחה: <span dir="ltr">h_t = tanh(W_x · x_t + W_h · h_{t-1} + b)</span>. במילים: המצב החדש הוא <b>שילוב</b> של הקלט החדש (<span dir="ltr">W_x · x_t</span>) והזיכרון מהצעד הקודם (<span dir="ltr">W_h · h_{t-1}</span>), ואז <span dir="ltr">tanh</span> כדי לשמור בטווח <span dir="ltr">(-1,1)</span>. <b>שיתוף משקלים בזמן:</b> אותם <span dir="ltr">W_x, W_h</span> נמצאים בשימוש <b>בכל צעד</b> - RNN עם רצף באורך 100 משתמש באותו קסת פרמטרים כמו RNN עם רצף באורך 10. זה מקביל ל-<b>שיתוף המשקלים המרחבי</b> ב-CNN, רק על ציר זמן. <b>דוגמה חישובית מהתא:</b> <span dir="ltr">W_x=[0.5, 1.0]</span>, <span dir="ltr">W_h=diag(0.8)</span>, <span dir="ltr">h_0=0</span>, ורצף <span dir="ltr">[1.0, 0.5, -1.0, 0.0]</span>. עוקבים אחרי המצב צעד-אחר-צעד: <span dir="ltr">h_1=[0.46, 0.76] → h_2=[0.55, 0.80] → h_3=[-0.06, -0.34] → h_4=[-0.05, -0.27]</span>. הרעש מ-<span dir="ltr">x_3=-1</span> "מנקה" את הזיכרון של הצעדים הראשונים.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - יומן אישי שאתה מעדכן כל יום</div><div>תדמיין שאתה כותב <b>יומן אישי</b>. כל בוקר אתה <b>קורא את מה שכתבת אתמול (h<sub>t−1</sub>)</b>, ומצרף אליו <b>מה קרה היום (x<sub>t</sub>)</b>. אתה לא כותב מחדש את כל ההיסטוריה - אתה רק מעדכן את הסיכום. הפורמט של הכתיבה קבוע (אותם W בכל יום), אבל התוכן משתנה. אחרי חודש, השורות של השבוע הראשון <b>נמחקות בהדרגה</b> מהזיכרון של היומן - זו בעיית ה-<span dir="ltr">vanishing gradient</span>. LSTM הוא כמו לפתוח <b>יומן שני של "דברים חשובים לזכור לתמיד"</b> - זה ה-cell state.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">עדכון המצב החבוי:</span><span class="eq">h<sub>t</sub> = tanh(W<sub>x</sub> · x<sub>t</sub> + W<sub>h</sub> · h<sub>t−1</sub> + b)</span><span class="eq-label">מצב התחלה:</span><span class="eq">h<sub>0</sub> = 0</span><span class="eq-label">חוקיות שיתוף המשקלים בזמן:</span><span class="eq">W<sub>x</sub>, W<sub>h</sub>, b - זהים בכל צעד t = 1, 2, ..., T</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg">
@@ -2716,7 +2716,7 @@ out, h_n = rnn(x)</pre></div>
 <section class="slide" data-idx="117" data-layer="2">
 <div class="layer-context"><span class="layer-name">CNN &amp; RNN - מכניקה ותרגול</span> · ערך 5 מתוך 6</div>
 <div class="entry-head"><h2>בעיית הזיכרון ארוך-הטווח</h2><span class="en-name">The Forgetting Experiment · RNN vs LSTM</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>הניסוי שמדגים ב<b>מספרים</b> מה שכל ספר <span dir="ltr">DL</span> אומר: <span dir="ltr">RNN vanilla</span> <b>שוכח</b> אחרי כ-10 צעדים. <b>המשימה:</b> רצף של אורך <span dir="ltr">T</span> מספרים אקראיים; התווית נקבעת <b>רק על ידי הצעד הראשון</b> (חיובי → 1, שלילי → 0). לרשת יש 29 צעדים של רעש שהיא צריכה "לא לשכוח" מה היה בהתחלה. <b>תוצאות התרגיל:</b> ב-<span dir="ltr">T=6</span> — RNN 99.8% דיוק, LSTM 99.3%. <b>שוויון גמור</b>. ב-<span dir="ltr">T=30</span> — RNN <b>50.2%</b> (רנדומלי!), LSTM <b>99.4%</b>. <b>הפער אבסולוטי</b>. הסיבה: ב-backprop דרך הזמן, הגרדיאנט של הצעד הראשון מתגלגל דרך 29 כפולות במטריצת <span dir="ltr">W_h</span>. אם <span dir="ltr">|W_h|<1</span> — הגרדיאנט <b>נעלם אקספוננציאלית</b>. LSTM פותר את זה עם <b>cell state c_t</b> שמתעדכן <b>בתוספת</b>, לא בכפל — כמו skip connections של ResNet, אבל בציר זמן. גשר לחומר של Session 22 (vanishing gradients).</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>הניסוי שמדגים ב<b>מספרים</b> מה שכל ספר <span dir="ltr">DL</span> אומר: <span dir="ltr">RNN vanilla</span> <b>שוכח</b> אחרי כ-10 צעדים. <b>המשימה:</b> רצף של אורך <span dir="ltr">T</span> מספרים אקראיים; התווית נקבעת <b>רק על ידי הצעד הראשון</b> (חיובי → 1, שלילי → 0). לרשת יש 29 צעדים של רעש שהיא צריכה "לא לשכוח" מה היה בהתחלה. <b>תוצאות התרגיל:</b> ב-<span dir="ltr">T=6</span> - RNN 99.8% דיוק, LSTM 99.3%. <b>שוויון גמור</b>. ב-<span dir="ltr">T=30</span> - RNN <b>50.2%</b> (רנדומלי!), LSTM <b>99.4%</b>. <b>הפער אבסולוטי</b>. הסיבה: ב-backprop דרך הזמן, הגרדיאנט של הצעד הראשון מתגלגל דרך 29 כפולות במטריצת <span dir="ltr">W_h</span>. אם <span dir="ltr">|W_h|<1</span> - הגרדיאנט <b>נעלם אקספוננציאלית</b>. LSTM פותר את זה עם <b>cell state c_t</b> שמתעדכן <b>בתוספת</b>, לא בכפל - כמו skip connections של ResNet, אבל בציר זמן. גשר לחומר של Session 22 (vanishing gradients).</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - העברת מסר בטלפון שבור</div><div>תדמיין <b>50 אנשים בשורה</b>. הראשון לוחש מסר סודי לשני, השני לשלישי, וכך הלאה. עד שהמסר יגיע לאחרון - הוא כבר משובש לחלוטין. זה RNN. <b>LSTM הוא כמו לתת לכל אחד פנקס</b>: מי שרוצה לרשום את המסר בפנקס (שער כתיבה i) - רושם, מי שרוצה למחוק (שער השכחה f) - מוחק. הפנקס עובר מיד ליד <b>בלי לעבור דרך שרשרת של אנשים</b>, ולכן המסר בתוכו נשמר גם אחרי 50 אנשים. השאלה "מה היה בצעד 1?" נענית מהפנקס, לא משרשרת הלחישות.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">RNN vanilla (backprop דרך הזמן):</span><span class="eq">∂h<sub>T</sub>/∂h<sub>1</sub> = Π<sub>t=2</sub><sup>T</sup> W<sub>h</sub> · diag(tanh’)</span><span class="eq" style="color:#dc2626;">|W<sub>h</sub>|&lt;1 → הגרדיאנט נעלם אקספוננציאלית</span><span class="eq-label">LSTM (עדכון בתוספת של cell state):</span><span class="eq">c<sub>t</sub> = f<sub>t</sub> · c<sub>t−1</sub> + i<sub>t</sub> · g<sub>t</sub></span><span class="eq" style="color:#16a34a;">כשהשער f≈1, הגרדיאנט "זורם" כמעט בלי דעיכה</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg">
@@ -2797,7 +2797,7 @@ for T in [6, 30]:
 <section class="slide" data-idx="118" data-layer="2">
 <div class="layer-context"><span class="layer-name">CNN &amp; RNN - מכניקה ותרגול</span> · ערך 6 מתוך 6</div>
 <div class="entry-head"><h2>RNN vs GRU vs LSTM - חשבון פרמטרים</h2><span class="en-name">RNN Family · 1x / 3x / 4x Parameter Blocks</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>לא כל רשת חוזרת נולדה שווה. שלושת הווריאנטים המרכזיים נבדלים ב<b>מספר ה"בלוקים"</b> שהם מכילים — וכל בלוק הוא מטריצת משקלים בגודל <span dir="ltr">(d_in + d_h) × d_h + d_h</span>. <b>RNN vanilla</b> = 1 בלוק (רק אחד מטפל בעדכון <span dir="ltr">h_t</span>) → 20,100 פרמטרים ל-<span dir="ltr">d=100</span>. <b>GRU</b> = 3 בלוקים (reset gate, update gate, candidate hidden) → 60,300. <b>LSTM</b> = 4 בלוקים (input gate, forget gate, output gate, candidate cell) → 80,400. <b>הכלל האמפירי:</b> LSTM נותן זיכרון הכי טוב במחיר של פי 4 פרמטרים. GRU הוא הפשרה הפופולרית — 3/4 מהעלות של LSTM עם ביצועים דומים ברוב המקרים. <b>הערת PyTorch:</b> ה-implementation ב-<span dir="ltr">nn.LSTM/nn.GRU</span> משתמש בשני וקטורי bias (<span dir="ltr">bias_ih + bias_hh</span>) בגלל תאימות CuDNN, אז הפרמטרים בפועל קצת יותר: RNN 20,200, GRU 60,600, LSTM 80,800. <b>כלל אצבע לבחירה:</b> RNN למחקר/משחקים, GRU לפרודקשן, LSTM לזיכרון קריטי.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>לא כל רשת חוזרת נולדה שווה. שלושת הווריאנטים המרכזיים נבדלים ב<b>מספר ה"בלוקים"</b> שהם מכילים - וכל בלוק הוא מטריצת משקלים בגודל <span dir="ltr">(d_in + d_h) × d_h + d_h</span>. <b>RNN vanilla</b> = 1 בלוק (רק אחד מטפל בעדכון <span dir="ltr">h_t</span>) → 20,100 פרמטרים ל-<span dir="ltr">d=100</span>. <b>GRU</b> = 3 בלוקים (reset gate, update gate, candidate hidden) → 60,300. <b>LSTM</b> = 4 בלוקים (input gate, forget gate, output gate, candidate cell) → 80,400. <b>הכלל האמפירי:</b> LSTM נותן זיכרון הכי טוב במחיר של פי 4 פרמטרים. GRU הוא הפשרה הפופולרית - 3/4 מהעלות של LSTM עם ביצועים דומים ברוב המקרים. <b>הערת PyTorch:</b> ה-implementation ב-<span dir="ltr">nn.LSTM/nn.GRU</span> משתמש בשני וקטורי bias (<span dir="ltr">bias_ih + bias_hh</span>) בגלל תאימות CuDNN, אז הפרמטרים בפועל קצת יותר: RNN 20,200, GRU 60,600, LSTM 80,800. <b>כלל אצבע לבחירה:</b> RNN למחקר/משחקים, GRU לפרודקשן, LSTM לזיכרון קריטי.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - הבדל בין מזכיר, יועץ ומנכ"ל</div><div><b>RNN</b> = <b>מזכיר יעיל</b>: יש לו רק פונקציה אחת - להעביר את היום קדימה. זול, מהיר, שוכח מהר. <b>GRU</b> = <b>יועץ בכיר</b>: יש לו 3 יכולות - להחליט מה למחוק (reset), מה לעדכן (update), מה להוסיף (candidate). יקר יותר, זוכר טוב יותר. <b>LSTM</b> = <b>מנכ"ל של חברה</b>: יש לו 4 מנגנונים - שלוש הפעולות של היועץ ועוד cell state נפרד לזיכרון קריטי. הכי יקר, הכי חכם. <b>הכלל</b>: אם המשימה קצרה - מזכיר. אם בינונית - יועץ. אם ארוכה וקריטית - מנכ"ל.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">גודל בלוק בודד (d_in=d_h=d):</span><span class="eq">params<sub>block</sub> = (d<sub>in</sub> + d<sub>h</sub>) · d<sub>h</sub> + d<sub>h</sub> = (2d + 1) · d</span><span class="eq-label">מספר בלוקים לפי ארכיטקטורה:</span><span class="eq">RNN: 1× block (רק עדכון h)</span><span class="eq">GRU: 3× blocks (reset, update, candidate)</span><span class="eq">LSTM: 4× blocks (input, forget, output, candidate)</span><span class="eq-label">לפי d=100 (הערכת ספרים):</span><span class="eq">RNN ≈ 20,100 · GRU ≈ 60,300 · LSTM ≈ 80,400</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg">
@@ -2865,7 +2865,7 @@ lstm = nn.LSTM(input_size=1, hidden_size=32, batch_first=True)</pre></div>
 <section class="slide" data-idx="119" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 1 מתוך 18</div>
 <div class="entry-head"><h2>קונבולוציית 1×1 ו-Bottleneck Block</h2><span class="en-name">1×1 Conv & Bottleneck Block</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>קונבולוציית <span dir="ltr">1×1</span> נראית מוזרה — kernel של פיקסל אחד? מה זה כבר מחשב? <b>הרבה</b>. ב-CNN עם C ערוצי קלט, <span dir="ltr">1×1 conv</span> מבצעת <b>מכפלה סקלרית לרוחב עומק הפיקסל</b> — היא מרביבה או מכווצת ערוצים. השם המקצועי: <b>Network-in-Network</b> (Lin et al. 2013). ה<b>bottleneck block</b> של ResNet-50 מנצל את זה: במקום <span dir="ltr">3×3 conv</span> ישר על 256 ערוצים (590K params), מבצעים: <span dir="ltr">1×1 conv 256→64</span> (מכווץ), <span dir="ltr">3×3 conv 64→64</span> (עובד ברזולוציה מכווצת), <span dir="ltr">1×1 conv 64→256</span> (מרחיב). סה"כ: <b>70K params — פי 8 חסכון</b>, ובונוס: 2 <span dir="ltr">ReLU</span> נוספות = יותר לא-לינאריות. זה מה שמאפשר ResNet-152 להיות עמוק כל-כך בלי להתפוצץ.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>קונבולוציית <span dir="ltr">1×1</span> נראית מוזרה - kernel של פיקסל אחד? מה זה כבר מחשב? <b>הרבה</b>. ב-CNN עם C ערוצי קלט, <span dir="ltr">1×1 conv</span> מבצעת <b>מכפלה סקלרית לרוחב עומק הפיקסל</b> - היא מרביבה או מכווצת ערוצים. השם המקצועי: <b>Network-in-Network</b> (Lin et al. 2013). ה<b>bottleneck block</b> של ResNet-50 מנצל את זה: במקום <span dir="ltr">3×3 conv</span> ישר על 256 ערוצים (590K params), מבצעים: <span dir="ltr">1×1 conv 256→64</span> (מכווץ), <span dir="ltr">3×3 conv 64→64</span> (עובד ברזולוציה מכווצת), <span dir="ltr">1×1 conv 64→256</span> (מרחיב). סה"כ: <b>70K params - פי 8 חסכון</b>, ובונוס: 2 <span dir="ltr">ReLU</span> נוספות = יותר לא-לינאריות. זה מה שמאפשר ResNet-152 להיות עמוק כל-כך בלי להתפוצץ.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - מסעדה שמכינה מנה בשלב מכווץ</div><div>תדמיין שף במסעדה ש<b>מתכונן להכין 256 מנות</b>. הוא יכול לעבוד ישר על 256 המרכיבים - יקר, לוקח הרבה זמן. או שהוא יכול לומר: <b>"אני אקח את ה-256 מרכיבים, אבחר בעזרת 1×1 conv את 64 המשמעותיים ביותר, אעבד עליהם עם 3×3 conv, ואחר-כך אחזיר עם 1×1 conv ל-256"</b>. פי 8 חסכון בעבודה, יותר איכות. זה בדיוק Bottleneck: 1×1 בוחר, 3×3 עובד, 1×1 מרחיב. ResNet-50 מבוסס על זה.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">1×1 Conv - מכפלה סקלרית לרוחב עומק:</span><span class="eq">params(1×1) = C<sub>in</sub> · C<sub>out</sub></span><span class="eq-label">Bottleneck (מכווץ → עובד → מרחיב):</span><span class="eq">C<sub>in</sub> = 256 → 1×1: 256×64 = 16K</span><span class="eq">64 → 3×3: 9·64·64 = 37K</span><span class="eq">64 → 1×1: 64·256 = 16K</span><span class="eq">סה"כ: 69K · לעומת 3×3 ישיר: 590K</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">Bottleneck Block - 1×1 מדבר עומק</text>
@@ -2913,7 +2913,7 @@ print(n_params(BottleneckBlock(256, 64, 256)))</pre></div>
 <section class="slide" data-idx="120" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 2 מתוך 18</div>
 <div class="entry-head"><h2>קונבולוציה מדוללת - Atrous Convolutions</h2><span class="en-name">Dilated (Atrous) Convolutions</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>הבעיה: כדי לקבל <b>receptive field</b> גדול צריך kernel ענק (7×7, 11×11) — או הרבה שכבות pooling שמאבדות רזולוציה. הפתרון של <span dir="ltr">DeepLab (2015)</span>: <b>הכנס חורים בין תאי ה-kernel</b>. kernel <span dir="ltr">3×3</span> עם <span dir="ltr">dilation rate=2</span> "מסתכל" ב-<span dir="ltr">5×5</span> תאי קלט אבל <b>משתמש רק ב-9 מהם</b> (הפינות והמרכז). rate=4 → <span dir="ltr">9×9</span> field. אותם 9 פרמטרים, פי 3 שדה. <b>המקום המושלם</b>: sub-tasks שדורשים <b>גם רזולוציה מלאה וגם הקשר רחב</b> — semantic segmentation, dense prediction, יצירת תמונה. במקום לרדת ל-<span dir="ltr">1/16</span> רזולוציה עם pool ולעלות בחזרה, dilated conv עובד ברזולוציה מקורית עם שדה זהה.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>הבעיה: כדי לקבל <b>receptive field</b> גדול צריך kernel ענק (7×7, 11×11) - או הרבה שכבות pooling שמאבדות רזולוציה. הפתרון של <span dir="ltr">DeepLab (2015)</span>: <b>הכנס חורים בין תאי ה-kernel</b>. kernel <span dir="ltr">3×3</span> עם <span dir="ltr">dilation rate=2</span> "מסתכל" ב-<span dir="ltr">5×5</span> תאי קלט אבל <b>משתמש רק ב-9 מהם</b> (הפינות והמרכז). rate=4 → <span dir="ltr">9×9</span> field. אותם 9 פרמטרים, פי 3 שדה. <b>המקום המושלם</b>: sub-tasks שדורשים <b>גם רזולוציה מלאה וגם הקשר רחב</b> - semantic segmentation, dense prediction, יצירת תמונה. במקום לרדת ל-<span dir="ltr">1/16</span> רזולוציה עם pool ולעלות בחזרה, dilated conv עובד ברזולוציה מקורית עם שדה זהה.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - להסתכל על העיר מגובה משתנה</div><div>תדמיין שאתה מסתכל על העיר מהחלון. <b>Conv רגיל (r=1)</b>: אתה רואה רק את 3 הבניינים הכי קרובים. <b>Dilated (r=2)</b>: אתה רואה את בניין #1, #3, #5 (מדלג על 2, 4). אותם 3 בניינים אבל <b>שדה ראייה של 5 בניינים</b>. <b>Dilated (r=4)</b>: בניין #1, #5, #9 - שדה ראייה של 9. <b>הקסם</b>: אותו כמות "עיניים" (3 בניינים), אבל שדה גדול פי 3. ב-DeepLab, זה מאפשר להבין הקשר של אזור גדול בתמונה בלי pooling שמאבד רזולוציה.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">Effective kernel size (עם dilation r):</span><span class="eq">k<sub>eff</sub> = k + (k−1) · (r−1)</span><span class="eq-label">דוגמאות עבור k=3:</span><span class="eq">r=1: k<sub>eff</sub> = 3 (רגיל)</span><span class="eq">r=2: k<sub>eff</sub> = 5</span><span class="eq">r=4: k<sub>eff</sub> = 9</span><span class="eq-label">Receptive field אחרי L שכבות דילול:</span><span class="eq">RF = O(2<sup>L</sup>) - גדל אקספוננציאלית</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">Dilated Convolution - חורים בין תאי ה-kernel</text>
@@ -2940,7 +2940,7 @@ for name, c in [("normal", conv_normal), ("dilated 2", conv_dilated), ("dilated 
     print(f"{name:12s} params={n}")</pre></div>
 <div class="box ana1"><div class="box-title">💡 שימושים מהעולם האמיתי</div><ul><li><b>DeepLab</b> - semantic segmentation state-of-the-art</li><li>WaveNet של DeepMind - dilated 1D על אודיו גולמי</li><li>Time-series forecasting עם תלויות ארוכות</li><li>Dense prediction: depth estimation, super-resolution</li><li>זיהוי אובייקטים קטנים בתוך תמונה גדולה</li></ul></div>
 <div class="box ml"><div class="box-title">✓ יתרונות</div><ul><li>שדה גדול בלי pooling ובלי אובדן רזולוציה</li><li>אותו מספר פרמטרים כמו conv רגיל</li><li>מתאים למשימות שדורשות גם דיוק פיקסלי וגם context</li></ul></div>
-<div class="box ex"><div class="box-title">✗ חסרונות</div><ul><li><b>Gridding artifacts</b>: פיקסלים "חסרים" יכולים ליצור דפוסי רשת</li><li>לא כל מסגרת תומכת ב-dilated conv טוב על GPU ישן</li><li>מסובך לתכנן — צריך לבחור rates בקפידה</li></ul></div>
+<div class="box ex"><div class="box-title">✗ חסרונות</div><ul><li><b>Gridding artifacts</b>: פיקסלים "חסרים" יכולים ליצור דפוסי רשת</li><li>לא כל מסגרת תומכת ב-dilated conv טוב על GPU ישן</li><li>מסובך לתכנן - צריך לבחור rates בקפידה</li></ul></div>
 <div class="box ana2"><div class="box-title">🎯 מומלץ עבור</div><ul><li>Semantic segmentation, dense prediction</li><li>WaveNet-style generative models</li><li>משימות שבהן pooling מזיק אבל צריך שדה גדול</li></ul></div>
 <div class="box ex"><div class="box-title">⚠️ לא מומלץ עבור</div><ul><li>סיווג פשוט - conv רגיל מספיק</li><li>רשתות רדודות - אין מספיק שכבות לנצל</li></ul></div>
 </section>
@@ -2948,7 +2948,7 @@ for name, c in [("normal", conv_normal), ("dilated 2", conv_dilated), ("dilated 
 <section class="slide" data-idx="121" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 3 מתוך 18</div>
 <div class="entry-head"><h2>Receptive Field + הערמת 3×3</h2><span class="en-name">Receptive Field & Stacked 3×3</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>ה-<b>receptive field</b> (שדה קליטה) הוא <b>הגודל האפקטיבי של האזור בתמונה שנוירון "רואה"</b>. שכבה אחת של <span dir="ltr">3×3 conv</span> — כל נוירון רואה 3×3 פיקסלים. אחרי שכבה שנייה של <span dir="ltr">3×3</span>, כל נוירון רואה <span dir="ltr">5×5</span>. אחרי שלישית — <span dir="ltr">7×7</span>. הנוסחה: <span dir="ltr">RF = 1 + 2·L</span> לשכבות רצופות של <span dir="ltr">3×3</span>. <b>המסקנה הענקית של VGG</b>: במקום <span dir="ltr">7×7 conv</span> אחד (<span dir="ltr">49·C² params</span>, <span dir="ltr">1 ReLU</span>), עדיף לערום <b>3 שכבות של 3×3</b> (<span dir="ltr">27·C² params</span>, <span dir="ltr">3 ReLUs</span>). אותו receptive field, 45% פחות פרמטרים, פי 3 לא-לינאריות = יותר יכולת ביטוי. זו הפרדיגמה: <b>עומק > רוחב</b>. הבנת receptive field חיונית גם ל-object detection (האם השדה מכסה את האובייקט?) ול-segmentation.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>ה-<b>receptive field</b> (שדה קליטה) הוא <b>הגודל האפקטיבי של האזור בתמונה שנוירון "רואה"</b>. שכבה אחת של <span dir="ltr">3×3 conv</span> - כל נוירון רואה 3×3 פיקסלים. אחרי שכבה שנייה של <span dir="ltr">3×3</span>, כל נוירון רואה <span dir="ltr">5×5</span>. אחרי שלישית - <span dir="ltr">7×7</span>. הנוסחה: <span dir="ltr">RF = 1 + 2·L</span> לשכבות רצופות של <span dir="ltr">3×3</span>. <b>המסקנה הענקית של VGG</b>: במקום <span dir="ltr">7×7 conv</span> אחד (<span dir="ltr">49·C² params</span>, <span dir="ltr">1 ReLU</span>), עדיף לערום <b>3 שכבות של 3×3</b> (<span dir="ltr">27·C² params</span>, <span dir="ltr">3 ReLUs</span>). אותו receptive field, 45% פחות פרמטרים, פי 3 לא-לינאריות = יותר יכולת ביטוי. זו הפרדיגמה: <b>עומק > רוחב</b>. הבנת receptive field חיונית גם ל-object detection (האם השדה מכסה את האובייקט?) ול-segmentation.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - שיחות טלפון מרובות מול פגישה ארוכה</div><div>תדמיין שאתה צריך לענות על שאלה מורכבת. <b>אופציה A - פגישה אחת ארוכה עם המנכ"ל (7×7)</b>: פגישה של 3 שעות עם המנכ"ל שרואה הכל. יקר, אבל תשובה אחת. <b>אופציה B - שלוש שיחות רצופות עם 3 מנהלים (3×3 · 3)</b>: כל מנהל מטפל בחלק, מעביר למנהל הבא. <b>אותו הבנה בסוף</b> (receptive field 7×7), אבל חסך 45% זמן, ובעיקר - כל מנהל מוסיף <b>נקודת מבט חדשה (ReLU)</b>. פעם אחת מנוקזלת תמיד גרועה מ-3 סינונים של אנשים חכמים.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">Receptive field אחרי L שכבות עם kernel k, stride 1:</span><span class="eq">RF = 1 + L · (k − 1)</span><span class="eq-label">כלל השטוב לכל שכבה (עם strides):</span><span class="eq">RF<sub>ℓ</sub> = RF<sub>ℓ−1</sub> + (k<sub>ℓ</sub> − 1) · Π<sub>i&lt;ℓ</sub> s<sub>i</sub></span><span class="eq-label">3×3 stacked vs 7×7 בודד:</span><span class="eq">שלוש 3×3: 3·9·C² = 27C² פרמטרים · RF=7</span><span class="eq">אחת 7×7: 49·C² פרמטרים · RF=7</span><span class="eq" style="color:#16a34a;">חסכון 45% בפרמטרים · פי 3 לא-לינאריות (ReLUs)</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">שלוש 3×3 מנצחות אחת 7×7</text>
@@ -2986,7 +2986,7 @@ print(f"3x3 x3 params: {p_3x3_stack:,}  ({100*p_3x3_stack/p_7x7:.0f}%)")</pre></
 <section class="slide" data-idx="122" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 4 מתוך 18</div>
 <div class="entry-head"><h2>Global Average Pooling - החלפת FC בסוף CNN</h2><span class="en-name">Global Average Pooling (GAP)</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>עד <span dir="ltr">2014</span>, כל CNN הסתיים כך: <b>Flatten</b> את מפת הפיצ'רים האחרונה (<span dir="ltr">7×7×512 = 25,088</span>) → <b>FC ענקית</b> (<span dir="ltr">25088 → 4096</span> = 100M פרמטרים). ב-VGG-16, זה בערך <b>72% מכל הפרמטרים של הרשת</b>. <span dir="ltr">Network-in-Network</span> ו-<span dir="ltr">GoogLeNet</span> הציעו רעיון פשוט: החלף את זה ב-<b>Global Average Pooling</b> — פשוט קח את הממוצע של כל ערוץ על פני כל המרחב, וקבל וקטור באורך <span dir="ltr">C</span>. אין פרמטרים בכלל, ואחר-כך FC קטנה של <span dir="ltr">512→1000</span> (512K params) כדי לקטלג. <b>הבונוס הסודי</b>: GAP עובד על <b>קלט בכל גודל</b> — הוא תמיד מוציא C ערכים. זה מה שמאפשר לשלוח לרשת <span dir="ltr">224×224</span> באימון אבל <span dir="ltr">384×384</span> באינפרנס בלי לשנות ארכיטקטורה. <b>עוד יתרון</b>: GAP הוא <span dir="ltr">structural regularizer</span> — הוא <b>אוסר על overfitting</b> על ידי כפייה של מפת הפיצ'רים להיות "meaningful" בכל מיקום.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>עד <span dir="ltr">2014</span>, כל CNN הסתיים כך: <b>Flatten</b> את מפת הפיצ'רים האחרונה (<span dir="ltr">7×7×512 = 25,088</span>) → <b>FC ענקית</b> (<span dir="ltr">25088 → 4096</span> = 100M פרמטרים). ב-VGG-16, זה בערך <b>72% מכל הפרמטרים של הרשת</b>. <span dir="ltr">Network-in-Network</span> ו-<span dir="ltr">GoogLeNet</span> הציעו רעיון פשוט: החלף את זה ב-<b>Global Average Pooling</b> - פשוט קח את הממוצע של כל ערוץ על פני כל המרחב, וקבל וקטור באורך <span dir="ltr">C</span>. אין פרמטרים בכלל, ואחר-כך FC קטנה של <span dir="ltr">512→1000</span> (512K params) כדי לקטלג. <b>הבונוס הסודי</b>: GAP עובד על <b>קלט בכל גודל</b> - הוא תמיד מוציא C ערכים. זה מה שמאפשר לשלוח לרשת <span dir="ltr">224×224</span> באימון אבל <span dir="ltr">384×384</span> באינפרנס בלי לשנות ארכיטקטורה. <b>עוד יתרון</b>: GAP הוא <span dir="ltr">structural regularizer</span> - הוא <b>אוסר על overfitting</b> על ידי כפייה של מפת הפיצ'רים להיות "meaningful" בכל מיקום.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - סיכום ציונים של כיתה</div><div>תדמיין שיש לך <b>512 מקצועות</b>, ובכל אחד תלמידים במפה של <b>7 שורות × 7 עמודות</b>. אתה רוצה למצוא <b>ציון סופי אחד לכל מקצוע</b>. <b>FC ענקית (VGG)</b>: אתה שוכר 4,096 מורים חדשים, וכל אחד קורא את כל 25,088 הציונים (7·7·512), נותן משקל אישי לכל אחד, ומוציא ציון. 100 מיליון תלוני משקלים. <b>GAP</b>: אתה פשוט <b>מחשב ממוצע לכל מקצוע</b> - הציון הסופי של המקצוע הוא ממוצע התלמידים. 0 משקלים, תוצאה יפה. אח"כ FC קטנה של 512→1000 מסווגת. <b>אותו סיווג, פי 200 פחות עבודה</b>.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">Global Average Pooling - לכל ערוץ c:</span><span class="eq">GAP(x)[c] = <span class="frac"><span class="num">1</span><span class="den">H · W</span></span> · Σ<sub>h=1</sub><sup>H</sup> Σ<sub>w=1</sub><sup>W</sup> x[c, h, w]</span><span class="eq-label">גודל פלט (בלי תלות בגודל קלט!):</span><span class="eq">[N, C, H, W] → [N, C]</span><span class="eq-label">חסכון בפרמטרים (VGG vs ResNet head):</span><span class="eq" style="color:#dc2626;">VGG FC1: 25088 · 4096 ≈ 100M</span><span class="eq" style="color:#16a34a;">GAP + FC: 512 · 1000 ≈ 0.5M · פי 200 חסכון</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">GAP vs FC head</text>
@@ -3030,7 +3030,7 @@ print(model(x_large).shape)</pre></div>
 <section class="slide" data-idx="123" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 5 מתוך 18</div>
 <div class="entry-head"><h2>CNN Architectures Timeline - AlexNet עד ResNet</h2><span class="en-name">CNN Architectures Timeline (ILSVRC)</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>סיפור החמש שנים ש<b>שינו את ראייה ממוחשבת</b>. <b>2012 - AlexNet</b>: 8 שכבות, 60M params, שגיאת top-5 של 16.4% (מנצחת את השני ב-10%!). חידושים: ReLU (במקום tanh), Dropout, GPU training. <b>2014 - VGG-16</b>: 16 שכבות, 138M params, 7.3% שגיאה. פרדיגמה: <b>3×3 בלבד, עומק>רוחב</b>. <b>2014 - GoogLeNet</b>: 22 שכבות, אבל רק 4M params! (פי 34 פחות מ-VGG). חידוש: <b>Inception module</b> — משלב 1×1, 3×3, 5×5 במקביל + GAP במקום FC. <b>2015 - ResNet-152</b>: 152 שכבות, 3.57% שגיאה (עוברת בני-אדם). חידוש: <b>skip connections</b> שמאפשרות אימון רשתות עמוקות. <b>2019 - EfficientNet-B7</b>: 2.9% שגיאה עם compound scaling. <b>הלקח הענק</b>: <b>גדול יותר ≠ טוב יותר</b>. GoogLeNet עם 4M params מנצחת VGG עם 138M. הכלל של 2024: <b>בחר ResNet-50/-101 pretrained → fine-tune</b>. אל תמציא ארכיטקטורה חדשה אלא אם באמת יש סיבה.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>סיפור החמש שנים ש<b>שינו את ראייה ממוחשבת</b>. <b>2012 - AlexNet</b>: 8 שכבות, 60M params, שגיאת top-5 של 16.4% (מנצחת את השני ב-10%!). חידושים: ReLU (במקום tanh), Dropout, GPU training. <b>2014 - VGG-16</b>: 16 שכבות, 138M params, 7.3% שגיאה. פרדיגמה: <b>3×3 בלבד, עומק>רוחב</b>. <b>2014 - GoogLeNet</b>: 22 שכבות, אבל רק 4M params! (פי 34 פחות מ-VGG). חידוש: <b>Inception module</b> - משלב 1×1, 3×3, 5×5 במקביל + GAP במקום FC. <b>2015 - ResNet-152</b>: 152 שכבות, 3.57% שגיאה (עוברת בני-אדם). חידוש: <b>skip connections</b> שמאפשרות אימון רשתות עמוקות. <b>2019 - EfficientNet-B7</b>: 2.9% שגיאה עם compound scaling. <b>הלקח הענק</b>: <b>גדול יותר ≠ טוב יותר</b>. GoogLeNet עם 4M params מנצחת VGG עם 138M. הכלל של 2024: <b>בחר ResNet-50/-101 pretrained → fine-tune</b>. אל תמציא ארכיטקטורה חדשה אלא אם באמת יש סיבה.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - התפתחות המכונית מ-1908 עד 2020</div><div><b>AlexNet (2012)</b> = <b>Ford Model T</b>: הפעם הראשונה שמישהו הצליח לייצר "מכונה לפעולה". פשוט, גרוב, אבל שינה עולם. <b>VGG (2014)</b> = <b>Cadillac ענקית של שנות ה-70</b>: גדולה, אלגנטית, אבל בזבזנית - 138M פרמטרים. <b>GoogLeNet (2014)</b> = <b>מכונית חשמלית מוקדמת</b>: אותם ביצועים בשליש מגודל המנוע. <b>ResNet (2015)</b> = <b>Tesla</b>: מעולה, אלגנטית, וגם עמוקה מאוד (152 שכבות!) - שינתה את הענף. <b>EfficientNet</b> = <b>Formula 1</b>: כל גרם ממוטב לביצועים.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">התקדמות ILSVRC 2012-2019 (top-5 error):</span><span class="eq">2012 AlexNet:      16.4% · 60M params</span><span class="eq">2014 VGG-16:        7.3% · 138M params</span><span class="eq">2014 GoogLeNet:     6.7% · 4M params</span><span class="eq">2015 ResNet-152:    3.6% · 60M params</span><span class="eq">2019 EfficientNet-B7: 2.9% · 66M params</span><span class="eq-label">כלל Pareto - אין תמיד יחסי:</span><span class="eq">גדל יותר ≠ טוב יותר · GoogLeNet 4M מנצחת VGG 138M</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">התקדמות ILSVRC 2010-2015</text>
@@ -3074,7 +3074,7 @@ resnet.fc = nn.Linear(2048, 10)</pre></div>
 <section class="slide" data-idx="124" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 6 מתוך 18</div>
 <div class="entry-head"><h2>im2col - למה CNN מהיר על GPU</h2><span class="en-name">im2col Trick · GEMM under the hood</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>כשמסתכלים על אלגוריתם קונבולוציה נאיבי, זה 6 לולאות מקוננות (batch, channels_out, spatial, kernel×kernel). זה <b>איטי להחריד</b> על CPU ולא ידידותי ל-GPU. הפתרון: <b>im2col</b> — הפוך את הקונבולוציה למכפלת מטריצות. הרעיון: כל <b>patch</b> של הקלט (בגודל <span dir="ltr">k×k×C_in</span>) שהקונבולוציה תדגום — נמתח ל<b>עמודה יחידה</b> במטריצה <span dir="ltr">X_col</span>. עבור AlexNet: קלט <span dir="ltr">227×227×3</span>, kernel <span dir="ltr">11×11×3</span>, stride 4 → 55×55 = 3025 מיקומים, כל אחד עמודה של 363 ערכים. <b>סה"כ:</b> <span dir="ltr">X_col</span> בגודל <span dir="ltr">[363 × 3025]</span>. משקלי ה-96 filters נערכים כשורות: <span dir="ltr">W_row</span> בגודל <span dir="ltr">[96 × 363]</span>. הפלט: <span dir="ltr">W_row @ X_col = [96 × 3025]</span>, אחר-כך reshape ל-<span dir="ltr">[55×55×96]</span>. <b>המחיר</b>: זיכרון כפול (patches חופפים מדופלקטים). <b>הרווח</b>: משתמש ב-<b>GEMM</b> (General Matrix Multiply) של <b>cuBLAS/MKL</b> — הפעולה המוטבית ביותר בכל היקום. פי 100+ מהיר מלולאה נאיבית.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>כשמסתכלים על אלגוריתם קונבולוציה נאיבי, זה 6 לולאות מקוננות (batch, channels_out, spatial, kernel×kernel). זה <b>איטי להחריד</b> על CPU ולא ידידותי ל-GPU. הפתרון: <b>im2col</b> - הפוך את הקונבולוציה למכפלת מטריצות. הרעיון: כל <b>patch</b> של הקלט (בגודל <span dir="ltr">k×k×C_in</span>) שהקונבולוציה תדגום - נמתח ל<b>עמודה יחידה</b> במטריצה <span dir="ltr">X_col</span>. עבור AlexNet: קלט <span dir="ltr">227×227×3</span>, kernel <span dir="ltr">11×11×3</span>, stride 4 → 55×55 = 3025 מיקומים, כל אחד עמודה של 363 ערכים. <b>סה"כ:</b> <span dir="ltr">X_col</span> בגודל <span dir="ltr">[363 × 3025]</span>. משקלי ה-96 filters נערכים כשורות: <span dir="ltr">W_row</span> בגודל <span dir="ltr">[96 × 363]</span>. הפלט: <span dir="ltr">W_row @ X_col = [96 × 3025]</span>, אחר-כך reshape ל-<span dir="ltr">[55×55×96]</span>. <b>המחיר</b>: זיכרון כפול (patches חופפים מדופלקטים). <b>הרווח</b>: משתמש ב-<b>GEMM</b> (General Matrix Multiply) של <b>cuBLAS/MKL</b> - הפעולה המוטבית ביותר בכל היקום. פי 100+ מהיר מלולאה נאיבית.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - שיבוט המסך הקטן לטבלה ענקית</div><div>תדמיין שאתה צריך <b>לשוחח עם 3,025 קליינטים</b>, וכל שיחה זהה: אותה שאלה, אותה מבנה. במקום להתקשר <b>3,025 שיחות נפרדות</b> (לולאה נאיבית) - אתה יוצר <b>טבלת אקסל ענקית</b> עם 3,025 שורות, ומפעיל <b>נוסחה אחת</b> על כל הטבלה בבת אחת. אקסל מוטב, מהיר מאוד. זה בדיוק im2col: פורס את כל ה-patches לטבלה, מפעיל matmul יחיד, מקבל תוצאה. <b>המחיר</b>: הטבלה גדולה (patches חופפים משוכפלים). <b>הרווח</b>: פי 100 מהיר.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">im2col - הפיכת convolution למכפלת מטריצות:</span><span class="eq">X_col shape: [k · k · C<sub>in</sub>, H<sub>out</sub> · W<sub>out</sub> · N]</span><span class="eq">W_row shape: [C<sub>out</sub>, k · k · C<sub>in</sub>]</span><span class="eq-label">חישוב הפלט:</span><span class="eq">Y = W_row @ X_col</span><span class="eq">reshape → [N, C<sub>out</sub>, H<sub>out</sub>, W<sub>out</sub>]</span><span class="eq-label">דוגמת AlexNet (227×227×3, kernel 11×11×3, stride 4):</span><span class="eq">X_col: [363 × 3025] · W_row: [96 × 363]</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">im2col - קונבולוציה כמכפלת מטריצות</text>
@@ -3118,7 +3118,7 @@ conv.weight.data = W</pre></div>
 <section class="slide" data-idx="125" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 7 מתוך 18</div>
 <div class="entry-head"><h2>המרת FC ל-CONV - Sliding Window חינם</h2><span class="en-name">FC ↔ CONV Conversion</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>תעלול קסום: <b>כל שכבת FC ניתנת להמרה לשכבת CONV</b>. הרעיון: FC של <span dir="ltr">25088→4096</span> על קלט <span dir="ltr">7×7×512</span> אחרי Flatten — <b>שווה בדיוק</b> ל-<span dir="ltr">Conv2d(in=512, out=4096, kernel=7, padding=0)</span> על אותו קלט. הפלט: <span dir="ltr">[1×1×4096]</span>. איפה הקסם? <b>קלט בגודל אחר</b>. אותה CONV על קלט <span dir="ltr">384×384</span> (שהופך אחרי הרשת ל-<span dir="ltr">12×12×512</span>) → <span dir="ltr">Conv 7×7</span> מייצר <span dir="ltr">6×6×4096</span>. במקום להריץ AlexNet <b>36 פעמים</b> על 36 crops של <span dir="ltr">224×224</span> — <b>פעם אחת</b>, ובבת אחת מקבלים predictions על כל 36 המיקומים. זה בסיס ל-<span dir="ltr">Fully-Convolutional Networks (FCN)</span>, ל-<span dir="ltr">YOLO</span> (חלוקה לרשת+ניבוי בכל תא), ולסגמנטציה סמנטית. <b>הכלל</b>: כל רשת classification שהופכים ל-FCN הופכת <b>אוטומטית לגלאי object</b>.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>תעלול קסום: <b>כל שכבת FC ניתנת להמרה לשכבת CONV</b>. הרעיון: FC של <span dir="ltr">25088→4096</span> על קלט <span dir="ltr">7×7×512</span> אחרי Flatten - <b>שווה בדיוק</b> ל-<span dir="ltr">Conv2d(in=512, out=4096, kernel=7, padding=0)</span> על אותו קלט. הפלט: <span dir="ltr">[1×1×4096]</span>. איפה הקסם? <b>קלט בגודל אחר</b>. אותה CONV על קלט <span dir="ltr">384×384</span> (שהופך אחרי הרשת ל-<span dir="ltr">12×12×512</span>) → <span dir="ltr">Conv 7×7</span> מייצר <span dir="ltr">6×6×4096</span>. במקום להריץ AlexNet <b>36 פעמים</b> על 36 crops של <span dir="ltr">224×224</span> - <b>פעם אחת</b>, ובבת אחת מקבלים predictions על כל 36 המיקומים. זה בסיס ל-<span dir="ltr">Fully-Convolutional Networks (FCN)</span>, ל-<span dir="ltr">YOLO</span> (חלוקה לרשת+ניבוי בכל תא), ולסגמנטציה סמנטית. <b>הכלל</b>: כל רשת classification שהופכים ל-FCN הופכת <b>אוטומטית לגלאי object</b>.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - מדבקה סטנדרטית מול חותמת גומי</div><div><b>FC classical</b> = <b>מדבקה שאתה מדביק פעם אחת</b> על התמונה, ומקבל שם אחד ("חתול"). אם התמונה גדולה יותר, אתה צריך <b>חתוך אותה ל-36 חתיכות</b>, להדביק מדבקה על כל אחת, ולעבוד 36 פעמים. <b>Conversion ל-CONV</b> = הופך את המדבקה ל<b>חותמת גומי</b>. עכשיו אתה יכול <b>לחתום שוב ושוב על כל התמונה בבת אחת</b>, ולקבל מפה של 36 חתימות ("חתול", "חתול", "כלב", ...). אותה מדבקה, אותה חתימה - אבל עכשיו היא <b>ניידת</b>. זה הבסיס ל-YOLO, לסגמנטציה, ולכל fully-convolutional network.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">שקילות FC ל-CONV:</span><span class="eq">FC(D<sub>in</sub>, D<sub>out</sub>) על vector [D<sub>in</sub>]</span><span class="eq" style="text-align:center;">≡</span><span class="eq">Conv2d(D<sub>in</sub>, D<sub>out</sub>, kernel=spatial, padding=0) על [D<sub>in</sub>, H, W]</span><span class="eq-label">Sliding window (VGG-style ImageNet):</span><span class="eq">קלט 224×224 → פלט 1×1×1000 (נקודה אחת)</span><span class="eq">קלט 384×384 → פלט 6×6×1000 (36 נקודות!)</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">FC ↔ CONV: sliding window חינם</text>
@@ -3162,7 +3162,7 @@ print("CONV-style 384x384:       ", conv_head(x_large).shape)</pre></div>
 <section class="slide" data-idx="126" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 8 מתוך 18</div>
 <div class="entry-head"><h2>Max Pool מול Avg Pool - forward ו-backward</h2><span class="en-name">Max vs Average Pooling · Forward/Backward</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div><b>MaxPool</b> — "מה הפיצ'ר הכי חזק ב-window הזה?" נבחר <b>הערך המקסימלי</b> ומועבר קדימה. <span dir="ltr">forward: max([3,7,2,5]) = 7</span>. <b>backward</b>: הגרדיאנט מנותב <b>רק לפיקסל שהיה מקסימלי</b> (argmax) — כל השאר מקבלים 0. אינטואיטיבית: "רק מי שנבחר משפיע על ה-loss". <b>AvgPool</b> — "מה הפיצ'ר הממוצע?" מוציא ממוצע. <span dir="ltr">forward: mean([3,7,2,5]) = 4.25</span>. <b>backward</b>: הגרדיאנט <b>מתחלק שווה בשווה בין כל הפיקסלים</b> ב-window. <b>ההבדל בפרקטיקה</b>: <b>Max</b> יותר טוב לבחירת פיצ'רים באמצע הרשת — בוחר את הפיקסל שהכי הגיב לפילטר. <b>Avg</b> טוב לסוף הרשת (GAP) כי הוא מייצר וקטור "פרופיל" של כל התמונה. <b>מודלים מודרניים</b>: MaxPool בשכבות מוקדמות, GAP בסוף — הכי טוב משני העולמות.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div><b>MaxPool</b> - "מה הפיצ'ר הכי חזק ב-window הזה?" נבחר <b>הערך המקסימלי</b> ומועבר קדימה. <span dir="ltr">forward: max([3,7,2,5]) = 7</span>. <b>backward</b>: הגרדיאנט מנותב <b>רק לפיקסל שהיה מקסימלי</b> (argmax) - כל השאר מקבלים 0. אינטואיטיבית: "רק מי שנבחר משפיע על ה-loss". <b>AvgPool</b> - "מה הפיצ'ר הממוצע?" מוציא ממוצע. <span dir="ltr">forward: mean([3,7,2,5]) = 4.25</span>. <b>backward</b>: הגרדיאנט <b>מתחלק שווה בשווה בין כל הפיקסלים</b> ב-window. <b>ההבדל בפרקטיקה</b>: <b>Max</b> יותר טוב לבחירת פיצ'רים באמצע הרשת - בוחר את הפיקסל שהכי הגיב לפילטר. <b>Avg</b> טוב לסוף הרשת (GAP) כי הוא מייצר וקטור "פרופיל" של כל התמונה. <b>מודלים מודרניים</b>: MaxPool בשכבות מוקדמות, GAP בסוף - הכי טוב משני העולמות.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - שני מנהלי צוותים שונים</div><div><b>MaxPool = מנהל שמקדם רק את הכוכב</b>: בסוף חודש, הוא מסתכל על 4 עובדים ואומר "רק העובד הכי טוב מקבל בונוס. השאר - אפס". ב-backward, רק הכוכב מקבל <b>משוב</b> על הביצועים; לשאר, המנהל בכלל לא ידע מה עשו. <b>AvgPool = מנהל שוויוני</b>: הבונוס מתחלק שווה בשווה בין 4 העובדים. ב-backward, גם המשוב מתחלק שווה - כל עובד מקבל <span dir="ltr">1/4</span> מהתחושה. <b>מסקנה</b>: MaxPool בוחר, AvgPool מסכם. שניהם שימושיים - בהתחלה בוחרים פיצ'ר בולט, בסוף (GAP) מסכמים את הכל.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">Max Pooling:</span><span class="eq">y = max(x<sub>1</sub>, ..., x<sub>n</sub>)</span><span class="eq">∂L/∂x<sub>i</sub> = ∂L/∂y  אם  i = argmax  · אחרת 0</span><span class="eq-label">Average Pooling:</span><span class="eq">y = <span class="frac"><span class="num">1</span><span class="den">n</span></span> · Σ<sub>i=1</sub><sup>n</sup> x<sub>i</sub></span><span class="eq">∂L/∂x<sub>i</sub> = <span class="frac"><span class="num">∂L/∂y</span><span class="den">n</span></span>  לכל i</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">MaxPool vs AvgPool - forward ו-backward</text>
@@ -3200,7 +3200,7 @@ print("Avg gradient:", x.grad.squeeze())</pre></div>
 <section class="slide" data-idx="127" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 9 מתוך 18</div>
 <div class="entry-head"><h2>Backprop דרך Conv ו-Pool</h2><span class="en-name">Backprop through Conv & Pool</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>כל מי שכתב backprop של רשת FC למד: <span dir="ltr">dL/dW = X^T · dL/dY</span>. אבל דרך Conv? התשובה יפה: <b>backward של קונבולוציה הוא גם קונבולוציה</b>, רק עם kernel <b>הפוך במרחב</b>. פורמלית: אם <span dir="ltr">Y = Conv(X, W)</span> — אז <span dir="ltr">dX = Conv(dY, flip(W))</span> ו-<span dir="ltr">dW = Conv(X, dY)</span>. זו הסיבה ש-cuDNN יכול לחשב backward מהר כמו forward. <b>MaxPool backward</b>: הגרדיאנט מנותב <b>רק לפיקסל של argmax</b>. PyTorch שומר את המיקום ב-forward pass (<span dir="ltr">torch.max_pool2d_with_indices</span>) — mask של 0/1. <b>AvgPool backward</b>: פשוט <b>broadcast של dY חלקי n</b>. <b>למה זה חשוב</b>? רוב הזמן autograd עושה את זה בשבילנו, אבל כשמפתחים custom kernel, quantize model, או מבצעים pruning — חייבים להבין מה קורה מתחת. גם דיבוג gradient-flow (למה גרדיאנטים נעלמים / מתפוצצים) דורש הבנת המנגנון.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>כל מי שכתב backprop של רשת FC למד: <span dir="ltr">dL/dW = X^T · dL/dY</span>. אבל דרך Conv? התשובה יפה: <b>backward של קונבולוציה הוא גם קונבולוציה</b>, רק עם kernel <b>הפוך במרחב</b>. פורמלית: אם <span dir="ltr">Y = Conv(X, W)</span> - אז <span dir="ltr">dX = Conv(dY, flip(W))</span> ו-<span dir="ltr">dW = Conv(X, dY)</span>. זו הסיבה ש-cuDNN יכול לחשב backward מהר כמו forward. <b>MaxPool backward</b>: הגרדיאנט מנותב <b>רק לפיקסל של argmax</b>. PyTorch שומר את המיקום ב-forward pass (<span dir="ltr">torch.max_pool2d_with_indices</span>) - mask של 0/1. <b>AvgPool backward</b>: פשוט <b>broadcast של dY חלקי n</b>. <b>למה זה חשוב</b>? רוב הזמן autograd עושה את זה בשבילנו, אבל כשמפתחים custom kernel, quantize model, או מבצעים pruning - חייבים להבין מה קורה מתחת. גם דיבוג gradient-flow (למה גרדיאנטים נעלמים / מתפוצצים) דורש הבנת המנגנון.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - "הכל מה שהלך קדימה חוזר מלמעלה"</div><div>תדמיין תעלה של מים. במעלה - יש 100 מ"ל מים (הקלט). המים זורמים דרך פילטרים (W) ומגיעים למטה - 100 מ"ל אחרים (הפלט). עכשיו מישהו שופך <b>צבע ירוק במורד</b> ורוצה לדעת "איפה הצבע במעלה?". <b>התשובה יפה</b>: הצבע חוזר חזרה <b>דרך אותם הפילטרים</b>, רק "הפוכים" - זה בדיוק <span dir="ltr">Conv(dY, flip(W))</span>. במקום להמציא אלגוריתם backward חדש, אנחנו משתמשים באותה פעולה של forward, רק בכיוון הפוך. ב-MaxPool: הצבע חוזר <b>רק לתא שהיה בעל הערך המקסימלי</b> (כי רק הוא השפיע). ב-AvgPool: הצבע מתחלק שווה בשווה.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">Forward pass של Conv:</span><span class="eq">Y = Conv(X, W)</span><span class="eq-label">Backward pass - הכל קונבולוציות:</span><span class="eq">dX = Conv(dY, flip(W))</span><span class="eq">dW = Conv(X, dY)</span><span class="eq-label">Pooling (המילון בלבד):</span><span class="eq">MaxPool: dX ← route dY ל-argmax</span><span class="eq">AvgPool: dX ← <span class="frac"><span class="num">dY</span><span class="den">n</span></span> לכל תא בחלון</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">Backprop דרך Conv - conv נוסף עם kernel הפוך</text>
@@ -3244,17 +3244,17 @@ print("AvgPool grad:", x3.grad)</pre></div>
 <div class="entry-head"><h2>תקציב זיכרון וחישוב ב-CNN</h2><span class="en-name">Memory & Compute Budget</span></div>
 <div class="box brief"><div class="box-title">📝 בקצרה</div><div>שאלה חיונית לתכנון CNN: <b>איפה יושבים הפרמטרים ואיפה החישוב הכבד?</b>
 <br><br>
-<b>VGG-16 — 138M פרמטרים סה"כ:</b>
+<b>VGG-16 - 138M פרמטרים סה"כ:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li><b>Conv layers (13):</b> 15M פרמטרים (11%)</li>
 <li><b>FC1 (25088→4096):</b> 100M פרמטרים (72%!)</li>
 <li><b>FC2 (4096→4096):</b> 17M פרמטרים (12%)</li>
 <li><b>FC3 (4096→1000):</b> 4M פרמטרים (3%)</li>
 </ul>
-<b>ההפוך — היכן FLOPS ו-activations:</b>
+<b>ההפוך - היכן FLOPS ו-activations:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
-<li>רוב החישוב ב-<b>Conv layers המוקדמים</b> — עובדים על מפות 224×224 ענקיות</li>
-<li>שכבות FC עובדות על וקטורים קטנים — יחסית זול</li>
+<li>רוב החישוב ב-<b>Conv layers המוקדמים</b> - עובדים על מפות 224×224 ענקיות</li>
+<li>שכבות FC עובדות על וקטורים קטנים - יחסית זול</li>
 </ul>
 <b>3 צווארי בקבוק של זיכרון GPU:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
@@ -3262,7 +3262,7 @@ print("AvgPool grad:", x3.grad)</pre></div>
 <li><b>Parameters + gradients + Adam states</b> (פי 4 גודל המודל)</li>
 <li><b>Batch data + augmentation</b></li>
 </ul>
-<b>דוגמה מספרית — VGG-16:</b>
+<b>דוגמה מספרית - VGG-16:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li>batch=1: 93MB activations בכיוון אחד → 280MB בפרקטיקה</li>
 <li>batch=32: 9GB</li>
@@ -3308,7 +3308,7 @@ for name, ctor in [("VGG-16",models.vgg16),("ResNet-50",models.resnet50)]:
 <section class="slide" data-idx="129" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 11 מתוך 18</div>
 <div class="entry-head"><h2>Padding ו-Stride - שתי הידיות של Conv</h2><span class="en-name">Padding &amp; Stride · Two Handles</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>שני היפר-פרמטרים ש<b>כל מפתח CNN חייב להבין ידנית</b>: <b>Padding (p)</b> — כמה שורות/עמודות של אפסים להוסיף מסביב לקלט. <b>Stride (s)</b> — כמה פיקסלים ה-kernel מתקדם בכל צעד. ההשפעה על גודל הפלט חדה: <b>Valid padding (p=0)</b> — הפלט קטן מהקלט. איבוד מידע בפינות (הפינה תישאב רק בכל stride אחד). <b>Same padding (p=(k−1)/2)</b> — הפלט שווה לקלט. הכלל שימושי בכל רשת מודרנית. <b>Stride 2 בלי padding</b> — הפלט חצי מהקלט. שילוב פופולרי במקום MaxPool ב-ResNet. <b>Same-mixed with stride</b> — <span dir="ltr">p=(k−1)/2, s=2</span> — פלט חצי גודל <b>עם שמירת פינות</b>. הכי נפוץ בכניסה של רשת (למשל שכבה ראשונה של ResNet).</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>שני היפר-פרמטרים ש<b>כל מפתח CNN חייב להבין ידנית</b>: <b>Padding (p)</b> - כמה שורות/עמודות של אפסים להוסיף מסביב לקלט. <b>Stride (s)</b> - כמה פיקסלים ה-kernel מתקדם בכל צעד. ההשפעה על גודל הפלט חדה: <b>Valid padding (p=0)</b> - הפלט קטן מהקלט. איבוד מידע בפינות (הפינה תישאב רק בכל stride אחד). <b>Same padding (p=(k−1)/2)</b> - הפלט שווה לקלט. הכלל שימושי בכל רשת מודרנית. <b>Stride 2 בלי padding</b> - הפלט חצי מהקלט. שילוב פופולרי במקום MaxPool ב-ResNet. <b>Same-mixed with stride</b> - <span dir="ltr">p=(k−1)/2, s=2</span> - פלט חצי גודל <b>עם שמירת פינות</b>. הכי נפוץ בכניסה של רשת (למשל שכבה ראשונה של ResNet).</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - צביעת קיר עם מברשת ומדף</div><div><b>Kernel = מברשת צביעה</b>. <b>Stride</b> = כמה סנטימטרים אתה זז בין תנועה לתנועה. stride=1 (זהיר, איטי, מדויק) - צובע כל סנטימטר. stride=2 (מהיר, גס יותר) - מדלג על מחצית. <b>Padding</b> = <b>מדפי הגנה שאתה מדביק לקצוות הקיר</b> כדי שהמברשת תוכל להגיע לפינות. בלי padding, הפינות של הקיר לא נצבעות נכון (המברשת גדולה מדי לפינה). עם padding=1 (מדף של סנטימטר), אתה יכול לצבוע גם את הפינות בלי בעיה. <b>הבחירה</b>: כמה מהתמונה אתה רוצה לצבוע יפה מול כמה מהר לסיים.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">נוסחת גודל פלט:</span><span class="eq">out = <span class="frac"><span class="num">n + 2p − k</span><span class="den">s</span></span> + 1</span><span class="eq-label">Same padding (שומר על הגודל, s=1):</span><span class="eq">p = <span class="frac"><span class="num">k − 1</span><span class="den">2</span></span>   (עבור k אי-זוגי)</span><span class="eq-label">טבלת הכללים הזהובים:</span><span class="eq">k=3 → p=1 · k=5 → p=2 · k=7 → p=3</span><span class="eq-label">Stride 2 (חצי גודל + same):</span><span class="eq">k=3, p=1, s=2 → out = n / 2</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">Padding + Stride - שתי הידיות של Conv</text>
@@ -3349,7 +3349,7 @@ for k in [3, 5, 7]:
 <section class="slide" data-idx="130" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 12 מתוך 18</div>
 <div class="entry-head"><h2>משפחת ה-Pooling - סקירה מלאה</h2><span class="en-name">The Pooling Family</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>סקירה של כל <b>4 סוגי ה-Pooling</b> ומתי להשתמש בכל אחד: <b>1. Max Pooling</b> — לוקח מקסימום מכל חלון. הכי חד, שומר "שיאים". שולט בשכבות מרכזיות של CNN. <b>2. Average Pooling</b> — לוקח ממוצע. חלק יותר, אבל מטשטש פיצ'רים חדים. פחות אופנתי היום. <b>3. Global Average Pooling (GAP)</b> — ממוצע על כל המפה, מוציא מספר יחיד לכל ערוץ. משמש בסוף CNN במקום FC. <b>4. Adaptive Pooling</b> — קובע את גודל הפלט (a×b), הפונקציה מחשבת stride/kernel אוטומטית. חיוני כשהקלט בגודל משתנה. <b>מטא-כלל</b>: <b>MaxPool באמצע רשת, GAP בסוף, Adaptive לגמישות</b>. <b>מגמה מודרנית (2020+)</b>: Vision Transformer ו-ConvNeXt מוותרים על Pooling — משתמשים ב-<b>strided conv</b> במקום, שהוא ניתן ללימוד. Pooling הוא היפר-פרמטר קבוע.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>סקירה של כל <b>4 סוגי ה-Pooling</b> ומתי להשתמש בכל אחד: <b>1. Max Pooling</b> - לוקח מקסימום מכל חלון. הכי חד, שומר "שיאים". שולט בשכבות מרכזיות של CNN. <b>2. Average Pooling</b> - לוקח ממוצע. חלק יותר, אבל מטשטש פיצ'רים חדים. פחות אופנתי היום. <b>3. Global Average Pooling (GAP)</b> - ממוצע על כל המפה, מוציא מספר יחיד לכל ערוץ. משמש בסוף CNN במקום FC. <b>4. Adaptive Pooling</b> - קובע את גודל הפלט (a×b), הפונקציה מחשבת stride/kernel אוטומטית. חיוני כשהקלט בגודל משתנה. <b>מטא-כלל</b>: <b>MaxPool באמצע רשת, GAP בסוף, Adaptive לגמישות</b>. <b>מגמה מודרנית (2020+)</b>: Vision Transformer ו-ConvNeXt מוותרים על Pooling - משתמשים ב-<b>strided conv</b> במקום, שהוא ניתן ללימוד. Pooling הוא היפר-פרמטר קבוע.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - סינון תלמידים לתחרות</div><div><b>MaxPool = בוחר הכי טוב בכיתה</b>: מכל 4 תלמידים, רק הכוכב עולה לתחרות. שאר 3 - מחוץ למשחק. <b>AvgPool = ממוצע הכיתה</b>: כולם נחשבים, לוקחים את הציון הממוצע. פחות דרמטי אבל מייצג טוב יותר. <b>GAP = ממוצע ארצי</b>: לוקח ממוצע של כל התלמידים בכל בית ספר, מוציא מספר אחד לכל בית ספר. משמש להשוואה בין בתי ספר. <b>Adaptive = "אני צריך בדיוק 10 תלמידים למועדון"</b>: לא משנה כמה תלמידים יש, האלגוריתם דואג להוציא בדיוק 10.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">Max Pooling:</span><span class="eq">y = max(x<sub>1</sub>, ..., x<sub>n</sub>)</span><span class="eq-label">Average Pooling:</span><span class="eq">y = <span class="frac"><span class="num">1</span><span class="den">n</span></span> · Σ x<sub>i</sub></span><span class="eq-label">Global Average Pooling (לכל ערוץ c):</span><span class="eq">GAP(x)[c] = <span class="frac"><span class="num">1</span><span class="den">H · W</span></span> · Σ<sub>h,w</sub> x[c, h, w]</span><span class="eq-label">Adaptive Pooling (למידה של stride):</span><span class="eq">stride = <span class="frac"><span class="num">n</span><span class="den">output_size</span></span></span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">משפחת ה-Pooling - סיכום השוואתי</text>
@@ -3395,30 +3395,30 @@ class CNN_Head(nn.Module):
 <section class="slide" data-idx="131" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 13 מתוך 18</div>
 <div class="entry-head"><h2>מתכון CNN שלם - Recipe מקצה לקצה</h2><span class="en-name">The Complete CNN Recipe</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>עד עכשיו למדנו רכיבים — <b>עכשיו נשלב אותם למתכון שלם</b>.
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>עד עכשיו למדנו רכיבים - <b>עכשיו נשלב אותם למתכון שלם</b>.
 <br><br>
 <b>המבנה הקאנוני של CNN מודרני:</b>
 <div style="text-align:center;background:#f3f4f6;padding:8px;border-radius:4px;margin:8px 0;direction:ltr;">
 Input → [Conv-BN-ReLU]×N → Pool → ... → GAP → FC → Output
 </div>
-<b>כלל האצבע הזהוב — כל pool מכפיל ערוצים ומחצה גודל:</b>
+<b>כלל האצבע הזהוב - כל pool מכפיל ערוצים ומחצה גודל:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
-<li><b>224×224×3</b> — קלט</li>
-<li><b>112×112×64</b> — אחרי stage 1</li>
-<li><b>56×56×128</b> — אחרי stage 2</li>
-<li><b>28×28×256</b> — אחרי stage 3</li>
-<li><b>14×14×512</b> — אחרי stage 4</li>
-<li><b>7×7×512</b> — אחרי stage 5</li>
-<li><b>512</b> (GAP) → <b>1000</b> (FC) — head</li>
+<li><b>224×224×3</b> - קלט</li>
+<li><b>112×112×64</b> - אחרי stage 1</li>
+<li><b>56×56×128</b> - אחרי stage 2</li>
+<li><b>28×28×256</b> - אחרי stage 3</li>
+<li><b>14×14×512</b> - אחרי stage 4</li>
+<li><b>7×7×512</b> - אחרי stage 5</li>
+<li><b>512</b> (GAP) → <b>1000</b> (FC) - head</li>
 </ul>
 <b>הבחירות המומלצות:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
-<li><b>Conv 3×3</b> — עומק גדל על רוחב</li>
-<li><b>Same padding</b> — שומר גודל</li>
-<li><b>BatchNorm אחרי Conv</b> — ייצוב</li>
+<li><b>Conv 3×3</b> - עומק גדל על רוחב</li>
+<li><b>Same padding</b> - שומר גודל</li>
+<li><b>BatchNorm אחרי Conv</b> - ייצוב</li>
 <li><b>ReLU אחרי BN</b></li>
 <li><b>MaxPool 2×2</b> בכל שלב</li>
-<li><b>GAP</b> לפני FC — חוסך 100M פרמטרים</li>
+<li><b>GAP</b> לפני FC - חוסך 100M פרמטרים</li>
 </ul>
 <b>הפירמידה של CNN:</b> מפות פיצ&rsquo;רים <b>מצטמצמות במרחב אבל גדלות בעומק</b>.</div></div>
 <div class="box analogy"><div class="box-title">🎯 אנלוגיה - הליך פיתוח סרט צילום</div><div><b>תמונה גולמית = פילם רב-רמות פרטים</b>. השלבים של CNN הם שלבי <b>פיתוח הפילם</b>: <b>Stage 1 - חשיפה ראשונית</b>: מסתכל על כל פיקסל בנפרד, מזהה קצוות ותבניות בסיסיות. עדיין 224×224 - כל פרט חשוב. <b>Stage 2 - הגדלה של קונטרסט</b>: פחות פרטים במרחב (112×112), יותר "צבעים" (64→128 ערוצים). מזהה מרקמים, פינות. <b>Stage 3 - קומפוזיציה</b>: (28×28, 256 ערוצים) - עיניים, אף, פרווה. <b>Stage 4 - זיהוי סמנטי</b>: (7×7, 512 ערוצים) - חתול, כלב, מכונית. <b>Head - הודעת הסיכום</b>: GAP - "בערך כמה של כל דבר?". FC - "אז זה כנראה חתול".</div></div>
@@ -3485,7 +3485,7 @@ print("params:", sum(p.numel() for p in model.parameters()) / 1e6, "M")</pre></d
 <div class="entry-head"><h2>AlexNet - הרשת ששינתה עולם</h2><span class="en-name">AlexNet · The 2012 Revolution</span></div>
 <div class="box brief"><div class="box-title">📝 בקצרה</div><div><b>ImageNet 2012, 30 בספטמבר.</b>
 <br><br>
-Alex Krizhevsky, Ilya Sutskever ו-Geoffrey Hinton מציגים <b>AlexNet</b> — CNN של 8 שכבות שמגיעה ל-<b>16.4% שגיאת top-5</b> ב-ILSVRC.
+Alex Krizhevsky, Ilya Sutskever ו-Geoffrey Hinton מציגים <b>AlexNet</b> - CNN של 8 שכבות שמגיעה ל-<b>16.4% שגיאת top-5</b> ב-ILSVRC.
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li>המקום השני: <b>26.2%</b></li>
 <li>פער של 10 נקודות אחוז</li>
@@ -3502,13 +3502,13 @@ Alex Krizhevsky, Ilya Sutskever ו-Geoffrey Hinton מציגים <b>AlexNet</b> �
 <br><br>
 <b>4 חידושים מרכזיים:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
-<li><b>ReLU</b> במקום tanh — פי 6 מהיר לאימון</li>
-<li><b>Dropout 0.5</b> ב-FC layers — נגד overfitting</li>
+<li><b>ReLU</b> במקום tanh - פי 6 מהיר לאימון</li>
+<li><b>Dropout 0.5</b> ב-FC layers - נגד overfitting</li>
 <li><b>אימון על 2 GPUs</b> במקביל</li>
-<li><b>Data augmentation</b> אגרסיבי — crops, flips, PCA color jitter</li>
+<li><b>Data augmentation</b> אגרסיבי - crops, flips, PCA color jitter</li>
 </ul>
-<b>הלקח ההיסטורי:</b> לפני AlexNet, DL היה נחשב לא רלוונטי ל-computer vision. אחרי — כל המחקר עבר ל-CNN.</div></div>
-<div class="box analogy"><div class="box-title">🎯 אנלוגיה - ניצחון ה-Wright brothers 1903</div><div>עד <b>17 בדצמבר 1903</b>, כל אחד ידע ש"בני אדם לא יעופו". <b>הבזק של 12 שניות</b> באוויר על ידי האחים ורייט — ואחרי 6 שנים היו מטוסים בכל מקום. AlexNet היה <b>אותו רגע ב-computer vision</b>. עד <b>2011</b>, השיטות הטובות ביותר לזיהוי תמונות היו <span dir="ltr">SIFT + SVM</span> (30% שגיאה). AlexNet במכה אחת ירדה ל-16.4%. <b>הודעה לעולם</b>: "בני אדם, אלגוריתמי DL לא רק שעובדים - הם מנצחים בכל תחום". תוך שנתיים כל המחקר ב-CV עבר ל-Deep Learning. כל CNN מודרני היא צאצא של AlexNet.</div></div>
+<b>הלקח ההיסטורי:</b> לפני AlexNet, DL היה נחשב לא רלוונטי ל-computer vision. אחרי - כל המחקר עבר ל-CNN.</div></div>
+<div class="box analogy"><div class="box-title">🎯 אנלוגיה - ניצחון ה-Wright brothers 1903</div><div>עד <b>17 בדצמבר 1903</b>, כל אחד ידע ש"בני אדם לא יעופו". <b>הבזק של 12 שניות</b> באוויר על ידי האחים ורייט - ואחרי 6 שנים היו מטוסים בכל מקום. AlexNet היה <b>אותו רגע ב-computer vision</b>. עד <b>2011</b>, השיטות הטובות ביותר לזיהוי תמונות היו <span dir="ltr">SIFT + SVM</span> (30% שגיאה). AlexNet במכה אחת ירדה ל-16.4%. <b>הודעה לעולם</b>: "בני אדם, אלגוריתמי DL לא רק שעובדים - הם מנצחים בכל תחום". תוך שנתיים כל המחקר ב-CV עבר ל-Deep Learning. כל CNN מודרני היא צאצא של AlexNet.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">שכבה ראשונה - Conv 11×11 stride 4:</span><span class="eq">out<sub>1</sub> = <span class="frac"><span class="num">227 − 11</span><span class="den">4</span></span> + 1 = 55</span><span class="eq">tensor: 55×55×96</span><span class="eq-label">פרמטרים (11·11·3 + 1) · 96:</span><span class="eq">= 35,000 פרמטרים (רק הראשונה)</span><span class="eq-label">סה"כ פרמטרים בכל הרשת:</span><span class="eq">Conv layers: 3.7M</span><span class="eq" style="color:#dc2626;">FC layers: 56M (94%!)</span><span class="eq">Total: 60M</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">AlexNet 2012 - הרשת ששינתה עולם</text>
 <g transform="translate(15, 40)"><rect fill="#dbeafe" height="30" stroke="#1d4ed8" width="45"/><text direction="ltr" fill="#111827" font-family="Arial" font-size="9" text-anchor="middle" x="22" y="20">227×227×3</text></g>
@@ -3557,8 +3557,8 @@ for module in alexnet.modules():
 <section class="slide" data-idx="133" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 15 מתוך 18</div>
 <div class="entry-head"><h2>VGG-16 - הפילוסופיה של 3×3 בלבד</h2><span class="en-name">VGG-16 · The 3×3 Philosophy</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div><b>VGG</b> (Visual Geometry Group, Oxford — Simonyan & Zisserman 2014) לא ניצחה ILSVRC 2014 — היא הגיע<b>ה למקום שני</b> (GoogLeNet ניצחה). אבל היא הפכה <b>לרשת האהובה ביותר</b> של הקהילה במשך שנים. <b>הסיבה</b>: פשטות אלגנטית. <b>הכלל היחיד</b>: <b>כל convolution בגודל 3×3, כל pooling בגודל 2×2</b>. אין 5×5, אין 7×7, אין וריאציות. הארכיטקטורה: 5 בלוקים של 2-3 conv layers ואז MaxPool. <b>VGG-16</b>: 13 שכבות conv + 3 FC = 16 שכבות. <b>VGG-19</b>: 16 conv + 3 FC. <b>למה 3×3 בלבד?</b> <b>Simonyan הראה</b> ששלוש שכבות 3×3 רצופות נותנות receptive field של 7×7 עם <b>27C² פרמטרים במקום 49C² של 7×7 יחיד</b> (חסכון 45%) ו-<b>3 ReLUs במקום אחת</b> (יותר יכולת ביטוי). <b>בעיה מרכזית</b>: 138M פרמטרים <b>שרובם ב-FC1</b> (100M!). היום GAP מחליף את זה. <b>נשארה בשימוש</b> כ-<b>feature extractor</b> ל-transfer learning ול-<b>perceptual loss</b> ב-VAE / GAN / super-resolution.</div></div>
-<div class="box analogy"><div class="box-title">🎯 אנלוגיה - בית מלבנים סטנדרטיים</div><div>דמיין <b>מלביני LEGO</b>. לפני VGG, המהנדסים בנו קסטלים עם <b>חתיכות מגוונות</b>: אבנים ענקיות (7×7), אבנים בינוניות (5×5), אבנים קטנות (3×3), כאלה מוזרות (1×1). VGG הציעה: <b>"בואו נבנה הכל רק מלבני 3×3 סטנדרטיים"</b>. כל תוצאה שאפשר לקבל עם אבנים גדולות — אפשר לקבל עם ערמה של אבנים קטנות, ו<b>לחסוך חצי חומר</b>. זו הפילוסופיה: <b>עומק > רוחב</b>, <b>אחידות > וריאציות</b>. VGG הכניעה את הקהילה - "הסופרלוגיסטיקה של DL היא מלבן 3×3".</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div><b>VGG</b> (Visual Geometry Group, Oxford - Simonyan & Zisserman 2014) לא ניצחה ILSVRC 2014 - היא הגיע<b>ה למקום שני</b> (GoogLeNet ניצחה). אבל היא הפכה <b>לרשת האהובה ביותר</b> של הקהילה במשך שנים. <b>הסיבה</b>: פשטות אלגנטית. <b>הכלל היחיד</b>: <b>כל convolution בגודל 3×3, כל pooling בגודל 2×2</b>. אין 5×5, אין 7×7, אין וריאציות. הארכיטקטורה: 5 בלוקים של 2-3 conv layers ואז MaxPool. <b>VGG-16</b>: 13 שכבות conv + 3 FC = 16 שכבות. <b>VGG-19</b>: 16 conv + 3 FC. <b>למה 3×3 בלבד?</b> <b>Simonyan הראה</b> ששלוש שכבות 3×3 רצופות נותנות receptive field של 7×7 עם <b>27C² פרמטרים במקום 49C² של 7×7 יחיד</b> (חסכון 45%) ו-<b>3 ReLUs במקום אחת</b> (יותר יכולת ביטוי). <b>בעיה מרכזית</b>: 138M פרמטרים <b>שרובם ב-FC1</b> (100M!). היום GAP מחליף את זה. <b>נשארה בשימוש</b> כ-<b>feature extractor</b> ל-transfer learning ול-<b>perceptual loss</b> ב-VAE / GAN / super-resolution.</div></div>
+<div class="box analogy"><div class="box-title">🎯 אנלוגיה - בית מלבנים סטנדרטיים</div><div>דמיין <b>מלביני LEGO</b>. לפני VGG, המהנדסים בנו קסטלים עם <b>חתיכות מגוונות</b>: אבנים ענקיות (7×7), אבנים בינוניות (5×5), אבנים קטנות (3×3), כאלה מוזרות (1×1). VGG הציעה: <b>"בואו נבנה הכל רק מלבני 3×3 סטנדרטיים"</b>. כל תוצאה שאפשר לקבל עם אבנים גדולות - אפשר לקבל עם ערמה של אבנים קטנות, ו<b>לחסוך חצי חומר</b>. זו הפילוסופיה: <b>עומק > רוחב</b>, <b>אחידות > וריאציות</b>. VGG הכניעה את הקהילה - "הסופרלוגיסטיקה של DL היא מלבן 3×3".</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">מבנה בלוק VGG:</span><span class="eq">[Conv 3×3, C ch]<sup>×N</sup> → MaxPool 2×2</span><span class="eq-label">כלל צימוד: pool → C×2</span><span class="eq">Block 1: C=64 · Block 2: C=128 · Block 3: C=256</span><span class="eq">Block 4: C=512 · Block 5: C=512 (עצירה)</span><span class="eq-label">receptive field אחרי L שכבות 3×3:</span><span class="eq">RF = 1 + 2·L (בלי pooling)</span><span class="eq-label">חסכון של stacked 3×3 vs 7×7:</span><span class="eq"><span class="frac"><span class="num">27 C²</span><span class="den">49 C²</span></span> = 55% (חסכון 45%)</span></div></div>
 <div class="box ml"><div class="box-title">💻 קוד פייתון</div><pre class="code">import torch
 import torchvision.models as models
@@ -3589,8 +3589,8 @@ def perceptual_loss(img_pred, img_true):
 <section class="slide" data-idx="134" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 16 מתוך 18</div>
 <div class="entry-head"><h2>GoogLeNet - Inception Module</h2><span class="en-name">GoogLeNet · Inception v1</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div><b>Christian Szegedy (Google, 2014)</b> הציג <b>GoogLeNet</b>, ניצחה ILSVRC 2014 עם <b>6.7% שגיאה</b>. אבל הסיבה שהיא מפורסמת: <b>Inception Module</b> — רעיון שהפך את איך שאנחנו חושבים על CNN. <b>הבעיה</b>: איך מחליטים באיזה גודל kernel להשתמש? 3×3? 5×5? 7×7? <b>התשובה של Inception</b>: <b>"למה לבחור? נשתמש בכולם במקביל!"</b>. כל Inception module מפעיל 4 מסלולים על אותו קלט: <span dir="ltr">(1) 1×1 conv, (2) 1×1 → 3×3 conv, (3) 1×1 → 5×5 conv, (4) MaxPool → 1×1 conv</span>. פלט: <b>concatenation לרוחב עומק</b>. <b>הטריק של 1×1</b>: מפחית ערוצים <b>לפני</b> ה-3×3/5×5 היקרים — פי 10 חסכון. <b>המספרים המדהימים</b>: 22 שכבות עמוקות, אבל רק <b>4 מיליון פרמטרים</b> (VGG: 138M, פי 34 יותר). איך? <b>אין FC layers - GAP במקום!</b> <b>אבולוציה</b>: Inception v2 (BatchNorm), v3 (7×7 → 1×7 + 7×1), v4, Inception-ResNet (משלב skip connections). היום נחשב מיושן אבל השפעתו על ארכיטקטורות מודרניות ענקית.</div></div>
-<div class="box analogy"><div class="box-title">🎯 אנלוגיה - חיפוש עם 4 מגדלת בו-זמנית</div><div>דמיין <b>בלש שמסתכל על זירה</b>. במקום להחליט "אני מסתכל דרך מגדלת גדולה או קטנה?" — הוא <b>לובש 4 מגדלות בבת אחת</b>. מגדלת קטנה (1×1) - בוחנת פיקסלים בודדים. בינונית (3×3) - רואה תבניות מקומיות. גדולה (5×5) - קונטקסט רחב. וגם <b>עדשה סורקת של pooling</b> - סיכום. אחרי שכל 4 המסלולים מסיימים - <b>הוא מצרף את התובנות</b>. זה Inception. במקום לבחור <b>הכל בו-זמנית + concat</b>. הרשת <b>לומדת</b> איזה מסלול לתת יותר משקל בכל מיקום.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div><b>Christian Szegedy (Google, 2014)</b> הציג <b>GoogLeNet</b>, ניצחה ILSVRC 2014 עם <b>6.7% שגיאה</b>. אבל הסיבה שהיא מפורסמת: <b>Inception Module</b> - רעיון שהפך את איך שאנחנו חושבים על CNN. <b>הבעיה</b>: איך מחליטים באיזה גודל kernel להשתמש? 3×3? 5×5? 7×7? <b>התשובה של Inception</b>: <b>"למה לבחור? נשתמש בכולם במקביל!"</b>. כל Inception module מפעיל 4 מסלולים על אותו קלט: <span dir="ltr">(1) 1×1 conv, (2) 1×1 → 3×3 conv, (3) 1×1 → 5×5 conv, (4) MaxPool → 1×1 conv</span>. פלט: <b>concatenation לרוחב עומק</b>. <b>הטריק של 1×1</b>: מפחית ערוצים <b>לפני</b> ה-3×3/5×5 היקרים - פי 10 חסכון. <b>המספרים המדהימים</b>: 22 שכבות עמוקות, אבל רק <b>4 מיליון פרמטרים</b> (VGG: 138M, פי 34 יותר). איך? <b>אין FC layers - GAP במקום!</b> <b>אבולוציה</b>: Inception v2 (BatchNorm), v3 (7×7 → 1×7 + 7×1), v4, Inception-ResNet (משלב skip connections). היום נחשב מיושן אבל השפעתו על ארכיטקטורות מודרניות ענקית.</div></div>
+<div class="box analogy"><div class="box-title">🎯 אנלוגיה - חיפוש עם 4 מגדלת בו-זמנית</div><div>דמיין <b>בלש שמסתכל על זירה</b>. במקום להחליט "אני מסתכל דרך מגדלת גדולה או קטנה?" - הוא <b>לובש 4 מגדלות בבת אחת</b>. מגדלת קטנה (1×1) - בוחנת פיקסלים בודדים. בינונית (3×3) - רואה תבניות מקומיות. גדולה (5×5) - קונטקסט רחב. וגם <b>עדשה סורקת של pooling</b> - סיכום. אחרי שכל 4 המסלולים מסיימים - <b>הוא מצרף את התובנות</b>. זה Inception. במקום לבחור <b>הכל בו-זמנית + concat</b>. הרשת <b>לומדת</b> איזה מסלול לתת יותר משקל בכל מיקום.</div></div>
 <div class="box brief"><div class="box-title">📐 נוסחה</div><div class="formula-block"><span class="eq-label">Inception Module - 4 מסלולים:</span><span class="eq">Path 1: Conv 1×1 (C₁ channels)</span><span class="eq">Path 2: Conv 1×1 (r) → Conv 3×3 (C₂)</span><span class="eq">Path 3: Conv 1×1 (r) → Conv 5×5 (C₃)</span><span class="eq">Path 4: MaxPool 3×3 → Conv 1×1 (C₄)</span><span class="eq-label">פלט Module (concat לרוחב עומק):</span><span class="eq">C<sub>out</sub> = C₁ + C₂ + C₃ + C₄</span><span class="eq-label">מספר פרמטרים כולל GoogLeNet:</span><span class="eq">4M פרמטרים · 22 שכבות · שגיאה 6.7%</span></div></div>
 <div class="box viz"><div class="box-title">📊 המחשה ויזואלית</div><div class="viz-svg"><svg style="max-width:480px;height:auto;background:white;border-radius:6px;" viewbox="0 0 400 240" width="100%" xmlns="http://www.w3.org/2000/svg"><text direction="rtl" fill="#111827" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="200" y="20">Inception Module - חוצן ה-Google</text>
 <g transform="translate(170, 40)"><rect fill="#dbeafe" height="20" stroke="#1d4ed8" width="60"/><text direction="ltr" fill="#111827" font-family="Arial" font-size="9" text-anchor="middle" x="30" y="14">Previous layer</text></g>
@@ -3647,27 +3647,27 @@ print("params:", sum(p.numel() for p in m.parameters()))</pre></div>
 <section class="slide" data-idx="135" data-layer="3">
 <div class="layer-context"><span class="layer-name">CNN מתקדם - עיצוב, יעילות וארכיטקטורות</span> · ערך 17 מתוך 18</div>
 <div class="entry-head"><h2>CNN בפעולה - מפיקסלים לחתול</h2><span class="en-name">CNN in Action · Pixels to Cat</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>עד עכשיו למדנו על רכיבים — <b>עכשיו נראה את הכל מתחבר</b>.
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>עד עכשיו למדנו על רכיבים - <b>עכשיו נראה את הכל מתחבר</b>.
 <br><br>
 תמונת חתול <span dir="ltr">224×224×3</span> נכנסת לרשת. מה קורה שכבה-שכבה?
 <br><br>
-<b>שכבה 1 (56×56×64) — קצוות:</b>
+<b>שכבה 1 (56×56×64) - קצוות:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li>64 kernels מזהים קצוות</li>
 <li>אחד מגיב לקווים אנכיים, אחר לאופקיים, אחר לפינות של 45°</li>
 </ul>
-<b>שכבה 2 (28×28×128) — מרקמים:</b>
+<b>שכבה 2 (28×28×128) - מרקמים:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li>קצוות מצטרפים למרקמים</li>
 <li>פרווה, נקודות, פסים, קליפת אבן, דשא</li>
 </ul>
-<b>שכבה 3 (14×14×256) — חלקי אובייקטים:</b>
+<b>שכבה 3 (14×14×256) - חלקי אובייקטים:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li>עיניים (2 עיגולים כהים)</li>
 <li>אף (משולש בשליש התחתון)</li>
 <li>אוזניים (משולשים בעלייה)</li>
 </ul>
-<b>שכבה 4 (7×7×512) — אובייקטים שלמים:</b>
+<b>שכבה 4 (7×7×512) - אובייקטים שלמים:</b>
 <ul style="margin: 8px 0; padding-inline-start: 22px; line-height: 1.7;">
 <li>חתול, כלב, מכונית, בית</li>
 </ul>
@@ -3791,10 +3791,10 @@ print("\nTop-5 classes:", top5.indices.squeeze().tolist())</pre></div>
 <br><br>
 <b>המהפכה של Deep Learning</b>: לפני 2012, kernels היו מתוכננים ידנית על ידי מהנדסים:
 <ul style="margin: 8px 0; padding-inline-start: 20px;">
-<li><b>Sobel</b> — גלאי קצה אנכי / אופקי (עיבוד תמונה קלאסי)</li>
-<li><b>Gaussian</b> — טשטוש חלק</li>
-<li><b>Laplacian</b> — זיהוי שינויים חדים</li>
-<li><b>Prewitt, Roberts</b> — גרסאות של גלאי קצוות</li>
+<li><b>Sobel</b> - גלאי קצה אנכי / אופקי (עיבוד תמונה קלאסי)</li>
+<li><b>Gaussian</b> - טשטוש חלק</li>
+<li><b>Laplacian</b> - זיהוי שינויים חדים</li>
+<li><b>Prewitt, Roberts</b> - גרסאות של גלאי קצוות</li>
 </ul>
 <b>ב-CNN</b>, הרשת <b>לומדת בעצמה</b> אלפי kernels מדוגמאות. אין תכנון ידני. השכבה הראשונה בדרך כלל לומדת גלאי קצוות דומים ל-Sobel; שכבות עמוקות יותר לומדות גלאים מורכבים יותר: פינות, מרקמים, חלקי אובייקטים.
 <br><br>
@@ -3875,7 +3875,7 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <section class="slide" data-idx="137" data-layer="4">
 <div class="layer-context"><span class="layer-name">מקורות מחקריים · Landmark Papers</span> · ערך 1 מתוך 2</div>
 <div class="entry-head"><h2>מקורות מחקריים - Landmark Papers ב-Deep Learning</h2><span class="en-name">Landmark Papers &amp; Reference Courses</span></div>
-<div class="box brief"><div class="box-title">📝 בקצרה</div><div>אוסף של <b>המאמרים המכוננים</b> שכל מדען נתונים חייב להכיר. אלו לא סתם מאמרים — אלו רגעים היסטוריים שכל אחד מהם הזיז את התחום קדימה בקפיצה. הרשימה מסודרת כרונולוגית, מכל אחד מקישור ישיר ל-arXiv/PDF וקצרה שמסבירה למה הוא חשוב. <b>המלצה:</b> קראו לפחות את התקציר (abstract) של כל אחד — זה נותן פרספקטיבה על ההקשר ההיסטורי.</div></div>
+<div class="box brief"><div class="box-title">📝 בקצרה</div><div>אוסף של <b>המאמרים המכוננים</b> שכל מדען נתונים חייב להכיר. אלו לא סתם מאמרים - אלו רגעים היסטוריים שכל אחד מהם הזיז את התחום קדימה בקפיצה. הרשימה מסודרת כרונולוגית, מכל אחד מקישור ישיר ל-arXiv/PDF וקצרה שמסבירה למה הוא חשוב. <b>המלצה:</b> קראו לפחות את התקציר (abstract) של כל אחד - זה נותן פרספקטיבה על ההקשר ההיסטורי.</div></div>
 
 <div class="box viz"><div class="box-title">📚 המאמרים המכוננים - כרונולוגית</div>
 <div style="direction:rtl;font-family:inherit;">
@@ -3885,7 +3885,7 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <span style="font-weight:700;color:#075985;font-size:15px;">LeNet-5 · CNN הראשונה</span>
 <a href="http://yann.lecun.com/exdb/publis/pdf/lecun-01a.pdf" target="_blank" rel="noopener" style="color:#0284C7;font-size:12px;text-decoration:none;font-weight:600;">↗ קרא את המאמר</a>
 </div>
-<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">LeCun, Bottou, Bengio, Haffner · 1998</span></b> — הרשת שהוכיחה ש-CNN יכולה לזהות ספרות כתובות ביד ברמה מסחרית. עבדה במערכת של הבנקים בארה"ב לזיהוי סכומים על צ'קים. אב-הטיפוס של כל CNN שבאה אחריה.</div>
+<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">LeCun, Bottou, Bengio, Haffner · 1998</span></b> - הרשת שהוכיחה ש-CNN יכולה לזהות ספרות כתובות ביד ברמה מסחרית. עבדה במערכת של הבנקים בארה"ב לזיהוי סכומים על צ'קים. אב-הטיפוס של כל CNN שבאה אחריה.</div>
 </div>
 
 <div style="background:#FEF3C7;border:1.5px solid #D97706;border-radius:10px;padding:12px 14px;margin:8px 0;">
@@ -3893,7 +3893,7 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <span style="font-weight:700;color:#78350F;font-size:15px;">AlexNet · המהפכה של 2012</span>
 <a href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener" style="color:#D97706;font-size:12px;text-decoration:none;font-weight:600;">↗ קרא את המאמר</a>
 </div>
-<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Krizhevsky, Sutskever, Hinton · 2012</span></b> — ניצחון של 10.8% ב-ImageNet — כמעט פי 2 מהמקום השני. הוכיח שרשתות עמוקות + GPUs + Big Data = מהפכה. פתח את "עידן ה-Deep Learning".</div>
+<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Krizhevsky, Sutskever, Hinton · 2012</span></b> - ניצחון של 10.8% ב-ImageNet - כמעט פי 2 מהמקום השני. הוכיח שרשתות עמוקות + GPUs + Big Data = מהפכה. פתח את "עידן ה-Deep Learning".</div>
 </div>
 
 <div style="background:#DCFCE7;border:1.5px solid #059669;border-radius:10px;padding:12px 14px;margin:8px 0;">
@@ -3901,7 +3901,7 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <span style="font-weight:700;color:#065F46;font-size:15px;">VGG · פילוסופיית ה-3×3</span>
 <a href="https://arxiv.org/abs/1409.1556" target="_blank" rel="noopener" style="color:#059669;font-size:12px;text-decoration:none;font-weight:600;">↗ arXiv:1409.1556</a>
 </div>
-<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Simonyan &amp; Zisserman (Oxford) · 2014</span></b> — הראו שערימה של פילטרים <span dir="ltr">3×3</span> קטנים = יותר טובה מפילטרים גדולים. פשוט, אלגנטי, ומזיז את הסטנדרט לפילטרים קטנים לכל CNN מודרנית.</div>
+<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Simonyan &amp; Zisserman (Oxford) · 2014</span></b> - הראו שערימה של פילטרים <span dir="ltr">3×3</span> קטנים = יותר טובה מפילטרים גדולים. פשוט, אלגנטי, ומזיז את הסטנדרט לפילטרים קטנים לכל CNN מודרנית.</div>
 </div>
 
 <div style="background:#EDE9FE;border:1.5px solid #7C3AED;border-radius:10px;padding:12px 14px;margin:8px 0;">
@@ -3909,7 +3909,7 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <span style="font-weight:700;color:#5B21B6;font-size:15px;">GRU · פישוט של LSTM</span>
 <a href="https://arxiv.org/abs/1406.1078" target="_blank" rel="noopener" style="color:#7C3AED;font-size:12px;text-decoration:none;font-weight:600;">↗ arXiv:1406.1078</a>
 </div>
-<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Cho, van Merriënboer, Bahdanau, Bengio · 2014</span></b> — "<span dir="ltr">Learning Phrase Representations using RNN Encoder-Decoder</span>". הציג את GRU: תא זיכרון קל יותר מ-LSTM (3 שערים במקום 4), אבל עם ביצועים דומים. הבסיס לתרגום מכונה נוירוני.</div>
+<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Cho, van Merriënboer, Bahdanau, Bengio · 2014</span></b> - "<span dir="ltr">Learning Phrase Representations using RNN Encoder-Decoder</span>". הציג את GRU: תא זיכרון קל יותר מ-LSTM (3 שערים במקום 4), אבל עם ביצועים דומים. הבסיס לתרגום מכונה נוירוני.</div>
 </div>
 
 <div style="background:#FEE2E2;border:1.5px solid #DC2626;border-radius:10px;padding:12px 14px;margin:8px 0;">
@@ -3917,7 +3917,7 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <span style="font-weight:700;color:#7F1D1D;font-size:15px;">ResNet · Skip Connections</span>
 <a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener" style="color:#DC2626;font-size:12px;text-decoration:none;font-weight:600;">↗ arXiv:1512.03385</a>
 </div>
-<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">He, Zhang, Ren, Sun (Microsoft) · 2015</span></b> — "<span dir="ltr">Deep Residual Learning</span>". פתר את בעיית האימון של רשתות עמוקות עם <b>skip connections</b>. איפשר רשתות של 152+ שכבות. מנצח ImageNet 2015. יסוד כמעט לכל ארכיטקטורה מודרנית — כולל טרנספורמרים.</div>
+<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">He, Zhang, Ren, Sun (Microsoft) · 2015</span></b> - "<span dir="ltr">Deep Residual Learning</span>". פתר את בעיית האימון של רשתות עמוקות עם <b>skip connections</b>. איפשר רשתות של 152+ שכבות. מנצח ImageNet 2015. יסוד כמעט לכל ארכיטקטורה מודרנית - כולל טרנספורמרים.</div>
 </div>
 
 <div style="background:#FCE7F3;border:1.5px solid #DB2777;border-radius:10px;padding:12px 14px;margin:8px 0;">
@@ -3925,7 +3925,7 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <span style="font-weight:700;color:#831843;font-size:15px;">BatchNorm · מהפכת האימון</span>
 <a href="https://arxiv.org/abs/1502.03167" target="_blank" rel="noopener" style="color:#DB2777;font-size:12px;text-decoration:none;font-weight:600;">↗ arXiv:1502.03167</a>
 </div>
-<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Ioffe &amp; Szegedy (Google) · 2015</span></b> — "<span dir="ltr">Batch Normalization</span>". טכניקה שמייצבת את האימון של רשתות עמוקות דרך נורמליזציה של אקטיבציות בכל שכבה. איפשרה learning rates גדולים יותר, פחות רגישות לאתחול, והפכה למרכיב סטנדרטי.</div>
+<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Ioffe &amp; Szegedy (Google) · 2015</span></b> - "<span dir="ltr">Batch Normalization</span>". טכניקה שמייצבת את האימון של רשתות עמוקות דרך נורמליזציה של אקטיבציות בכל שכבה. איפשרה learning rates גדולים יותר, פחות רגישות לאתחול, והפכה למרכיב סטנדרטי.</div>
 </div>
 
 <div style="background:#F0FDF4;border:1.5px solid #16A34A;border-radius:10px;padding:12px 14px;margin:8px 0;">
@@ -3933,7 +3933,7 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <span style="font-weight:700;color:#14532D;font-size:15px;">Adam · האופטימייזר הפופולרי בעולם</span>
 <a href="https://arxiv.org/abs/1412.6980" target="_blank" rel="noopener" style="color:#16A34A;font-size:12px;text-decoration:none;font-weight:600;">↗ arXiv:1412.6980</a>
 </div>
-<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Kingma &amp; Ba · 2014</span></b> — "<span dir="ltr">Adam: A Method for Stochastic Optimization</span>". שילוב של Momentum + RMSprop עם bias correction. ברירת המחדל לאימון של רשתות עמוקות כבר עשור. המוצלח שבו: AdamW (Loshchilov, 2017).</div>
+<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Kingma &amp; Ba · 2014</span></b> - "<span dir="ltr">Adam: A Method for Stochastic Optimization</span>". שילוב של Momentum + RMSprop עם bias correction. ברירת המחדל לאימון של רשתות עמוקות כבר עשור. המוצלח שבו: AdamW (Loshchilov, 2017).</div>
 </div>
 
 <div style="background:#F1F5F9;border:1.5px solid #475569;border-radius:10px;padding:12px 14px;margin:8px 0;">
@@ -3941,7 +3941,7 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <span style="font-weight:700;color:#1E293B;font-size:15px;">Transformer · Attention Is All You Need</span>
 <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener" style="color:#475569;font-size:12px;text-decoration:none;font-weight:600;">↗ arXiv:1706.03762</a>
 </div>
-<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Vaswani et al. (Google) · 2017</span></b> — הארכיטקטורה שהחליפה RNN/LSTM לחלוטין ב-NLP, וב-2020+ גם ב-Computer Vision (ViT). היסוד לכל LLM המודרני. הקיצור <span dir="ltr">"AIAYN"</span> הפך למם.</div>
+<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Vaswani et al. (Google) · 2017</span></b> - הארכיטקטורה שהחליפה RNN/LSTM לחלוטין ב-NLP, וב-2020+ גם ב-Computer Vision (ViT). היסוד לכל LLM המודרני. הקיצור <span dir="ltr">"AIAYN"</span> הפך למם.</div>
 </div>
 
 <div style="background:#F9FAFB;border:1.5px solid #6366F1;border-radius:10px;padding:12px 14px;margin:8px 0;">
@@ -3949,12 +3949,12 @@ print("First kernel weights:\n", first_kernel)</pre></div>
 <span style="font-weight:700;color:#312E81;font-size:15px;">Stanford CS231n · הקורס הרשמי</span>
 <a href="https://cs231n.github.io/" target="_blank" rel="noopener" style="color:#6366F1;font-size:12px;text-decoration:none;font-weight:600;">↗ אתר הקורס</a>
 </div>
-<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Fei-Fei Li &amp; team (Stanford)</span></b> — הקורס הכי מומלץ ל-<b>Convolutional Neural Networks for Visual Recognition</b>. Lecture notes ברמה של ספר לימוד, כולל <span dir="ltr">Padding &amp; Stride, Pooling Layer, CNNs for Visual Recognition</span>. חובה לכל מי שמתעמק ב-CV.</div>
+<div style="font-size:13px;line-height:1.6;color:#0F172A;"><b><span dir="ltr">Fei-Fei Li &amp; team (Stanford)</span></b> - הקורס הכי מומלץ ל-<b>Convolutional Neural Networks for Visual Recognition</b>. Lecture notes ברמה של ספר לימוד, כולל <span dir="ltr">Padding &amp; Stride, Pooling Layer, CNNs for Visual Recognition</span>. חובה לכל מי שמתעמק ב-CV.</div>
 </div>
 
 </div></div>
 
-<div class="box brief"><div class="box-title">💡 איך לקרוא מאמר AI</div><div>אל תנסו לקרוא מההתחלה. סדר קריאה מומלץ: (1) <b>Abstract</b> — מה הבעיה, מה הפתרון, מה התוצאה. (2) <b>Figures + captions</b> — מבינים 70% מהמאמר. (3) <b>Introduction</b> — הקשר היסטורי. (4) <b>Related work</b> — למה זה חדש. רק אז — <b>Method + Experiments</b>. עוד טיפ: קראו קודם סיכומים על YouTube (למשל <span dir="ltr">Yannic Kilcher</span>) — זה חוסך זמן.</div></div>
+<div class="box brief"><div class="box-title">💡 איך לקרוא מאמר AI</div><div>אל תנסו לקרוא מההתחלה. סדר קריאה מומלץ: (1) <b>Abstract</b> - מה הבעיה, מה הפתרון, מה התוצאה. (2) <b>Figures + captions</b> - מבינים 70% מהמאמר. (3) <b>Introduction</b> - הקשר היסטורי. (4) <b>Related work</b> - למה זה חדש. רק אז - <b>Method + Experiments</b>. עוד טיפ: קראו קודם סיכומים על YouTube (למשל <span dir="ltr">Yannic Kilcher</span>) - זה חוסך זמן.</div></div>
 </section>
 
 <section class="slide" data-idx="138" data-layer="4">

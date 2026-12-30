@@ -1,22 +1,17 @@
 #!/usr/bin/env python3
 """Build the analyst psychometric guide HTML.
 
-Generates 180+ validated questions across four domains, with SVG stimuli,
-four options per question, correct answer, full explanation, and
-per-distractor rationale. Validates uniqueness, option count and basic
-answer solvability before emitting the HTML.
-
-Output: docs/analyst psychometric guide DS23.html
+Generates the question bank across five domains with SVG stimuli,
+four options per question, a correct-answer index, a rule and an
+explanation, then writes docs/analyst psychometric guide DS23.html.
 """
 from __future__ import annotations
 
 import html
-import json
 import math
-import os
 import random
 import sys
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
@@ -69,6 +64,7 @@ DOMAIN_LABEL = {
     "pattern": "זיהוי דפוסים וחוקיות",
     "analytical": "חשיבה אנליטית ונתונים",
     "combined": "חשיבה משולבת ומורכבת",
+    "verbal": "חשיבה מילולית",
 }
 
 DOMAIN_COLOR = {
@@ -76,6 +72,7 @@ DOMAIN_COLOR = {
     "pattern": "#5B21B6",
     "analytical": "#1B5E20",
     "combined": "#B45309",
+    "verbal": "#7C2D12",
 }
 
 LABELS = ["א", "ב", "ג", "ד"]
@@ -372,7 +369,7 @@ def _ensure_unique_text_options(opts: list[Option]) -> None:
         key = o.text
         if key in seen:
             # append a distinguishing marker that still reads as the same value
-            # we swap in a different value heuristic — add 1 for numbers; else append .
+            # we swap in a different value heuristic - add 1 for numbers; else append .
             try:
                 v = float(o.text.rstrip("%"))
                 suffix = "%" if o.text.endswith("%") else ""
@@ -402,10 +399,10 @@ def visual_matrix_3x3_shape_color(qi: int) -> Question:
     wrong2 = {"shape": shapes[2], "fill": cols[(2 + 1) % 3]}
     wrong3 = {"shape": shapes[(2 + 2) % 3], "fill": cols[(2 + 2) % 3]}
     reasons = [
-        "זו התשובה הנכונה — שומרת גם על חוקיות השורה וגם על חוקיות העמודה.",
+        "זו התשובה הנכונה - שומרת גם על חוקיות השורה וגם על חוקיות העמודה.",
         "התעלמות מחוקיות הצורה (הצבע נכון אבל הצורה שגויה).",
         "התעלמות מחוקיות הצבע (הצורה נכונה אבל הצבע שגוי).",
-        "שתי החוקיות הופרו — זיהוי שגוי של שתי השורות.",
+        "שתי החוקיות הופרו - זיהוי שגוי של שתי השורות.",
     ]
     opts, correct_idx = _mk_options([correct, wrong1, wrong2, wrong3], correct, reasons)
     return Question(
@@ -413,7 +410,7 @@ def visual_matrix_3x3_shape_color(qi: int) -> Question:
         domain="visual", subdomain="matrix_3x3_shape_color",
         skill="שתי חוקיות עצמאיות (צורה לפי שורה, צבע לפי עמודה)",
         difficulty="hard", expected_time_sec=75,
-        chapter="מטריצות צורניות — 3×3",
+        chapter="מטריצות צורניות - 3×3",
         title="חוקיות מקבילה של צורה וצבע",
         prompt="במטריצה שלפניך פועלות שתי חוקיות עצמאיות: אחת על השורות ואחת על העמודות. מלא את התא החסר.",
         stimulus_svg=grid_svg(disp, missing=(2, 2)),
@@ -424,7 +421,7 @@ def visual_matrix_3x3_shape_color(qi: int) -> Question:
             "זהה בנפרד מה משתנה בשורות ומה בעמודות. השורות מחליפות צורה, העמודות מחליפות צבע. "
             f"הצורה החסרה בשורה האחרונה היא {shapes[2]}; הצבע בעמודה האחרונה הוא {cols[2]}."
         ),
-        tip="כשיש שני ממדים משתנים, בטל אחד בכל פעם — הסתכל על צבע קבוע ובדוק מה משתנה.",
+        tip="כשיש שני ממדים משתנים, בטל אחד בכל פעם - הסתכל על צבע קבוע ובדוק מה משתנה.",
     )
 
 
@@ -441,7 +438,7 @@ def visual_matrix_3x3_rotation(qi: int) -> Question:
     wrong_col = {"shape": "arrow", "fill": cols[1], "rotation": correct["rotation"]}
     wrong_mirror = {"shape": "arrow", "fill": cols[2], "rotation": -correct["rotation"]}
     reasons = [
-        "התשובה הנכונה — סיבוב קבוע לאורך השורה וצבע קבוע לאורך העמודה.",
+        "התשובה הנכונה - סיבוב קבוע לאורך השורה וצבע קבוע לאורך העמודה.",
         f"סיבוב קטן ב-{step}° מדי (זיהוי חלקי של החוקיות).",
         "התעלמות מחוקיות הצבע לפי העמודה.",
         "שיקוף הזווית במקום סיבוב רציף.",
@@ -452,7 +449,7 @@ def visual_matrix_3x3_rotation(qi: int) -> Question:
         domain="visual", subdomain="matrix_3x3_rotation",
         skill=f"סיבוב זוויתי קבוע ({step}°) + חוקיות צבע",
         difficulty="hard", expected_time_sec=70,
-        chapter="מטריצות צורניות — 3×3",
+        chapter="מטריצות צורניות - 3×3",
         title=f"מטריצה עם סיבוב של {step}°",
         prompt=f"בכל שורה החץ מסתובב ב-{step}° בכיוון אחד. בכל עמודה הצבע קבוע. מלא את התא החסר.",
         stimulus_svg=grid_svg(disp, missing=(2, 2)),
@@ -460,7 +457,7 @@ def visual_matrix_3x3_rotation(qi: int) -> Question:
         options=opts, correct_index=idx,
         rule=f"סיבוב של {step}° בכל צעד לאורך השורה; הצבע נבחר לפי העמודה.",
         explanation=(
-            f"בודקים את ההפרש הזוויתי בשורות 1–2: הוא {step}°. באותה חוקיות, התא השני בשורה השלישית "
+            f"בודקים את ההפרש הזוויתי בשורות 1-2: הוא {step}°. באותה חוקיות, התא השני בשורה השלישית "
             f"מסתובב ב-{step}° בכל צעד, ולכן התא החסר הוא בזווית {correct['rotation']}°."
         ),
         tip="בחצים, סמן את קצה החץ וחשב את ההפרש הזוויתי במעלות, לא רק את הכיוון הכללי.",
@@ -501,10 +498,10 @@ def visual_matrix_3x3_count(qi: int) -> Question:
     wrong2 = {"shape": shape, "fill": fill, "count": wrong_counts[1]}
     wrong3 = {"shape": shape, "fill": fill, "count": wrong_counts[2]}
     reasons = [
-        "התשובה הנכונה — שומרת על החוקיות האדיטיבית בשורה ובעמודה.",
+        "התשובה הנכונה - שומרת על החוקיות האדיטיבית בשורה ובעמודה.",
         "קטן ב-1 מהחוקיות (איטי מדי).",
         "גדול ב-1 מהחוקיות (מהיר מדי).",
-        "קטן ב-2 — התעלמות מהצעד של העמודה.",
+        "קטן ב-2 - התעלמות מהצעד של העמודה.",
     ]
     opts, idx = _mk_options([correct, wrong1, wrong2, wrong3], correct, reasons)
     return Question(
@@ -512,7 +509,7 @@ def visual_matrix_3x3_count(qi: int) -> Question:
         domain="visual", subdomain="matrix_3x3_count",
         skill="חוקיות אדיטיבית דו-ממדית בכמויות",
         difficulty="hard", expected_time_sec=65,
-        chapter="מטריצות צורניות — 3×3",
+        chapter="מטריצות צורניות - 3×3",
         title="חוקיות כמותית במטריצה",
         prompt="בכל שורה ועמודה הכמות גדלה לפי מספר קבוע. מלא את התא החסר.",
         stimulus_svg=grid_svg(disp, missing=(2, 2)),
@@ -523,7 +520,7 @@ def visual_matrix_3x3_count(qi: int) -> Question:
             f"בודקים את ההפרש בין התאים הסמוכים: {col_step} בשורה ו-{row_step} בעמודה. "
             f"בתא החסר הכמות היא {correct['count']}."
         ),
-        tip="למד לספור מהר דרך דפוסים קבועים — תסתכל על שורה שלמה לפני שתעבור לעמודה.",
+        tip="למד לספור מהר דרך דפוסים קבועים - תסתכל על שורה שלמה לפני שתעבור לעמודה.",
     )
 
 
@@ -552,9 +549,9 @@ def visual_matrix_3x3_overlay(qi: int) -> Question:
     wrong_swap = {"shape": shapes[(2 + 1) % 3], "fill": "warm",
                   "inner": {"shape": shapes[2], "fill": "accent_light"}}
     reasons = [
-        "התשובה הנכונה — התא השלישי בשורה מכיל את החיצוני של התא הראשון ואת הפנימי של התא השני.",
-        "זיהוי התבנית הלא נכונה — נלקחה הצורה החיצונית של שורה אחרת.",
-        "זיהוי התבנית הלא נכונה — נלקחה הצורה הפנימית של שורה אחרת.",
+        "התשובה הנכונה - התא השלישי בשורה מכיל את החיצוני של התא הראשון ואת הפנימי של התא השני.",
+        "זיהוי התבנית הלא נכונה - נלקחה הצורה החיצונית של שורה אחרת.",
+        "זיהוי התבנית הלא נכונה - נלקחה הצורה הפנימית של שורה אחרת.",
         "הוחלפו מקומות ה'פנים' וה'חוץ'.",
     ]
     opts, idx = _mk_options([correct, wrong_outer, wrong_inner, wrong_swap],
@@ -564,7 +561,7 @@ def visual_matrix_3x3_overlay(qi: int) -> Question:
         domain="visual", subdomain="matrix_3x3_overlay",
         skill="הרכבת חוקיות בין תאים (איחוד מאפיינים)",
         difficulty="advanced", expected_time_sec=85,
-        chapter="מטריצות צורניות — 3×3",
+        chapter="מטריצות צורניות - 3×3",
         title="חיבור מאפיינים בין תאים",
         prompt="בכל שורה, התא השלישי מורכב מהחיצוני של התא הראשון ומהפנימי של התא השני. מלא את התא החסר.",
         stimulus_svg=grid_svg(disp, cs=110, missing=(2, 2)),
@@ -593,7 +590,7 @@ def visual_series_cycle(qi: int) -> Question:
     w2 = {"shape": shapes_c[length % 3], "fill": colors_c[(length + 1) % 2]}
     w3 = {"shape": shapes_c[(length + 2) % 3], "fill": colors_c[(length + 1) % 2]}
     reasons = [
-        "התשובה הנכונה — שומרת על שני המחזורים העצמאיים.",
+        "התשובה הנכונה - שומרת על שני המחזורים העצמאיים.",
         "קפיצה של שני צעדים בצורה במקום צעד אחד.",
         "זיהוי נכון של הצורה, שגוי במחזור הצבע.",
         "קפיצה של שני צעדים בשני המאפיינים.",
@@ -615,7 +612,7 @@ def visual_series_cycle(qi: int) -> Question:
             "זהה בנפרד מה חוזר בצורה (כל 3 מיקומים) ומה חוזר בצבע (כל 2 מיקומים). "
             f"במיקום 7 הצורה חוזרת ל-{shapes_c[0]} והצבע ל-{colors_c[0]}."
         ),
-        tip="שתי מחזוריות עצמאיות — פשוט פתח כל מחזור בנפרד בלי לערבב.",
+        tip="שתי מחזוריות עצמאיות - פשוט פתח כל מחזור בנפרד בלי לערבב.",
     )
 
 
@@ -645,7 +642,7 @@ def visual_series_count(qi: int) -> Question:
     w2 = {"shape": shape, "fill": fill, "count": wrong_counts[1]}
     w3 = {"shape": shape, "fill": fill, "count": wrong_counts[2]}
     reasons = [
-        "התשובה הנכונה — הוספה של הצעד הקבוע.",
+        "התשובה הנכונה - הוספה של הצעד הקבוע.",
         "זיהוי חלקי של הצעד (קטן מדי).",
         "הוספת צעד נוסף מעבר לחוקיות.",
         "קפיצה אחורה במקום קדימה.",
@@ -684,7 +681,7 @@ def visual_transformation_rotation(qi: int) -> Question:
     w2 = {"shape": shape, "fill": fill, "rotation": next_rot + step}
     w3 = {"shape": shape, "fill": fill, "rotation": -next_rot}
     reasons = [
-        "התשובה הנכונה — סיבוב קבוע.",
+        "התשובה הנכונה - סיבוב קבוע.",
         "סיבוב קטן ב-צעד אחד.",
         "סיבוב גדול ב-צעד אחד.",
         "שיקוף במקום המשך סיבוב.",
@@ -724,7 +721,7 @@ def visual_transformation_mirror(qi: int) -> Question:
     w2 = {"shape": shape, "fill": fill, "rotation": base_rot + 90}
     w3 = {"shape": shape, "fill": fill, "rotation": -(180 - base_rot)}
     reasons = [
-        "התשובה הנכונה — שיקוף לסירוגין, במיקום 6 חל השיקוף.",
+        "התשובה הנכונה - שיקוף לסירוגין, במיקום 6 חל השיקוף.",
         "חזרה ללא שיקוף (המיקומים האי-זוגיים זהים).",
         "סיבוב נוסף במקום שיקוף.",
         "שיקוף הפוך למה שנצפה.",
@@ -751,58 +748,65 @@ def visual_transformation_mirror(qi: int) -> Question:
 
 
 def visual_spatial_cube(qi: int) -> Question:
-    """Which cube unfolding matches the set? 2D cross with 6 faces, each with a different mark."""
-    labels_set = RNG.sample(["●", "▲", "■", "♦", "+", "★"], 6)
-    # Correct net: all labels used once
-    correct_net_labels = labels_set[:]
-    net_svg = _cube_net_svg(correct_net_labels)
-    # Distractors: swap one label
-    def swap_net(a, b):
-        new_lab = correct_net_labels[:]
-        new_lab[a], new_lab[b] = new_lab[b], new_lab[a]
-        return _cube_net_svg(new_lab)
-    # Non-valid distractor: duplicate a label
-    dup_lab = correct_net_labels[:]
-    dup_lab[3] = dup_lab[0]
-    def wrong_label_net():
-        return _cube_net_svg(dup_lab)
-    # Make distractors as rotations/variants
-    dist1 = swap_net(0, 1)
-    dist2 = swap_net(2, 4)
-    dist3 = wrong_label_net()
+    """Cube unfolding with proper opposite-face constraints.
+
+    The cross net layout is [top, left, center, right, bottom, far-right],
+    which folds to [top-face, left-face, front-face, right-face, bottom-face,
+    back-face]. There are three opposite pairs: (top, bottom), (left, right),
+    (front, back). The 3D view shows front, top and right. The three
+    distractors each swap exactly one opposite pair, which breaks the folding.
+    """
+    marks = RNG.sample(["●", "▲", "■", "♦", "+", "★"], 6)
+    front, back = marks[0], marks[1]
+    top_m, bottom_m = marks[2], marks[3]
+    left_m, right_m = marks[4], marks[5]
+    # Correct net arrangement at positions [top, left, center, right, bottom, far-right]:
+    correct_net = [top_m, left_m, front, right_m, bottom_m, back]
+    # Distractor 1: swap in the (top, bottom) pair
+    dist1 = [bottom_m, left_m, front, right_m, top_m, back]
+    # Distractor 2: swap in the (left, right) pair
+    dist2 = [top_m, right_m, front, left_m, bottom_m, back]
+    # Distractor 3: swap in the (front, back) pair
+    dist3 = [top_m, left_m, back, right_m, bottom_m, front]
     reasons = [
-        "זוהי הפריסה הנכונה: כל פאה מתאימה לקוביה כפי שהיא.",
-        "פאה אחת הוחלפה — זהו שגיאה בפאה הקדמית.",
-        "פאה אחת הוחלפה — זהו שגיאה בפאה העליונה.",
-        "אין שש פאות שונות — אחת מהתוויות מופיעה פעמיים.",
+        "התשובה הנכונה: הזוגות הנגדיים נשמרים. הפאות הנראות בקובייה (קדמית, עליונה, ימנית) מופיעות בפריסה במיקומיהן הגיאומטריים.",
+        "הזוג גג-רצפה הוחלף: הסימן של פאת הגג מופיע במקום הרצפה של הפריסה, ולהיפך. בעת קיפול הפאה שאמורה להיות מעל תראה את הסימן של הפאה שאמורה להיות מתחת.",
+        "הזוג שמאל-ימין הוחלף: בעת קיפול, הפאה שרואים מימין בקובייה תציג את הסימן שאמור להיות משמאל.",
+        "הזוג קדמי-אחורי הוחלף: מרכז הפריסה (שאמור להיות הפאה הקדמית הנראית בקובייה) מציג את הסימן של הפאה האחורית.",
     ]
-    nets = [net_svg, dist1, dist2, dist3]
+    nets_svgs = [_cube_net_svg(n) for n in [correct_net, dist1, dist2, dist3]]
     idx_list = list(range(4))
     RNG.shuffle(idx_list)
     opts = []
     for new_i, old_i in enumerate(idx_list):
-        opts.append(Option(label=LABELS[new_i], svg=nets[old_i],
+        opts.append(Option(label=LABELS[new_i], svg=nets_svgs[old_i],
                            reason=reasons[old_i]))
     correct_idx = idx_list.index(0)
 
-    cube_svg = _cube_3d_svg(labels_set)
+    cube_svg = _cube_3d_svg([front, top_m, right_m])
     return Question(
         qid=f"V-SP-{qi:03d}",
         domain="visual", subdomain="spatial_cube_unfolding",
-        skill="התאמת פריסה דו-ממדית לקובייה תלת-ממדית",
+        skill="התאמת פריסה דו-ממדית עם שימור זוגות פאות נגדיות",
         difficulty="advanced", expected_time_sec=90,
         chapter="חשיבה מרחבית",
-        title="פריסה של קובייה",
-        prompt="לפניך קובייה ופריסות דו-ממדיות. איזו פריסה יכולה להרכיב את הקובייה הנתונה?",
+        title="פריסת קובייה - זוגות נגדיים",
+        prompt="לפניך קובייה והוצגות ארבע פריסות דו-ממדיות. איזו פריסה יכולה להתקפל ולהרכיב בדיוק את הקובייה הנראית?",
         stimulus_svg=cube_svg,
         stimulus_html="",
         options=opts, correct_index=correct_idx,
-        rule="פריסה חייבת לכלול שש פאות שונות; כל פאה חייבת להתאים למיקומה בקובייה.",
-        explanation=(
-            "מזהים את שש הפאות השונות בקובייה. בוחנים כל פריסה ובודקים שהיא משתמשת בכל פאה פעם אחת "
-            "ושסדר הפאות מתאים לגיאומטריה — בפרט שהפאות הנגדיות שונות."
+        rule=(
+            "בקובייה שלושה זוגות של פאות נגדיות: (גג, רצפה), (שמאל, ימין), (קדמי, אחורי). "
+            "בפריסת צלב: המיקום המרכזי הוא הפאה הקדמית והקיצון הימני הוא הפאה האחורית הנגדית לה; "
+            "המיקום העליון הוא פאת הגג והמיקום התחתון הוא פאת הרצפה הנגדית לה; "
+            "השמאלי והימני הם זוג נגדי."
         ),
-        tip="זכור: בכל קובייה שלוש זוגות של פאות נגדיות. אם פאה מופיעה פעמיים — הפריסה פסולה.",
+        explanation=(
+            "זיהוי הזוגות הנגדיים הוא הכלי המרכזי. בפריסת הצלב, אם זוג כלשהו הופך את מקומו "
+            "הפריסה אינה יכולה להתקפל לקובייה הנתונה: הסימן שרואים בקובייה בצד מסוים יראה בפריסה "
+            "בצד הנגדי. בסשן זה כל מסיח הופך בדיוק זוג נגדי אחד."
+        ),
+        tip="בדוק קודם שהסימנים שרואים בקובייה בפריסה מופיעים במיקומיהם הגיאומטריים (מרכז=קדמי, עליון=גג, ימין=ימין). אם אחד מהם במקום לא נכון - זה המסיח.",
     )
 
 
@@ -851,9 +855,12 @@ def _cube_net_svg(labels: list[str]) -> str:
 
 def visual_analogy(qi: int) -> Question:
     """A : B :: C : ?  where B = f(A), find D = f(C)."""
-    ops = [("rotate90", "סיבוב 90°"),
+    ops = [("rotate90", "סיבוב 90 מעלות"),
+           ("rotate180", "סיבוב 180 מעלות"),
+           ("rotate270", "סיבוב 270 מעלות"),
            ("recolor", "החלפת צבע"),
-           ("add_count", "הוספת צורה פנימית")]
+           ("add_inner_circle", "הוספת עיגול פנימי"),
+           ("add_inner_square", "הוספת ריבוע פנימי")]
     op_key, op_desc = RNG.choice(ops)
     a_shape = RNG.choice(["triangle", "square", "arrow", "pentagon", "star"])
     c_shape = RNG.choice([s for s in SHAPES if s != a_shape])
@@ -863,36 +870,52 @@ def visual_analogy(qi: int) -> Question:
     if op_key == "rotate90":
         b = {"shape": a_shape, "fill": a_fill, "rotation": 90}
         d = {"shape": c_shape, "fill": a_fill, "rotation": 90}
+    elif op_key == "rotate180":
+        b = {"shape": a_shape, "fill": a_fill, "rotation": 180}
+        d = {"shape": c_shape, "fill": a_fill, "rotation": 180}
+    elif op_key == "rotate270":
+        b = {"shape": a_shape, "fill": a_fill, "rotation": 270}
+        d = {"shape": c_shape, "fill": a_fill, "rotation": 270}
     elif op_key == "recolor":
         new_fill = RNG.choice([k for k in COLOR_KEYS if k != a_fill])
         b = {"shape": a_shape, "fill": new_fill, "rotation": 0}
         d = {"shape": c_shape, "fill": new_fill, "rotation": 0}
-    else:
+    elif op_key == "add_inner_circle":
         b = {"shape": a_shape, "fill": a_fill, "inner": {"shape": "circle", "fill": "warm"}}
         d = {"shape": c_shape, "fill": a_fill, "inner": {"shape": "circle", "fill": "warm"}}
+    else:  # add_inner_square
+        b = {"shape": a_shape, "fill": a_fill, "inner": {"shape": "square", "fill": "cool"}}
+        d = {"shape": c_shape, "fill": a_fill, "inner": {"shape": "square", "fill": "cool"}}
 
     analogy_svg = _analogy_strip_svg(a, b, c)
     correct = d
-    # Distractors
-    w1 = c.copy()  # same as C (no transformation applied)
-    w2 = {"shape": a_shape, "fill": a_fill}
-    if op_key == "rotate90":
-        w2["rotation"] = 90  # applied op to A instead of C
+    w1 = c.copy()  # distractor: same as C, transformation forgotten
+    w2 = {"shape": a_shape, "fill": a_fill}  # distractor: op applied to A instead of C
+    if op_key.startswith("rotate"):
+        w2["rotation"] = b.get("rotation", 0)
     elif op_key == "recolor":
         w2["fill"] = b["fill"]
     else:
         w2["inner"] = b.get("inner")
+    # w3: a related-but-wrong transformation
     if op_key == "rotate90":
         w3 = {"shape": c_shape, "fill": a_fill, "rotation": 180}
+    elif op_key == "rotate180":
+        w3 = {"shape": c_shape, "fill": a_fill, "rotation": 90}
+    elif op_key == "rotate270":
+        w3 = {"shape": c_shape, "fill": a_fill, "rotation": 90}
     elif op_key == "recolor":
+        other = RNG.choice([k for k in COLOR_KEYS if k not in (a_fill, b["fill"])])
+        w3 = {"shape": c_shape, "fill": other, "rotation": 0}
+    elif op_key == "add_inner_circle":
+        w3 = {"shape": c_shape, "fill": a_fill, "inner": {"shape": "square", "fill": "cool"}}
+    else:  # add_inner_square
         w3 = {"shape": c_shape, "fill": a_fill, "inner": {"shape": "circle", "fill": "warm"}}
-    else:
-        w3 = {"shape": c_shape, "fill": a_fill, "inner": {"shape": "circle", "fill": a_fill}}
     reasons = [
-        f"התשובה הנכונה — אותה טרנספורמציה ({op_desc}) הוחלה גם על C.",
-        "לא בוצעה טרנספורמציה — נבחר C כמו שהוא.",
-        "הטרנספורמציה הוחלה על A במקום על C.",
-        "טרנספורמציה שונה הוחלה.",
+        f"התשובה הנכונה - אותה טרנספורמציה ({op_desc}) הוחלה גם על C.",
+        "לא בוצעה טרנספורמציה - נבחרה C כפי שהיא.",
+        "הטרנספורמציה הוחלה שוב על A במקום על C.",
+        "טרנספורמציה שונה הוחלה, שאינה מתאימה ליחס A->B.",
     ]
     opts, idx = _mk_options([correct, w1, w2, w3], correct, reasons)
     return Question(
@@ -910,7 +933,7 @@ def visual_analogy(qi: int) -> Question:
         explanation=(
             f"A → B הוא {op_desc}. יש להחיל את אותה טרנספורמציה גם על C כדי לקבל את ההמשך של האנלוגיה."
         ),
-        tip="נסח את הטרנספורמציה במילים לפני שאתה מזהה אותה בתמונה — זה מפחית טעויות.",
+        tip="נסח את הטרנספורמציה במילים לפני שאתה מזהה אותה בתמונה - זה מפחית טעויות.",
     )
 
 
@@ -1010,9 +1033,9 @@ def pattern_number_series(qi: int) -> Question:
         final.append(c)
     final[0] = correct_val
     reasons = [
-        "התשובה הנכונה — שומרת על החוקיות.",
-        "סטייה של +1 — קצב פתאום מהיר מדי.",
-        "סטייה של −2 — קצב פתאום איטי מדי.",
+        "התשובה הנכונה - שומרת על החוקיות.",
+        "סטייה של +1 - קצב פתאום מהיר מדי.",
+        "סטייה של −2 - קצב פתאום איטי מדי.",
         "שימוש בחוקיות אחרת (לא זו שבסדרה).",
     ]
     stimulus_html = (
@@ -1034,7 +1057,7 @@ def pattern_number_series(qi: int) -> Question:
         difficulty="medium" if rule_type in ("arith", "geom") else ("hard" if rule_type == "quad" else "advanced"),
         expected_time_sec=55,
         chapter="סדרות מספריות",
-        title=f"סדרה — {rule_t}",
+        title=f"סדרה - {rule_t}",
         prompt="זהה את החוקיות ובחר את האיבר הבא בסדרה.",
         stimulus_svg="",
         stimulus_html=stimulus_html,
@@ -1085,7 +1108,7 @@ def pattern_matrix_number(qi: int) -> Question:
     val = correct
     cand = [val, val + 1, val - 1, val + 3]
     reasons = [
-        "התשובה הנכונה — מהחוקיות הפעילה בטבלה.",
+        "התשובה הנכונה - מהחוקיות הפעילה בטבלה.",
         "סטייה של +1.",
         "סטייה של −1.",
         "חישוב שגוי (סטייה של +3).",
@@ -1103,14 +1126,14 @@ def pattern_matrix_number(qi: int) -> Question:
         skill="חוקיות אריתמטית בטבלה דו-ממדית",
         difficulty="hard", expected_time_sec=50,
         chapter="דפוסים בטבלאות",
-        title=f"טבלה מספרית — {rule_t.split(' הוא ')[0]}",
+        title=f"טבלה מספרית - {rule_t.split(' הוא ')[0]}",
         prompt="בטבלה יש חוקיות חישובית בתוך השורות או העמודות. השלם את התא החסר.",
         stimulus_svg="",
         stimulus_html=stimulus_html,
         options=opts_text, correct_index=correct_idx,
         rule=rule_t,
         explanation=explain,
-        tip="כשרואים טבלה, בדוק קודם סכומים/הפרשים בשורה, ואם לא מצאת — עבור לעמודה.",
+        tip="כשרואים טבלה, בדוק קודם סכומים/הפרשים בשורה, ואם לא מצאת - עבור לעמודה.",
     )
 
 
@@ -1146,7 +1169,7 @@ def pattern_odd_one_out(qi: int) -> Question:
         shape = RNG.choice(["square", "circle", "diamond"])
         cells = [{"shape": shape, "fill": "accent_light", "rotation": 0} for _ in range(3)]
         cells.append({"shape": "arrow", "fill": "accent_light", "rotation": 30})
-        expl = f"{shape} סימטרי; החץ המסובב — לא."
+        expl = f"{shape} סימטרי; החץ המסובב - לא."
         rule_t = "שלוש הצורות סימטריות; הרביעית אינה"
     else:
         shape = RNG.choice(SHAPES)
@@ -1164,7 +1187,7 @@ def pattern_odd_one_out(qi: int) -> Question:
     opts = []
     for i in range(4):
         opts.append(Option(label=labels[i], text=labels[i], reason=(
-            "זהו החריג — יוצא דופן מהתבנית." if i == correct_pos
+            "זהו החריג - יוצא דופן מהתבנית." if i == correct_pos
             else "זו אחת משלוש הצורות שחולקות את התבנית."
         )))
     return Question(
@@ -1180,7 +1203,7 @@ def pattern_odd_one_out(qi: int) -> Question:
         options=opts, correct_index=correct_pos,
         rule=rule_t,
         explanation=expl,
-        tip="חפש את המאפיין המשותף הכי צר — לפעמים זה מספר צלעות, סימטריה או מילוי.",
+        tip="חפש את המאפיין המשותף הכי צר - לפעמים זה מספר צלעות, סימטריה או מילוי.",
     )
 
 
@@ -1198,7 +1221,7 @@ def pattern_letter_series(qi: int) -> Question:
     w3 = alphabet[max(0, next_i + 1)] if next_i + 1 < len(alphabet) else alphabet[-2]
     cand = [correct, w1, w2, w3]
     reasons = [
-        "התשובה הנכונה — דילוג קבוע.",
+        "התשובה הנכונה - דילוג קבוע.",
         "דילוג של אות אחת פחות (חישוב חלקי).",
         "דילוג של שתי אותיות פחות.",
         "דילוג של אות אחת יותר.",
@@ -1220,7 +1243,7 @@ def pattern_letter_series(qi: int) -> Question:
         skill="זיהוי קפיצה קבועה באלפבית",
         difficulty="medium", expected_time_sec=45,
         chapter="סדרות אותיות",
-        title=f"סדרת אותיות — דילוג של {jump}",
+        title=f"סדרת אותיות - דילוג של {jump}",
         prompt="סדרת אותיות. זהה את חוקיות הדילוג ובחר את האות הבאה.",
         stimulus_svg="",
         stimulus_html=stimulus_html,
@@ -1230,7 +1253,7 @@ def pattern_letter_series(qi: int) -> Question:
             f"רישמו את מיקום כל אות באלפבית ובדקו את ההפרש: {jump}. "
             f"האות הבאה היא במיקום {next_i+1}, כלומר {correct}."
         ),
-        tip="עבדו עם אינדקסים (מספרי מיקום באלפבית) במקום עם אותיות — זה מונע בלבול.",
+        tip="עבדו עם אינדקסים (מספרי מיקום באלפבית) במקום עם אותיות - זה מונע בלבול.",
     )
 
 
@@ -1247,7 +1270,7 @@ def pattern_matrix_logic(qi: int) -> Question:
     stimulus_html = _num_table_html(rows, missing)
     cand = [correct, correct + 1, correct - 1, correct + 2]
     reasons = [
-        "התשובה הנכונה — |a−b|+1 בכל שורה.",
+        "התשובה הנכונה - |a−b|+1 בכל שורה.",
         "סטייה של 1.",
         "סטייה של −1.",
         "חישוב שגוי לגמרי של היחס.",
@@ -1325,10 +1348,10 @@ def analytical_table_comparison(qi: int) -> Question:
             uniq.append(f"אין נתון")
 
     reasons = [
-        "התשובה הנכונה — ההפרש בין ינואר למאי הוא הגדול ביותר.",
-        "הגידול הבא בגודלו — השוואה חלקית.",
+        "התשובה הנכונה - ההפרש בין ינואר למאי הוא הגדול ביותר.",
+        "הגידול הבא בגודלו - השוואה חלקית.",
         "מתייחסים לערך הסופי הגבוה ביותר, לא לגידול.",
-        "אין הבדל — טעות של חוסר בדיקה.",
+        "אין הבדל - טעות של חוסר בדיקה.",
     ]
     idx_list = list(range(4))
     RNG.shuffle(idx_list)
@@ -1387,7 +1410,7 @@ def analytical_bar_chart(qi: int) -> Question:
     cand.append(cats[max_series1] if cats[max_series1] not in cand else cats[(max_series1 + 1) % len(cats)])
     cand.append("אין הבדל מהותי")
     reasons = [
-        "התשובה הנכונה — הפרש מוחלט הגדול ביותר.",
+        "התשובה הנכונה - הפרש מוחלט הגדול ביותר.",
         "הפרש גדול אך לא הגדול ביותר.",
         "התמקדות בערך הגבוה ביותר של סדרה אחת, לא בהפרש.",
         "חוסר בדיקה.",
@@ -1472,7 +1495,7 @@ def analytical_line_trend(qi: int) -> Question:
     stim = _line_chart_svg(cats, [series_a, series_b], ["סדרה A", "סדרה B"])
     cand = ["סדרה A", "סדרה B", "שתיהן", "אף אחת"]
     reasons = [
-        "התשובה הנכונה — סדרה A יורדת/עולה בעקביות; סדרה B תנודתית.",
+        "התשובה הנכונה - סדרה A יורדת/עולה בעקביות; סדרה B תנודתית.",
         "סדרה B תנודתית מדי כדי להיחשב כבעלת מגמה.",
         "רק אחת מהסדרות בעלת מגמה עקבית.",
         "לפחות אחת מהסדרות בעלת מגמה.",
@@ -1499,7 +1522,7 @@ def analytical_line_trend(qi: int) -> Question:
             "בודקים את ההפרשים בין כל שתי נקודות עוקבות: בסדרה A כולם חיוביים ותואמים לאותה מגמה; "
             "בסדרה B יש צעדים חיוביים ושליליים."
         ),
-        tip="אל תתבלבל מגרף ש'עולה' באופן גס — ספר כמה צעדים עלו וכמה ירדו.",
+        tip="אל תתבלבל מגרף ש'עולה' באופן גס - ספר כמה צעדים עלו וכמה ירדו.",
     )
 
 
@@ -1563,10 +1586,10 @@ def analytical_ratio(qi: int) -> Question:
     w3 = round((b - a) / b * 100)       # confusion: sign
     cand = [correct, w1, w2, w3]
     reasons = [
-        "התשובה הנכונה — שינוי באחוזים יחסית לחודש הקודם.",
+        "התשובה הנכונה - שינוי באחוזים יחסית לחודש הקודם.",
         "חישוב יחסית לערך החדש במקום לישן.",
         "חישוב יחס ולא שינוי באחוזים.",
-        "סימן הפוך — נראה כמו ירידה במקום עלייה.",
+        "סימן הפוך - נראה כמו ירידה במקום עלייה.",
     ]
     idx_list = list(range(4))
     RNG.shuffle(idx_list)
@@ -1596,11 +1619,11 @@ def analytical_ratio(qi: int) -> Question:
 def analytical_correlation(qi: int) -> Question:
     scenarios = [
         {
-            "text": "מחקר מראה שבערים עם יותר כבאיות יש יותר שרפות שרפות בשנה.",
+            "text": "מחקר מראה שבערים עם יותר כבאיות יש יותר שרפות בשנה.",
             "options": [
                 "הכבאיות גורמות לשרפות.",
                 "שרפות גורמות לכבאיות להוסיף יחידות.",
-                "גודל העיר הוא משתנה מתווך — ערים גדולות יותר גם מחזיקות יותר כבאיות וגם חוות יותר שרפות.",
+                "גודל העיר הוא משתנה מתווך - ערים גדולות יותר גם מחזיקות יותר כבאיות וגם חוות יותר שרפות.",
                 "אין קשר אמיתי בין השניים.",
             ],
             "correct": 2,
@@ -1609,15 +1632,15 @@ def analytical_correlation(qi: int) -> Question:
                 "היפוך מתאם לסיבתיות ישירה.",
                 "הצגת כיוון סיבתי שאינו נתמך.",
                 "הזיהוי הנכון של משתנה מתווך.",
-                "הכחשת המתאם — המתאם קיים, השאלה היא לגבי הסיבתיות.",
+                "הכחשת המתאם - המתאם קיים, השאלה היא לגבי הסיבתיות.",
             ],
         },
         {
-            "text": "נמצא מתאם בין צריכת גלידה לטביעות.",
+            "text": "נמצא מתאם חיובי בין צריכת גלידה למספר טביעות בחודש.",
             "options": [
                 "צריכת גלידה גורמת לטביעה.",
                 "טביעות גורמות לאנשים לאכול יותר גלידה.",
-                "חום הקיץ — אנשים גם רוחצים יותר וגם אוכלים יותר גלידה.",
+                "חום הקיץ - אנשים גם רוחצים יותר וגם אוכלים יותר גלידה.",
                 "אין קשר כלשהו.",
             ],
             "correct": 2,
@@ -1633,7 +1656,7 @@ def analytical_correlation(qi: int) -> Question:
             "text": "חברת תוכנה מצאה שבצוותים גדולים יותר יש יותר באגים.",
             "options": [
                 "צוותים גדולים גורמים לבאגים.",
-                "ההיקף של הפרויקט מתווך את הקשר — פרויקטים גדולים דורשים יותר אנשים וגם מייצרים יותר באגים.",
+                "ההיקף של הפרויקט מתווך את הקשר - פרויקטים גדולים דורשים יותר אנשים וגם מייצרים יותר באגים.",
                 "באגים גורמים לגיוס עובדים נוספים.",
                 "אין קשר כלל.",
             ],
@@ -1644,6 +1667,91 @@ def analytical_correlation(qi: int) -> Question:
                 "הזיהוי הנכון.",
                 "סיבתיות הפוכה לא נתמכת.",
                 "הכחשת המתאם.",
+            ],
+        },
+        {
+            "text": "ניסוי אקראי מבוקר הראה שחשיפה כבדה לעישון סיגריות מגדילה את הסיכון לסרטן ריאות אצל חולדות ב-40 אחוז יותר מאשר קבוצת הביקורת.",
+            "options": [
+                "המחקר אינו מספיק - צריך לחפש משתנה מתווך.",
+                "בהינתן ניסוי מבוקר אקראית, המסקנה הסיבתית נתמכת.",
+                "סרטן הריאות הוא שגרם לחולדות לעשן.",
+                "הקשר הוא בהחלט מתאם, אך לא ניתן להסיק סיבתיות.",
+            ],
+            "correct": 1,
+            "expl": "ניסוי מבוקר עם קבוצת ביקורת ואקראיות אכן מאפשר להסיק סיבתיות. זו דוגמה שבה המתאם כן מתורגם לסיבתיות, כי העיצוב המחקרי שולל מתווכים.",
+            "reasons": [
+                "הטלת ספק לא מוצדקת בעיצוב מבוקר.",
+                "הזיהוי הנכון: ניסוי מבוקר מאפשר סיבתיות.",
+                "סיבתיות הפוכה לא הגיונית במבנה הזה.",
+                "התעלמות מתכונת הניסוי המבוקר.",
+            ],
+        },
+        {
+            "text": "מחקר מצא שתלמידים שישנו פחות מ-6 שעות בלילה מקבלים ציונים נמוכים יותר במבחנים למחרת.",
+            "options": [
+                "הציון הנמוך גרם להם לישון פחות.",
+                "זהו צירוף מקרים ללא משמעות.",
+                "מחסור בשינה פוגע בקוגניציה; מתאם זה נתמך על ידי מנגנונים עצביים ידועים, אך כאן זהו ראיות תצפיתיות ודרושה בדיקה נוספת לסיבתיות.",
+                "אין מתאם בכלל.",
+            ],
+            "correct": 2,
+            "expl": "המתאם קיים ומנגנון סיבתי סביר, אך ממחקר תצפיתי לבד לא ניתן לשלול לחלוטין משתנים מתווכים (למשל: חרדת מבחן גורמת גם לנדודי שינה וגם לציון נמוך). הניסוח המאוזן נכון.",
+            "reasons": [
+                "סיבתיות הפוכה (עתידי משפיע על עבר) - לא הגיוני.",
+                "הכחשה לא מוצדקת של ממצא עם מנגנון תאורטי.",
+                "הזיהוי הנכון של המגבלה - מתאם עם מנגנון סביר אך דרושה ראיה ניסויית.",
+                "הכחשת מתאם קיים.",
+            ],
+        },
+        {
+            "text": "בבתי ספר שבהם יש יותר משתתפים בקבוצות ספורט חוץ-לימודיות נצפים ציוני בגרות גבוהים יותר.",
+            "options": [
+                "פעילות ספורטיבית מעלה את הציונים ישירות.",
+                "מתאם שנובע מהטיית בחירה - תלמידים שמתקבלים לקבוצות ספורט לרוב מוטיבציוניים יותר, ומוטיבציה מסבירה גם הישגים אקדמיים.",
+                "ציונים גבוהים גורמים לתלמידים להירשם לספורט.",
+                "אין קשר אמיתי כלל.",
+            ],
+            "correct": 1,
+            "expl": "הטיית בחירה (selection bias) היא סוג של בלבול ספציפי - האוכלוסייה שנחשפת לטיפול שונה באופן שיטתי מזו שאינה נחשפת, והבדל זה (כאן: מוטיבציה) הוא שגורם לתוצאה.",
+            "reasons": [
+                "פשטנות: קפיצה מסיבתיות ישירה בלי לשלול בחירה.",
+                "הזיהוי הנכון של הטיית בחירה.",
+                "סיבתיות הפוכה אפשרית אך פחות מסבירה לרוב הנתונים.",
+                "הכחשת מתאם קיים.",
+            ],
+        },
+        {
+            "text": "בשוק המניות נמצא מתאם בין אורך שם החברה למחיר המניה הממוצע.",
+            "options": [
+                "אורך השם משפיע על מחיר המניה.",
+                "משקיעים מעדיפים שמות ארוכים.",
+                "זהו ככל הנראה מתאם מקרי - אין מנגנון סיבתי סביר, וריבוי בדיקות סטטיסטיות על נתוני שוק יוצר ממצאים כאלה בסיכוי גבוה.",
+                "מחיר המניה קובע את השם.",
+            ],
+            "correct": 2,
+            "expl": "בנוכחות הרבה משתנים אפשריים ובהעדר מנגנון הגיוני, צפוי למצוא מתאם במקרה כתוצאה מריבוי השערות (p-hacking). ההנחה הסבירה היא מקריות.",
+            "reasons": [
+                "הצבעה על סיבתיות ללא מנגנון סביר.",
+                "סיבתיות ללא ביסוס.",
+                "הזיהוי הנכון של מתאם מקרי.",
+                "סיבתיות הפוכה שרירותית.",
+            ],
+        },
+        {
+            "text": "חוקרים צפו שבמדינות עם צריכת שוקולד גבוהה יש יותר זוכי פרס נובל לנפש.",
+            "options": [
+                "צריכת שוקולד משפרת יכולת קוגניטיבית ברמת האוכלוסייה.",
+                "זוכי נובל אוכלים יותר שוקולד.",
+                "משתנה מתווך מרכזי: רמת פיתוח כלכלי של המדינה. מדינות עשירות יותר גם צורכות יותר שוקולד וגם מזרימות משאבים למחקר שמוליד זוכי נובל.",
+                "ייתכן שיש קשר, אך גודל המדגם קטן מדי כדי להסיק.",
+            ],
+            "correct": 2,
+            "expl": "זו דוגמה ידועה (Messerli 2012) של מתאם אקולוגי שמתפוגג כאשר מתקנים לפיתוח כלכלי של המדינה. המתווך (עושר) מסביר את שני הערכים.",
+            "reasons": [
+                "דילוג על מתווך כלכלי ברור.",
+                "סיבתיות הפוכה לא סבירה.",
+                "הזיהוי הנכון של מתווך כלכלי.",
+                "ערפול - הבעיה אינה גודל המדגם אלא הבלבול הסיבתי.",
             ],
         },
     ]
@@ -1670,38 +1778,77 @@ def analytical_correlation(qi: int) -> Question:
         options=opts, correct_index=correct_idx,
         rule="מתאם לא בהכרח מעיד על סיבתיות ישירה; יש לבדוק משתנים מתווכים.",
         explanation=sc["expl"],
-        tip="שאל: מה יכול להסביר את שני הערכים גם יחד? אם יש משתנה שלישי סביר — זהו confounding.",
+        tip="שאל: מה יכול להסביר את שני הערכים גם יחד? אם יש משתנה שלישי סביר - זהו confounding.",
     )
 
 
 def analytical_anomaly(qi: int) -> Question:
-    """Given a data table, identify the row/entry that is anomalous."""
+    """Identify an anomalous month. Four modes:
+       0: single absolute jump (classic outlier)
+       1: trend break (steady growth, one point drops back)
+       2: direction reversal (monotone series, one point reverses)
+       3: variance shift (stable low variance, one point has large deviation)
+    """
     cats = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי"]
-    normal = RNG.randint(80, 120)
-    anom_idx = RNG.randint(0, 4)
-    vals = []
-    for i in range(5):
-        if i == anom_idx:
-            vals.append(normal + RNG.choice([100, 150, -80]))
-        else:
-            vals.append(normal + RNG.randint(-10, 10))
+    mode = qi % 4
+    anom_idx = RNG.randint(1, 3)
+    if mode == 0:
+        normal = RNG.randint(80, 120)
+        vals = [normal + RNG.randint(-8, 8) for _ in range(5)]
+        vals[anom_idx] = normal + RNG.choice([100, 150, -80])
+        rule_t = "חריג מסוג סטייה אבסולוטית: ערך רחוק מאד מהערך הטיפוסי של הסדרה."
+        expl_core = f"הערך הטיפוסי סביב {normal}. בחודש {cats[anom_idx]} הערך {vals[anom_idx]} - סטייה חריפה מהממוצע."
+        tip = "חשב ממוצע מקורב ובדוק איזה ערך סוטה ממנו ביותר מ-30 עד 50 אחוז."
+    elif mode == 1:
+        start = RNG.randint(50, 80)
+        step = RNG.randint(8, 15)
+        vals = [start + i * step for i in range(5)]
+        # anomaly: return to an earlier level
+        vals[anom_idx] = start + (anom_idx - 2) * step
+        rule_t = "שבירת מגמה: הסדרה עולה בצעדים קבועים, פרט לנקודה אחת שאינה ממשיכה את המגמה."
+        expl_core = (
+            f"המגמה היא עלייה בצעד של {step} בחודש. אם המגמה הייתה ממשיכה, חודש {cats[anom_idx]} היה אמור לעמוד "
+            f"על {start + anom_idx * step}; בפועל הערך הוא {vals[anom_idx]} - שבירת מגמה ברורה."
+        )
+        tip = "חשב את ההפרש בין חודשים עוקבים. אם הפרש בודד שונה משמעותית מהשאר - זו שבירת מגמה."
+    elif mode == 2:
+        start = RNG.randint(70, 100)
+        step = RNG.randint(5, 12)
+        vals = [start + i * step for i in range(5)]
+        # anomaly: direction reverses between two consecutive
+        vals[anom_idx] = vals[anom_idx - 1] - RNG.randint(10, 20)
+        rule_t = "היפוך כיוון: הסדרה עולה בעקביות, חוץ מחודש אחד שבו הערך יורד לעומת הקודם."
+        expl_core = (
+            f"כל חודש עולה לעומת הקודם, מלבד {cats[anom_idx]} שבו הערך יורד מ-{vals[anom_idx-1]} ל-{vals[anom_idx]}. "
+            "היפוך כיוון יחיד הוא חריג בסדרה מונוטונית."
+        )
+        tip = "סמן את סימן ההפרש בין כל זוג חודשים עוקב. אם כולם חיוביים פרט לאחד שלילי - זה החריג."
+    else:
+        normal = RNG.randint(90, 110)
+        vals = [normal + RNG.choice([-2, -1, 0, 1, 2]) for _ in range(5)]
+        vals[anom_idx] = normal + RNG.choice([40, -40])
+        rule_t = "קפיצת שונות: הסדרה יציבה עם תנודות קטנות (סטייה של 1 עד 2), וחודש אחד חורג משמעותית."
+        expl_core = (
+            f"הערך הטיפוסי סביב {normal} עם תנודות עד 2. בחודש {cats[anom_idx]} הערך הוא {vals[anom_idx]} - "
+            f"סטייה שגדולה מסדר גודל מהתנודה הטיפוסית."
+        )
+        tip = "השוואה של טווח התנודה הטיפוסי לתנודה של כל נקודה: אם נקודה חורגת פי 10 ויותר - זה החריג."
     rows = [[c, v] for c, v in zip(cats, vals)]
     stimulus_html = _data_table_html(["חודש", "ערך"], rows)
 
     cand = [cats[anom_idx]]
-    # Pick near-average month as distractor
     avg = sum(vals) / len(vals)
     runner = min(range(5), key=lambda i: abs(vals[i] - avg) if i != anom_idx else float("inf"))
     cand.append(cats[runner])
-    # Pick next value
-    second_biggest = sorted(range(5), key=lambda i: -abs(vals[i] - normal))[1]
-    cand.append(cats[second_biggest])
+    second_candidates = sorted([i for i in range(5) if i != anom_idx],
+                               key=lambda i: -abs(vals[i] - avg))
+    cand.append(cats[second_candidates[0]])
     cand.append("אין חריג")
     reasons = [
-        "התשובה הנכונה — סטייה חדה מהערך הטיפוסי.",
-        "חודש קרוב לממוצע — אין בו חריג.",
-        "סטייה קיימת אבל לא הכי חזקה.",
-        "יש חריג ברור בטבלה.",
+        "התשובה הנכונה - חריגה מהחוקיות של שאר הסדרה.",
+        "חודש זה עקבי עם החוקיות של הסדרה.",
+        "סטייה קטנה מהממוצע, אך לא חריג אמיתי.",
+        "קיים חריג ברור בטבלה.",
     ]
     idx_list = list(range(4))
     RNG.shuffle(idx_list)
@@ -1712,20 +1859,17 @@ def analytical_anomaly(qi: int) -> Question:
     return Question(
         qid=f"A-AN-{qi:03d}",
         domain="analytical", subdomain="anomaly_detection",
-        skill="זיהוי חריג בטבלה",
+        skill="זיהוי חריג בטבלה - מספר סוגים",
         difficulty="medium", expected_time_sec=45,
         chapter="חריגים בנתונים",
         title="מציאת חודש חריג",
-        prompt="בטבלה שלפניך ערכים חודשיים. באיזה חודש יש חריג משמעותי?",
+        prompt="בטבלה שלפניך ערכים חודשיים. באיזה חודש קיים חריג משמעותי לחוקיות של הסדרה?",
         stimulus_svg="",
         stimulus_html=stimulus_html,
         options=opts, correct_index=correct_idx,
-        rule="חריג = סטייה גדולה (כפולות של סטיית התקן) מהערך הטיפוסי של הסדרה.",
-        explanation=(
-            f"הערך הטיפוסי סביב {normal}. בחודש {cats[anom_idx]} הערך הוא {vals[anom_idx]} — "
-            "סטייה חריפה מהממוצע."
-        ),
-        tip="חשב ממוצע מקורב ובדוק איזה ערך סוטה ממנו ביותר מ-30-50%.",
+        rule=rule_t,
+        explanation=expl_core,
+        tip=tip,
     )
 
 
@@ -1750,16 +1894,16 @@ def combined_table_pattern(qi: int) -> Question:
     stimulus_html = _data_table_html(["שנה", *cats], rows)
 
     cand = [
-        "מוצר ב — גידול אקספוננציאלי (הכפלה כל שנתיים)",
-        "מוצר א — גידול חשבוני קבוע",
-        "מוצר ג — גידול ריבועי",
+        "מוצר ב - גידול אקספוננציאלי (הכפלה כל שנתיים)",
+        "מוצר א - גידול חשבוני קבוע",
+        "מוצר ג - גידול ריבועי",
         "כל השלושה גדלים בקצב דומה",
     ]
     reasons = [
-        "התשובה הנכונה — רק מוצר ב מראה גידול אקספוננציאלי.",
-        "זיהוי חלקי — מוצר א אכן גדל חשבונית אבל השאלה מבקשת את המהיר/מפתיע ביותר.",
+        "התשובה הנכונה - רק מוצר ב מראה גידול אקספוננציאלי.",
+        "זיהוי חלקי - מוצר א אכן גדל חשבונית אבל השאלה מבקשת את המהיר/מפתיע ביותר.",
         "מוצר ג גדל אבל לא הכי מהר.",
-        "שגוי — הקצבים מאוד שונים.",
+        "שגוי - הקצבים מאוד שונים.",
     ]
     idx_list = list(range(4))
     RNG.shuffle(idx_list)
@@ -1782,7 +1926,7 @@ def combined_table_pattern(qi: int) -> Question:
         explanation=(
             "חישוב היחסים בין שנים צמודות מגלה שבמוצר ב היחס קבוע ושווה ל-2 (הכפלה)."
         ),
-        tip="בסדרה — תבדוק הפרש (חשבוני) ויחס (הנדסי). אם היחס קבוע — אקספוננציאלי.",
+        tip="בסדרה - תבדוק הפרש (חשבוני) ויחס (הנדסי). אם היחס קבוע - אקספוננציאלי.",
     )
 
 
@@ -1794,7 +1938,7 @@ def combined_multi_step(qi: int) -> Question:
     cand = [net, up - down, up + down - 100, up * down / 100]
     cand = [round(v, 1) for v in cand]
     reasons = [
-        "התשובה הנכונה — חישוב קומפאונדי אמיתי של שינוי אחוזים.",
+        "התשובה הנכונה - חישוב קומפאונדי אמיתי של שינוי אחוזים.",
         "הנחה שגויה שאפשר לחבר/לחסר אחוזים ישירות.",
         "סכום לא הגיוני.",
         "מכפלה במקום קומפאונד.",
@@ -1828,7 +1972,7 @@ def combined_multi_step(qi: int) -> Question:
             f"החישוב: (1 + {up/100})·(1 − {down/100}) = {round((1+up/100)*(1-down/100),3)}. "
             f"שינוי סופי: {net}%."
         ),
-        tip="שינוי אחוזים כפול — תכפיל את הגורמים, אל תחבר אותם.",
+        tip="שינוי אחוזים כפול - תכפיל את הגורמים, אל תחבר אותם.",
     )
 
 
@@ -1846,7 +1990,7 @@ def combined_matrix_series(qi: int) -> Question:
     stimulus_html = _num_table_html(rows, missing)
     cand = [correct, correct - 2, correct + 3, rows[2][0] * rows[2][1]]
     reasons = [
-        "התשובה הנכונה — סכום של a+b.",
+        "התשובה הנכונה - סכום של a+b.",
         "סטייה של −2.",
         "סטייה של +3.",
         "הנחה שגויה של מכפלה במקום סכום.",
@@ -1871,6 +2015,501 @@ def combined_matrix_series(qi: int) -> Question:
         rule="בכל שורה: a, b, a+b.",
         explanation=f"בשורה 3: {rows[2][0]} + {rows[2][1]} = {correct}.",
         tip="כשרואים שלושה מספרים בשורה, בדוק קודם סכום ומכפלה.",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Verbal reasoning questions
+# ---------------------------------------------------------------------------
+
+
+VERBAL_READING_BANK = [
+    {
+        "passage": "מחקר שפורסם בשנה האחרונה מצא כי צריכת מזון מעובד כבד קשורה לעלייה בסיכון להתפתחות דלקות כרוניות במעיים, גם לאחר נטרול גיל, מין וצריכה קלורית כוללת. עם זאת, החוקרים מציינים כי המחקר הוא תצפיתי בלבד ולכן לא ניתן לקבוע באופן חד-משמעי שהמזון המעובד הוא הגורם הישיר להתפתחות הדלקות.",
+        "question": "מהי המסקנה המדויקת ביותר מהקטע?",
+        "options": [
+            "קיים קשר סטטיסטי בין צריכת מזון מעובד לדלקות במעיים, אך לא הוכחה סיבתיות ישירה.",
+            "מזון מעובד הוכח כגורם ישיר לדלקות כרוניות במעיים.",
+            "אין קשר בין צריכת מזון מעובד לדלקות במעיים.",
+            "דלקות במעיים גורמות לצריכה גבוהה יותר של מזון מעובד.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "הזיהוי הנכון של ההבדל בין קשר סטטיסטי לסיבתיות, שהוא עיקר הקטע.",
+            "סתירה לקטע שאומר שלא ניתן לקבוע סיבתיות ישירה.",
+            "סתירה לקטע שאומר שקיים קשר.",
+            "הקטע אינו מציע כיוון הפוך זה.",
+        ],
+        "explanation": "הקטע מציין קיום של קשר סטטיסטי (עלייה בסיכון) ובמפורש מסייג שלא ניתן לקבוע סיבתיות ישירה. זו הגדרה קלאסית של מחקר תצפיתי.",
+    },
+    {
+        "passage": "השוק הישראלי נסגר אתמול בעלייה של 1.3 אחוז לאחר שבנק ישראל הותיר את הריבית ללא שינוי. אנליסטים ציינו כי ההחלטה הייתה צפויה בעיקר בגלל רמות האינפלציה היציבות ברבעון האחרון. חברות הבנקים הוליכו את העליות עם זינוק של 2.1 אחוז, בעוד שחברות הנדלן ירדו ב-0.4 אחוז.",
+        "question": "איזה סקטור הציג את הביצועים החלשים ביותר באותו יום מסחר?",
+        "options": [
+            "חברות הנדלן.",
+            "חברות הבנקים.",
+            "השוק כולו ירד.",
+            "חברות הטכנולוגיה.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "זה הסקטור היחיד שצוין עם ירידה (0.4 אחוז).",
+            "חברות הבנקים זינקו ב-2.1 אחוז - הסקטור החזק ביותר.",
+            "השוק עלה ב-1.3 אחוז כולל.",
+            "לא צוין בקטע.",
+        ],
+        "explanation": "הקטע מציין במפורש שהבנקים זינקו 2.1 אחוז והנדל\"ן ירד 0.4 אחוז. זו היחידה עם ירידה.",
+    },
+    {
+        "passage": "המהפכה התעשייתית בבריטניה במאה ה-18 שינתה את מבנה החברה באופן יסודי. לפניה רוב התושבים חיו בכפרים ועסקו בחקלאות; לאחריה החלה הגירה מאסיבית לערים שבהן קמו מפעלים. התהליך לא היה מידי - הוא התפרש על פני כמה דורות ולווה בתנאי עבודה קשים, זיהום אוויר חריף, ועלייה דרמטית בתוחלת החיים הודות לקידמה הרפואית שבאה לצידו.",
+        "question": "איזו טענה היא היחידה שכן עולה מהקטע?",
+        "options": [
+            "המהפכה התעשייתית הייתה מורכבת - שילבה תנאי עבודה קשים עם עלייה בתוחלת החיים.",
+            "המהפכה התעשייתית הורידה את תוחלת החיים.",
+            "המהפכה התעשייתית הייתה אירוע חד-פעמי שהתרחש בתוך שנה.",
+            "לפני המהפכה רוב התושבים גרו בערים.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "הקטע מתאר במפורש גם תנאי קשים וגם עלייה בתוחלת החיים - זו המורכבות המוזכרת.",
+            "ההפך מהקטע - תוחלת החיים עלתה.",
+            "הקטע מציין במפורש שהתפרש על פני כמה דורות.",
+            "ההפך מהקטע - רוב חיו בכפרים לפני המהפכה.",
+        ],
+        "explanation": "התשובה הנכונה חייבת להישען על מה שנאמר בקטע עצמו: גם תנאי קשים וגם עלייה בתוחלת החיים. יש להימנע מהחלפה בעובדות חיצוניות.",
+    },
+    {
+        "passage": "המערכת החיסונית מורכבת משתי זרועות עיקריות: החסינות המולדת, שפועלת מידית נגד כל גורם זר ולא שומרת זיכרון, והחסינות הנרכשת, שמתפתחת בהדרגה, מזהה פתוגנים ספציפיים ושומרת זיכרון חיסוני ארוך-טווח. חיסונים מנצלים דווקא את החסינות הנרכשת: הם חושפים את הגוף לגרסה מוחלשת של פתוגן כדי שהמערכת תפתח נוגדנים וזיכרון, מבלי שיסבול את המחלה עצמה.",
+        "question": "על איזו מהתכונות הבאות מתבססת הפעולה של חיסונים, לפי הקטע?",
+        "options": [
+            "יכולת המערכת הנרכשת לשמור זיכרון חיסוני.",
+            "פעולה מידית של המערכת המולדת.",
+            "הפרשת נוגדנים אוטומטית ללא כל חשיפה לפתוגן.",
+            "סילוק החסינות המולדת והחלפתה.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "הזיהוי הנכון לפי הקטע - חיסון מנצל את הזיכרון של החסינות הנרכשת.",
+            "החסינות המולדת לא שומרת זיכרון, כך שאינה בסיס לחיסון.",
+            "סותר את הקטע - החיסון דורש חשיפה לגרסה מוחלשת.",
+            "אין בקטע טענה שחיסון מחליף או מסלק את החסינות המולדת.",
+        ],
+        "explanation": "הקטע קושר בפירוש בין חיסון לבין החסינות הנרכשת והזיכרון שלה. התשובות האחרות הן עיוות או סתירה של הנאמר.",
+    },
+    {
+        "passage": "בחוק הישראלי, זכות השביתה אינה זכות מוחלטת: היא מעוגנת בפסיקה כזכות יסוד, אך מוגבלת במקרים של שירות חיוני כגון חשמל, מים וחירום רפואי. במקרה של סכסוך עבודה בשירות חיוני, בית הדין לעבודה רשאי להורות על חזרה לעבודה תוך ניהול משא ומתן מקביל. הפרת צו כזה חושפת את הארגון והעובדים לקנסות וסנקציות משפטיות.",
+        "question": "על פי הקטע, מה קורה כאשר בית הדין מורה על חזרה לעבודה בשירות חיוני ועובדים מפרים את הצו?",
+        "options": [
+            "הם חשופים לקנסות וסנקציות משפטיות.",
+            "השביתה נחשבת חוקית לחלוטין.",
+            "הדיון מועבר אוטומטית לבית המשפט העליון.",
+            "הארגון מקבל פיצוי מהמדינה.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "זוהי התוצאה המוזכרת במפורש בסוף הקטע.",
+            "סותר את הקטע - הפרת צו אינה חוקית.",
+            "הקטע לא מציין מעבר לבית המשפט העליון.",
+            "הקטע לא מזכיר פיצוי כזה.",
+        ],
+        "explanation": "השורה האחרונה בקטע מציינת במפורש \"קנסות וסנקציות משפטיות\". תשובות אחרות הן הוספה או היפוך של מה שנאמר.",
+    },
+    {
+        "passage": "משבר האקלים מואץ על ידי שני לחצים מרכזיים: עלייה בריכוז גזי חממה באטמוספרה, בעיקר פחמן דו-חמצני ומתאן, והרס מערכות אקולוגיות שסופגות באופן טבעי חלק מהפחמן, כגון יערות הגשם ואזורי בִּיצה. הפתרונות המוצעים נחלקים למיתון (הקטנת פליטות ומעבר לאנרגיות מתחדשות) ולהסתגלות (הכנת ערים ותשתיות לעמידה בהשפעות האקלים שמתרחשות בכל מקרה).",
+        "question": "איזה זיווג מייצג בצורה הכי מדויקת את שני סוגי הפתרונות שהקטע מציג?",
+        "options": [
+            "מיתון (צמצום פליטות) והסתגלות (הכנה להשפעות).",
+            "פיתוח טכנולוגיות חדשות וחיסול מקיף של התעשייה.",
+            "שתיקת העולם הפוליטי ופעולה כלכלית בלבד.",
+            "חיסון אקלימי ואסיפה מדעית בינלאומית.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "הזיווג הנכון בדיוק כפי שהקטע מגדיר אותו.",
+            "אינו מוזכר בקטע.",
+            "אינו מוזכר בקטע.",
+            "אינו מוזכר בקטע.",
+        ],
+        "explanation": "הקטע מחלק במפורש לשני סוגי פתרונות - מיתון והסתגלות - ומגדיר כל אחד מהם. התשובות האחרות הן המצאות.",
+    },
+    {
+        "passage": "תיאוריית הקיבולת הקוגניטיבית טוענת שלזיכרון העבודה של האדם יש מגבלה מוגדרת (לרוב 4 עד 7 פריטי מידע בו-זמנית) ושהמוח מפצה על המגבלה על ידי קיבוץ מידע ליחידות בעלות משמעות (chunking). לכן, זכירת מספר טלפון בן 10 ספרות קשה כשמוצגת כסדרת ספרות מנותקות, אך הופכת לקלה בהרבה אם מוצגת כשלוש-ארבע קבוצות ספרות עם משמעות לוקאלית.",
+        "question": "איזה עיקרון מתאר הקטע?",
+        "options": [
+            "קיבוץ מידע ליחידות משמעותיות (chunking) מגדיל את יכולת הזכירה בפועל.",
+            "זיכרון העבודה הוא בלתי מוגבל אם מתאמנים מספיק.",
+            "זכירת מספרי טלפון אפשרית רק באמצעות מכשירים חיצוניים.",
+            "קיבוץ מידע מקשה על הזכירה.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "זה בדיוק מה שהקטע מתאר כפיצוי של המוח על המגבלה.",
+            "סתירה לקטע שאומר שיש מגבלה מוגדרת.",
+            "אינו טענת הקטע.",
+            "ההפך מהקטע - קיבוץ דווקא מקל.",
+        ],
+        "explanation": "הקטע מציין במפורש שהמוח מפצה על המגבלה באמצעות קיבוץ, והדוגמה של מספר הטלפון מדגימה שקיבוץ מקל.",
+    },
+    {
+        "passage": "כוכב לכת שנמצא מחוץ למערכת השמש שלנו נקרא אקסופלנטה. עד תחילת שנות התשעים לא היה אישור ישיר לקיומם, ומאז התגלו אלפים. רוב הגילויים מתבצעים בשיטת המעבר: מודדים את הירידה בבהירות של כוכב כאשר הפלנטה עוברת בינו לבין הצופה. השיטה דורשת זווית התבוננות מדויקת, לכן היא מגלה רק חלק קטן מהאקסופלנטות שבאמת קיימות.",
+        "question": "מהי המגבלה העיקרית של שיטת המעבר, לפי הקטע?",
+        "options": [
+            "היא דורשת זווית התבוננות מדויקת ולכן מגלה רק חלק מהאקסופלנטות.",
+            "היא עובדת רק עבור אקסופלנטות גדולות במיוחד.",
+            "היא דורשת ציוד ייחודי שנמצא רק בבסיסים צבאיים.",
+            "אין לה שום מגבלה - היא מגלה את כל האקסופלנטות שקיימות.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "זה בדיוק מה שהמשפט האחרון בקטע אומר.",
+            "הקטע אינו מציין את גודל הפלנטה כמגבלה של השיטה.",
+            "אינו מוזכר בקטע.",
+            "סותר את הקטע ישירות.",
+        ],
+        "explanation": "הקטע מציין במפורש שהשיטה דורשת זווית מדויקת, ולכן מגלה רק חלק מהאקסופלנטות. הדיוק של תשובה בשאלת הבנת הנקרא מחייב להישען על טקסט בלבד.",
+    },
+    {
+        "passage": "הסופר יוסף ברנר נחשב לאחד מאבות הספרות העברית המודרנית. הוא כתב פרוזה, מסות ותרגם לעברית מספר יצירות מהספרות הרוסית. יצירתו מתייחדת בחוסר הפשרנות שלה, בהעדר רומנטיזציה של החיים בארץ ישראל של תחילת המאה ה-20, ובדמות של גיבור חלש, מהוסס ולעיתים כושל. ברנר נרצח ב-1921 בפרעות יפו.",
+        "question": "מה מאפיין את גיבוריו של ברנר ביצירתו, לפי הקטע?",
+        "options": [
+            "דמות חלשה, מהוססת ולעיתים כושלת.",
+            "דמות גיבורית ללא רבב.",
+            "דמות של ממציא גאון.",
+            "דמות של מצביא צבאי.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "זה בדיוק התיאור בקטע.",
+            "ההפך מהקטע - אין רומנטיזציה.",
+            "אינו מוזכר בקטע.",
+            "אינו מוזכר בקטע.",
+        ],
+        "explanation": "המשפט במרכז הקטע מגדיר את הגיבור של ברנר: \"חלש, מהוסס ולעיתים כושל\".",
+    },
+    {
+        "passage": "בחברות עירוניות מודרניות ההון החברתי - הקשרים, האמון והנורמות המשותפות בין אנשים - נמצא בירידה, לפי מחקרים סוציולוגיים משנות ה-90 ואילך. הירידה מתבטאת בפחות הצטרפות למועדונים, בפחות התנדבות, ובפחות מפגשים לא פורמליים עם שכנים. בין הגורמים המוצעים: עבודה ממושכת, פרבור, תקשורת דיגיטלית שמחליפה אינטראקציה פיזית, וקושי הולך וגובר במימון פנאי קהילתי.",
+        "question": "איזה מהגורמים הבאים אינו צוין בקטע כאחד הגורמים לירידה בהון החברתי?",
+        "options": [
+            "ירידה בלידות.",
+            "עבודה ממושכת.",
+            "פרבור (הגירה לפרברים).",
+            "תקשורת דיגיטלית שמחליפה אינטראקציה פיזית.",
+        ],
+        "correct": 0,
+        "reasons": [
+            "זהו הגורם היחיד שלא מופיע ברשימת הגורמים בקטע.",
+            "מופיע ברשימה בקטע.",
+            "מופיע ברשימה בקטע.",
+            "מופיע ברשימה בקטע.",
+        ],
+        "explanation": "הקטע מונה ארבעה גורמים: עבודה ממושכת, פרבור, תקשורת דיגיטלית, וקושי במימון פנאי. ירידה בלידות אינה ברשימה - זו הכניסה המיותרת.",
+    },
+]
+
+
+VERBAL_ANALOGY_BANK = [
+    {"pair": ("מים", "צמא"), "target": "מזון", "answer": "רעב",
+     "distract": ["אכילה", "תזונה", "קיבה"],
+     "relation": "פעולה הגורמת להעלמת התחושה: מים מרווים צמא, מזון משביע רעב."},
+    {"pair": ("ספר", "סופר"), "target": "סימפוניה", "answer": "מלחין",
+     "distract": ["נגן", "מנצח", "מבצע"],
+     "relation": "יצירה ליוצר שלה: ספר נכתב על ידי סופר, סימפוניה נכתבת על ידי מלחין."},
+    {"pair": ("גזע", "עץ"), "target": "שלד", "answer": "אדם",
+     "distract": ["גולגולת", "ריאה", "בטן"],
+     "relation": "מבנה תומך לישות שלמה: הגזע תומך בעץ, השלד תומך באדם."},
+    {"pair": ("רופא", "בית חולים"), "target": "שופט", "answer": "בית משפט",
+     "distract": ["משרד עורכי דין", "משטרה", "ועדת חקירה"],
+     "relation": "בעל מקצוע למוסד שבו הוא עובד: רופא בבית חולים, שופט בבית משפט."},
+    {"pair": ("פחד", "אומץ"), "target": "עצב", "answer": "שמחה",
+     "distract": ["דיכאון", "בכי", "אבל"],
+     "relation": "זוג רגשות מנוגדים: פחד מול אומץ, עצב מול שמחה."},
+    {"pair": ("עט", "כתיבה"), "target": "מברשת", "answer": "ציור",
+     "distract": ["ציירת", "קנבס", "צבע"],
+     "relation": "כלי לפעולה שהוא מיועד לה: עט לכתיבה, מברשת לציור."},
+    {"pair": ("דקה", "שעה"), "target": "מילימטר", "answer": "מטר",
+     "distract": ["ס\"מ", "ק\"מ", "אורך"],
+     "relation": "יחידת מידה קטנה ליחידה שמכילה פי כמה שלה (60 או 1000): דקה בתוך שעה, מילימטר בתוך מטר (אלף מילימטרים במטר אחד)."},
+    {"pair": ("גוזל", "ציפור"), "target": "עגל", "answer": "פרה",
+     "distract": ["שור", "חלב", "רפת"],
+     "relation": "צאצא לבעל חיים בוגר מאותו המין: גוזל ציפור צעירה, עגל פרה צעירה."},
+    {"pair": ("גלד", "פצע"), "target": "צלקת", "answer": "חתך",
+     "distract": ["אבק", "פלסטר", "דם"],
+     "relation": "תוצאה המגינה או מסמנת פגיעה קודמת: גלד מתפתח מעל פצע פתוח, צלקת נותרת לאחר חתך שהחלים."},
+    {"pair": ("ספינה", "ים"), "target": "מטוס", "answer": "אוויר",
+     "distract": ["ענן", "שמיים", "נמל תעופה"],
+     "relation": "כלי תחבורה למדיום שבו הוא נע: ספינה נעה בים, מטוס נע באוויר."},
+]
+
+
+VERBAL_REASONING_BANK = [
+    {
+        "premises": "כל חתולים אוהבים דגים. מיצי היא חתולה.",
+        "question": "איזו מסקנה נובעת מההנחות?",
+        "answer": "מיצי אוהבת דגים.",
+        "distractors": [
+            "מיצי אינה אוהבת דגים.",
+            "חלק מהחתולים אינם אוהבים דגים.",
+            "כל האוהבים דגים הם חתולים.",
+        ],
+        "reasons": [
+            "זה סילוגיזם תקף (modus ponens על אוכלוסייה): כל חבר באוכלוסייה נהנה מהתכונה, מיצי חברה, לכן נהנית.",
+            "סותר את ההנחה.",
+            "סותר את ההנחה.",
+            "הפיכת כיוון הסילוגיזם (אישור של הניבא) - לא נובע מההנחות.",
+        ],
+        "rule": "כל חברי קבוצה בעלי תכונה, חבר שייך לקבוצה => לחבר יש התכונה."
+    },
+    {
+        "premises": "אם יורד גשם, הדרך רטובה. הדרך אינה רטובה.",
+        "question": "איזו מסקנה נובעת לוגית מההנחות?",
+        "answer": "אין גשם כעת.",
+        "distractors": [
+            "יורד גשם.",
+            "הדרך תהיה רטובה בעתיד.",
+            "אין קשר בין גשם לרטיבות הדרך.",
+        ],
+        "reasons": [
+            "זה modus tollens תקף: אם P אז Q, לא Q, לכן לא P.",
+            "סותר את ההנחות (אם היה גשם הדרך הייתה רטובה).",
+            "מעבר לנתונים - אין הסקה אפשרית על העתיד.",
+            "סותר את ההנחה הראשונה.",
+        ],
+        "rule": "Modus tollens: אם P => Q, ו-Q לא מתקיים, אז P לא מתקיים."
+    },
+    {
+        "premises": "חלק מהתלמידים הם ספורטאים. כל הספורטאים הם בעלי כושר.",
+        "question": "איזו מסקנה חייבת להיות נכונה?",
+        "answer": "חלק מהתלמידים הם בעלי כושר.",
+        "distractors": [
+            "כל התלמידים הם בעלי כושר.",
+            "כל בעלי הכושר הם תלמידים.",
+            "אין תלמידים בעלי כושר.",
+        ],
+        "reasons": [
+            "המעבר הלוגי: תת-קבוצה (הספורטאים שהם גם תלמידים) בעלת תכונה כושר - לכן חלק מהתלמידים בעלי כושר.",
+            "מחייב שכל הספורטאים = כל התלמידים, וזה לא נובע.",
+            "הפיכה לא מוצדקת של הכיוון.",
+            "סותר את מה שנובע לוגית.",
+        ],
+        "rule": "אם חלק מ-A שייכים ל-B וכל B בעלי תכונה X, אז חלק מ-A בעלי X."
+    },
+    {
+        "premises": "אם לומדים, מצליחים במבחן. דני הצליח במבחן.",
+        "question": "איזו מסקנה אפשר להסיק באופן הגיוני תקף?",
+        "answer": "לא ניתן להסיק שדני למד - ייתכנו סיבות אחרות להצלחתו.",
+        "distractors": [
+            "דני למד.",
+            "דני לא למד.",
+            "דני יצליח שוב במבחן הבא.",
+        ],
+        "reasons": [
+            "הזיהוי של הטעיית 'אישור הניבא' - P => Q ו-Q אינם מחייבים P.",
+            "זוהי בדיוק הטעייה הלוגית של אישור הניבא.",
+            "סותר את ההנחות אם היה לומד היה מצליח.",
+            "מעבר לנתונים - אין הסקה על עתיד.",
+        ],
+        "rule": "P => Q + Q אינם מחייבים P. זוהי טעיית 'אישור הניבא' (affirming the consequent)."
+    },
+    {
+        "premises": "כל נחשים הם זוחלים. אף זוחל אינו יונק.",
+        "question": "איזו מסקנה חייבת להיות נכונה?",
+        "answer": "אף נחש אינו יונק.",
+        "distractors": [
+            "חלק מהנחשים הם יונקים.",
+            "כל היונקים הם נחשים.",
+            "חלק מהזוחלים הם יונקים.",
+        ],
+        "reasons": [
+            "שרשרת לוגית: נחשים ⊂ זוחלים, זוחלים ∩ יונקים = ∅, לכן נחשים ∩ יונקים = ∅.",
+            "סותר את השרשרת הלוגית.",
+            "הפיכה לא מוצדקת.",
+            "סותר את ההנחה 'אף זוחל אינו יונק'.",
+        ],
+        "rule": "אם A ⊂ B ו-B לא חותך C, אז A לא חותך C."
+    },
+    {
+        "premises": "בחדר יש בדיוק 5 אנשים. כל אחד לחץ יד עם כל אחד אחר פעם אחת.",
+        "question": "כמה לחיצות ידיים התבצעו בסך הכל?",
+        "answer": "10 לחיצות ידיים.",
+        "distractors": [
+            "5 לחיצות ידיים.",
+            "25 לחיצות ידיים.",
+            "20 לחיצות ידיים.",
+        ],
+        "reasons": [
+            "נוסחת זוגות: n*(n-1)/2 = 5*4/2 = 10 לחיצות.",
+            "ספירת לחיצות כאילו כל אדם לחץ רק אחת, בלי להתחשב בזוגות.",
+            "סופרים לחיצת כל אדם עם 5 כולל עצמו (שגוי) ובלי חלוקה בשתיים.",
+            "סופרים לחיצת כל אדם עם 4 אחרים בלי חלוקה בשתיים - כל לחיצה נספרת פעמיים.",
+        ],
+        "rule": "מספר לחיצות ייחודיות בין n אנשים: C(n,2) = n(n-1)/2."
+    },
+    {
+        "premises": "דנה גבוהה מרוני. רוני גבוהה ממאיה. עינת גבוהה מדנה.",
+        "question": "מי הגבוהה ביותר מבין הארבע?",
+        "answer": "עינת.",
+        "distractors": [
+            "דנה.",
+            "רוני.",
+            "לא ניתן לדעת.",
+        ],
+        "reasons": [
+            "שרשרת גבהים תקפה: עינת > דנה > רוני > מאיה. עינת גבוהה מכולן.",
+            "דנה גבוהה מרוני ומאיה אך עינת גבוהה ממנה.",
+            "רוני פחות גבוהה מדנה ומעינת.",
+            "הנתונים מספיקים לקביעה חד-משמעית.",
+        ],
+        "rule": "בשרשרת יחסים טרנזיטיביים (גבוה מ-), האיבר שגבוה מהראש של השרשרת הוא הגבוה ביותר."
+    },
+    {
+        "premises": "אם זה סוף שבוע, המשרד סגור. אם המשרד סגור, הטלפון לא נענה.",
+        "question": "מה נובע לוגית אם זה סוף שבוע?",
+        "answer": "הטלפון לא נענה.",
+        "distractors": [
+            "הטלפון נענה.",
+            "זה לא סוף שבוע.",
+            "המשרד פתוח.",
+        ],
+        "reasons": [
+            "שרשרת קונדיציונלית תקפה (hypothetical syllogism): אם P => Q ו-Q => R, אז P => R.",
+            "סותר את השרשרת.",
+            "סותר את ההנחה המקורית.",
+            "סותר את ההנחה הראשונה.",
+        ],
+        "rule": "Hypothetical syllogism: אם P => Q וגם Q => R, אז P => R."
+    },
+    {
+        "premises": "בקבוצת מחקר יש 20 חוקרים. 12 דוברים אנגלית, 10 דוברים ספרדית, ו-5 דוברים את שתי השפות.",
+        "question": "כמה חוקרים אינם דוברים אף אחת משתי השפות?",
+        "answer": "3 חוקרים.",
+        "distractors": [
+            "0 חוקרים.",
+            "5 חוקרים.",
+            "7 חוקרים.",
+        ],
+        "reasons": [
+            "לפי כלל ההכלה והאיחוד: דוברי לפחות שפה אחת = 12 + 10 - 5 = 17. לא דוברים אף אחת = 20 - 17 = 3.",
+            "התעלמות מכך שחלק אינם דוברים אף שפה.",
+            "שגיאה בחשבון - סיכום אנגלית וספרדית בלבד.",
+            "חסרה החסרה של דוברי השתיים כאשר מחשבים את המספר של לא דוברי אף אחת.",
+        ],
+        "rule": "כלל האיחוד: |A ∪ B| = |A| + |B| - |A ∩ B|. דוברי אף שפה = סך - דוברי לפחות אחת."
+    },
+    {
+        "premises": "כל הדלתות הפתוחות מובילות למסדרון. חדר 7 מוביל למסדרון.",
+        "question": "האם בהכרח דלת חדר 7 פתוחה?",
+        "answer": "לא בהכרח - ייתכן מסלול אחר שמוביל למסדרון שלא דרך דלת פתוחה.",
+        "distractors": [
+            "כן, הדלת חייבת להיות פתוחה.",
+            "כן, זה נובע ישירות מההנחה הראשונה.",
+            "לא, הדלת בוודאות סגורה.",
+        ],
+        "reasons": [
+            "ההנחה אומרת שדלתות פתוחות מובילות למסדרון, לא שכל דרך למסדרון היא דרך דלת פתוחה. זוהי טעיית 'אישור הניבא'.",
+            "הטעייה - מהעובדה שדלתות פתוחות מובילות למסדרון, לא נובע שכל מי שמוביל שם היא דלת פתוחה.",
+            "זוהי בדיוק הטעייה הלוגית - 'אישור הניבא'.",
+            "קיצוני לכיוון השני - אי אפשר לקבוע סגירה גם כן.",
+        ],
+        "rule": "P => Q ו-Q אינם מחייבים P. אולי יש P' נוסף שגם מוביל ל-Q."
+    },
+]
+
+
+def verbal_reading(qi: int) -> Question:
+    item = VERBAL_READING_BANK[(qi - 1) % len(VERBAL_READING_BANK)]
+    cand = item["options"][:]
+    reasons = item["reasons"][:]
+    idx_list = list(range(4))
+    RNG.shuffle(idx_list)
+    opts = []
+    for new_i, old_i in enumerate(idx_list):
+        opts.append(Option(label=LABELS[new_i], text=cand[old_i], reason=reasons[old_i]))
+    correct_idx = idx_list.index(item["correct"])
+    return Question(
+        qid=f"W-RC-{qi:03d}",
+        domain="verbal", subdomain="reading_comprehension",
+        skill="הבנת הנקרא מקטע קצר",
+        difficulty="hard", expected_time_sec=90,
+        chapter="הבנת הנקרא",
+        title=f"קטע קריאה {qi}",
+        prompt=item["question"],
+        stimulus_svg="",
+        stimulus_html=f'<div class="passage" style="padding:12px 16px;background:#F9FAFB;border-right:3px solid #7C2D12;font-size:14px;line-height:1.7;">{html.escape(item["passage"])}</div>',
+        options=opts, correct_index=correct_idx,
+        rule="התשובה נמצאת במפורש או עולה בהסקה מהקטע; אין להוסיף ידע חיצוני.",
+        explanation=item["explanation"],
+        tip="סמן בראשך את המילים המרכזיות בשאלה, חזור לקטע ומצא את המשפט שעונה. התשובה הנכונה היא זו שלא מוסיפה ולא גורעת.",
+    )
+
+
+def verbal_analogy(qi: int) -> Question:
+    item = VERBAL_ANALOGY_BANK[(qi - 1) % len(VERBAL_ANALOGY_BANK)]
+    a, b = item["pair"]
+    c = item["target"]
+    correct_word = item["answer"]
+    cand = [correct_word] + item["distract"][:3]
+    reasons = [
+        f"היחס בין {a} ל-{b} שווה ליחס בין {c} ל-{correct_word}.",
+        f"מילה מעולם שונה - אינה שומרת את היחס.",
+        f"מילה מעולם שונה - אינה שומרת את היחס.",
+        f"מילה מעולם שונה - אינה שומרת את היחס.",
+    ]
+    idx_list = list(range(4))
+    RNG.shuffle(idx_list)
+    opts = []
+    for new_i, old_i in enumerate(idx_list):
+        opts.append(Option(label=LABELS[new_i], text=cand[old_i], reason=reasons[old_i]))
+    correct_idx = idx_list.index(0)
+    stim = (f'<div class="analogy-strip" style="font-size:22px;font-weight:700;text-align:center;'
+            f'padding:16px;background:#F9FAFB;border-radius:8px;">'
+            f'<span>{html.escape(a)}</span> : <span>{html.escape(b)}</span> '
+            f':: <span>{html.escape(c)}</span> : <span style="color:#7C2D12">?</span>'
+            f'</div>')
+    return Question(
+        qid=f"W-AN-{qi:03d}",
+        domain="verbal", subdomain="verbal_analogy",
+        skill="זיהוי יחס לשוני-מושגי בין זוגות מילים",
+        difficulty="medium", expected_time_sec=45,
+        chapter="אנלוגיות לשוניות",
+        title=f"אנלוגיה לשונית {qi}",
+        prompt="זהה את היחס בין המילה הראשונה לשנייה, והחל את אותו יחס על המילה השלישית.",
+        stimulus_svg="",
+        stimulus_html=stim,
+        options=opts, correct_index=correct_idx,
+        rule=item["relation"],
+        explanation=f"היחס: {item['relation']} לכן {c} : {correct_word}.",
+        tip="נסח את היחס במילים לפני שאתה בוחר תשובה. אם קשה לנסח - סימן שאולי בחרת שתי מילים לא קשורות באמת.",
+    )
+
+
+def verbal_reasoning(qi: int) -> Question:
+    item = VERBAL_REASONING_BANK[(qi - 1) % len(VERBAL_REASONING_BANK)]
+    cand = [item["answer"]] + item["distractors"][:3]
+    reasons = item["reasons"]
+    idx_list = list(range(4))
+    RNG.shuffle(idx_list)
+    opts = []
+    for new_i, old_i in enumerate(idx_list):
+        opts.append(Option(label=LABELS[new_i], text=cand[old_i], reason=reasons[old_i]))
+    correct_idx = idx_list.index(0)
+    stim = (f'<div class="premises" style="padding:12px 16px;background:#FFF7ED;'
+            f'border-right:3px solid #7C2D12;font-size:15px;line-height:1.7;">'
+            f'<div style="font-weight:600;margin-bottom:6px;">הנחות:</div>'
+            f'{html.escape(item["premises"])}</div>')
+    return Question(
+        qid=f"W-RS-{qi:03d}",
+        domain="verbal", subdomain="verbal_reasoning",
+        skill="הסקה לוגית מהנחות מילוליות",
+        difficulty="hard", expected_time_sec=75,
+        chapter="היסק מילולי",
+        title=f"היסק לוגי {qi}",
+        prompt=item["question"],
+        stimulus_svg="",
+        stimulus_html=stim,
+        options=opts, correct_index=correct_idx,
+        rule=item["rule"],
+        explanation=item["reasons"][0],
+        tip="פרק את ההנחות לפסוקיות פשוטות (P, Q, R). בדוק איזה חוק לוגי חל (modus ponens, tollens, סילוגיזם). ודא שהמסקנה לא מוסיפה מידע שלא נובע מההנחות.",
     )
 
 
@@ -1911,6 +2550,11 @@ GENERATORS = {
         (combined_table_pattern, 8),
         (combined_multi_step, 8),
         (combined_matrix_series, 8),
+    ],
+    "verbal": [
+        (verbal_reading, 10),
+        (verbal_analogy, 10),
+        (verbal_reasoning, 10),
     ],
 }
 
@@ -1990,7 +2634,7 @@ __CSS__
 <body>
 <header class="topbar">
   <button class="menu-btn" id="drawerBtn" aria-label="פתיחת תפריט">☰</button>
-  <div class="title" id="topTitle">מבחן הכנה לאנליסט — פסיכוטכני</div>
+  <div class="title" id="topTitle">מבחן הכנה לאנליסט - פסיכוטכני</div>
   <div class="timer" id="timer" aria-live="polite">00:00</div>
   <div class="counter" id="counter"></div>
 </header>
@@ -2450,7 +3094,8 @@ JS = r"""
       'visual': 'חשיבה צורנית וחזותית',
       'pattern': 'זיהוי דפוסים וחוקיות',
       'analytical': 'חשיבה אנליטית ונתונים',
-      'combined': 'חשיבה משולבת ומורכבת'
+      'combined': 'חשיבה משולבת ומורכבת',
+      'verbal': 'חשיבה מילולית'
     };
     Object.keys(groups).forEach(function(k) {
       var det = document.createElement('details');
@@ -2664,7 +3309,8 @@ JS = r"""
       'visual': 'חשיבה צורנית וחזותית',
       'pattern': 'זיהוי דפוסים וחוקיות',
       'analytical': 'חשיבה אנליטית ונתונים',
-      'combined': 'חשיבה משולבת ומורכבת'
+      'combined': 'חשיבה משולבת ומורכבת',
+      'verbal': 'חשיבה מילולית'
     };
     var diffNames = { 'medium': 'בינוני', 'hard': 'קשה', 'advanced': 'מתקדם' };
     var html = '';
@@ -2721,15 +3367,6 @@ def main() -> int:
     html_content = build_html(bank)
     OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
     OUT_HTML.write_text(html_content, encoding="utf-8")
-    # Also emit a small JSON summary for QA
-    (ROOT / "scripts" / "psychometric_bank_summary.json").write_text(
-        json.dumps({
-            "count": len(bank),
-            "by_domain": {d: sum(1 for q in bank if q.domain == d)
-                          for d in DOMAIN_LABEL},
-            "by_difficulty": {d: sum(1 for q in bank if q.difficulty == d)
-                              for d in DIFFICULTY_LABEL},
-        }, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Built {OUT_HTML} with {len(bank)} questions.")
     return 0
 
