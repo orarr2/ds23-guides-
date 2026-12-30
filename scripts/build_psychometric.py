@@ -922,7 +922,7 @@ def visual_analogy(qi: int) -> Question:
         qid=f"V-A-{qi:03d}",
         domain="visual", subdomain="visual_analogy",
         skill="הרחבת טרנספורמציה בין זוגות",
-        difficulty="medium", expected_time_sec=50,
+        difficulty="hard", expected_time_sec=55,
         chapter="אנלוגיות צורניות",
         title=f"אנלוגיה: A כמו ש-{op_desc}",
         prompt="מהו היחס בין A ל-B? הפעל את אותו יחס על C וקבל את התשובה.",
@@ -972,20 +972,8 @@ def _analogy_strip_svg(a: dict, b: dict, c: dict) -> str:
 
 
 def pattern_number_series(qi: int) -> Question:
-    rule_type = RNG.choice(["arith", "geom", "quad", "fib_like", "double_rule"])
-    if rule_type == "arith":
-        a, d = RNG.randint(2, 8), RNG.randint(2, 6)
-        seq = [a + k * d for k in range(6)]
-        nxt = a + 6 * d
-        rule_t = f"סדרה חשבונית עם הפרש קבוע {d}"
-        explain = f"הפרש קבוע: {d}. האיבר הבא: {seq[-1]}+{d}={nxt}."
-    elif rule_type == "geom":
-        a, r = RNG.choice([1, 2, 3]), RNG.choice([2, 3])
-        seq = [a * r**k for k in range(5)]
-        nxt = a * r**5
-        rule_t = f"סדרה הנדסית עם מנה קבועה {r}"
-        explain = f"מכפלה קבועה: ×{r}. האיבר הבא: {seq[-1]}×{r}={nxt}."
-    elif rule_type == "quad":
+    rule_type = RNG.choice(["quad", "fib_like", "double_rule"])
+    if rule_type == "quad":
         a = RNG.randint(1, 3)
         seq = [a + k * k for k in range(6)]
         nxt = a + 36
@@ -1054,7 +1042,7 @@ def pattern_number_series(qi: int) -> Question:
         qid=f"P-N-{qi:03d}",
         domain="pattern", subdomain="number_series",
         skill="זיהוי חוקיות מספרית",
-        difficulty="medium" if rule_type in ("arith", "geom") else ("hard" if rule_type == "quad" else "advanced"),
+        difficulty="hard" if rule_type == "quad" else "advanced",
         expected_time_sec=55,
         chapter="סדרות מספריות",
         title=f"סדרה - {rule_t}",
@@ -1860,7 +1848,7 @@ def analytical_anomaly(qi: int) -> Question:
         qid=f"A-AN-{qi:03d}",
         domain="analytical", subdomain="anomaly_detection",
         skill="זיהוי חריג בטבלה - מספר סוגים",
-        difficulty="medium", expected_time_sec=45,
+        difficulty="hard", expected_time_sec=55,
         chapter="חריגים בנתונים",
         title="מציאת חודש חריג",
         prompt="בטבלה שלפניך ערכים חודשיים. באיזה חודש קיים חריג משמעותי לחוקיות של הסדרה?",
@@ -2469,7 +2457,7 @@ def verbal_analogy(qi: int) -> Question:
         qid=f"W-AN-{qi:03d}",
         domain="verbal", subdomain="verbal_analogy",
         skill="זיהוי יחס לשוני-מושגי בין זוגות מילים",
-        difficulty="medium", expected_time_sec=45,
+        difficulty="hard", expected_time_sec=55,
         chapter="אנלוגיות לשוניות",
         title=f"אנלוגיה לשונית {qi}",
         prompt="זהה את היחס בין המילה הראשונה לשנייה, והחל את אותו יחס על המילה השלישית.",
@@ -2520,36 +2508,29 @@ def verbal_reasoning(qi: int) -> Question:
 
 GENERATORS = {
     "visual": [
-        (visual_matrix_3x3_shape_color, 10),
-        (visual_matrix_3x3_rotation, 10),
-        (visual_matrix_3x3_count, 10),
-        (visual_matrix_3x3_overlay, 8),
-        (visual_series_cycle, 10),
-        (visual_series_count, 8),
-        (visual_transformation_rotation, 8),
-        (visual_transformation_mirror, 6),
-        (visual_spatial_cube, 6),
-        (visual_analogy, 10),
+        (visual_matrix_3x3_shape_color, 3),
+        (visual_matrix_3x3_rotation, 3),
+        (visual_matrix_3x3_count, 3),
+        (visual_matrix_3x3_overlay, 3),
+        (visual_series_cycle, 4),
+        (visual_transformation_mirror, 4),
+        (visual_spatial_cube, 4),
+        (visual_analogy, 6),
     ],
     "pattern": [
-        (pattern_number_series, 12),
-        (pattern_matrix_number, 10),
-        (pattern_odd_one_out, 10),
-        (pattern_letter_series, 8),
-        (pattern_matrix_logic, 8),
+        (pattern_number_series, 6),
+        (pattern_matrix_number, 4),
+        (pattern_matrix_logic, 5),
     ],
     "analytical": [
-        (analytical_table_comparison, 10),
-        (analytical_bar_chart, 8),
-        (analytical_line_trend, 8),
-        (analytical_ratio, 8),
-        (analytical_correlation, 6),
-        (analytical_anomaly, 8),
+        (analytical_table_comparison, 5),
+        (analytical_line_trend, 5),
+        (analytical_correlation, 9),
+        (analytical_anomaly, 4),
     ],
     "combined": [
-        (combined_table_pattern, 8),
-        (combined_multi_step, 8),
-        (combined_matrix_series, 8),
+        (combined_table_pattern, 5),
+        (combined_multi_step, 5),
     ],
     "verbal": [
         (verbal_reading, 10),
@@ -2635,6 +2616,7 @@ __CSS__
 <header class="topbar">
   <button class="menu-btn" id="drawerBtn" aria-label="פתיחת תפריט">☰</button>
   <div class="title" id="topTitle">מבחן הכנה לאנליסט - פסיכוטכני</div>
+  <div class="score" id="score" aria-live="polite" title="נענו נכון מתוך מה שנענה"></div>
   <div class="timer" id="timer" aria-live="polite">00:00</div>
   <div class="counter" id="counter"></div>
 </header>
@@ -2718,6 +2700,15 @@ header.topbar {
 .topbar .title { font-size: 16px; font-weight: 700; flex: 1; }
 .topbar .timer { font-family: Consolas, monospace; font-size: 15px; opacity: 0.95; }
 .topbar .counter { font-size: 13px; opacity: 0.9; direction: ltr; }
+.topbar .score {
+  font-size: 13px; opacity: 0.95; padding: 4px 10px; border-radius: 12px;
+  background: rgba(255,255,255,0.18); font-weight: 600; direction: ltr;
+  min-width: 70px; text-align: center;
+}
+.topbar .score.hidden { display: none; }
+.topbar .score.good { background: rgba(22,163,74,0.55); }
+.topbar .score.mid  { background: rgba(217,119,6,0.55); }
+.topbar .score.low  { background: rgba(185,28,28,0.55); }
 
 .drawer-backdrop {
   position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 20; display: none;
@@ -2835,7 +2826,7 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--warm); }
 @media (min-width: 720px) { .options-grid.cols4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .option {
   padding: 10px; border: 2px solid var(--border); border-radius: 8px;
-  cursor: pointer; background: white; display: flex; align-items: center;
+  cursor: pointer; background: white; display: flex; flex-wrap: wrap; align-items: center;
   gap: 10px; min-height: 44px; transition: background .15s, border-color .15s;
 }
 .option:hover { border-color: var(--accent); }
@@ -2845,14 +2836,17 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--warm); }
   width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.option .opt-content { flex: 1; text-align: center; }
-.option .opt-content svg { max-width: 100%; height: auto; }
+.option .opt-content { flex: 1 1 0; min-width: 0; text-align: center; }
+.option .opt-content svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
 .option.selected { border-color: var(--accent); background: var(--accent-light); }
 .option.selected .opt-label { background: var(--accent); color: white; }
 .option.correct { border-color: var(--green); background: var(--correct-bg); }
 .option.wrong { border-color: #B91C1C; background: var(--wrong-bg); }
 .option .reason {
   font-size: 12px; color: var(--muted); margin-top: 6px; text-align: right; line-height: 1.4;
+  flex-basis: 100%;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
 }
 .option.show-reason .reason { display: block; }
 .option .reason { display: none; }
@@ -2906,8 +2900,9 @@ footer.bottomnav {
 .dot.wrong { background: #B91C1C; color: white; }
 
 @media (max-width: 720px) {
-  .topbar .title { font-size: 14px; }
+  .topbar .title { font-size: 13px; }
   .topbar .counter { display: none; }
+  .topbar .score { font-size: 11px; padding: 3px 7px; min-width: 56px; }
   .entry-head h2 { font-size: 18px; }
   .question-prompt { font-size: 14px; }
 }
@@ -3053,6 +3048,31 @@ JS = r"""
     } else {
       qs('#counter').textContent = (cur + 1) + ' / ' + totalQ;
     }
+    updateScore();
+  }
+
+  function updateScore() {
+    var el = qs('#score');
+    if (!el) return;
+    var answered = 0, correct = 0;
+    for (var i = 0; i < totalQ; i++) {
+      if (state.answers[i] === null) continue;
+      answered++;
+      var right = parseInt(slides[i].dataset.correct, 10);
+      if (state.answers[i] === right) correct++;
+    }
+    if (answered === 0) {
+      el.classList.add('hidden');
+      el.textContent = '';
+      return;
+    }
+    el.classList.remove('hidden');
+    var pct = Math.round(correct / answered * 100);
+    el.textContent = correct + '/' + answered + ' (' + pct + '%)';
+    el.classList.remove('good', 'mid', 'low');
+    if (pct >= 70) el.classList.add('good');
+    else if (pct >= 40) el.classList.add('mid');
+    else el.classList.add('low');
   }
 
   function renderDots() {
@@ -3156,6 +3176,7 @@ JS = r"""
         saveState();
         renderDots();
         renderDrawerToc();
+        updateScore();
       }
       opt.addEventListener('click', select);
       opt.addEventListener('keydown', function(e) {
@@ -3178,6 +3199,7 @@ JS = r"""
         saveState();
         renderDots();
         renderDrawerToc();
+        updateScore();
       });
     });
   });
@@ -3358,6 +3380,7 @@ def build_html(bank: list[Question]) -> str:
 
 def main() -> int:
     bank = build_bank()
+    bank = [q for q in bank if q.difficulty != "medium"]
     auto_fix_ids(bank)
     errs = validate(bank)
     if errs:
