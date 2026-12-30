@@ -1743,7 +1743,9 @@ def analytical_correlation(qi: int) -> Question:
             ],
         },
     ]
-    sc = RNG.choice(scenarios)
+    # Deterministic pick, biased toward the harder/trickier scenarios
+    # (controlled experiment trap, sleep inference, selection bias, p-hacking)
+    sc = scenarios[(qi - 1 + 3) % len(scenarios)]
     cand = sc["options"][:]
     correct_val = cand[sc["correct"]]
     reasons = sc["reasons"]
@@ -1771,14 +1773,15 @@ def analytical_correlation(qi: int) -> Question:
 
 
 def analytical_anomaly(qi: int) -> Question:
-    """Identify an anomalous month. Four modes:
+    """Identify an anomalous month. Four modes, 2 and 3 are the hardest:
        0: single absolute jump (classic outlier)
        1: trend break (steady growth, one point drops back)
        2: direction reversal (monotone series, one point reverses)
-       3: variance shift (stable low variance, one point has large deviation)
+       3: variance shift (stable low variance, one point large deviation)
+    Only modes 2 and 3 are used in the production bank.
     """
     cats = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי"]
-    mode = qi % 4
+    mode = [2, 3][(qi - 1) % 2]
     anom_idx = RNG.randint(1, 3)
     if mode == 0:
         normal = RNG.randint(80, 120)
@@ -2507,35 +2510,25 @@ def verbal_reasoning(qi: int) -> Question:
 
 
 GENERATORS = {
-    "visual": [
-        (visual_matrix_3x3_shape_color, 3),
-        (visual_matrix_3x3_rotation, 3),
-        (visual_matrix_3x3_count, 3),
-        (visual_matrix_3x3_overlay, 3),
-        (visual_series_cycle, 4),
-        (visual_transformation_mirror, 4),
-        (visual_spatial_cube, 4),
-        (visual_analogy, 6),
-    ],
     "pattern": [
-        (pattern_number_series, 6),
-        (pattern_matrix_number, 4),
-        (pattern_matrix_logic, 5),
+        (pattern_number_series, 2),
+        (pattern_matrix_number, 1),
+        (pattern_matrix_logic, 1),
     ],
     "analytical": [
-        (analytical_table_comparison, 5),
-        (analytical_line_trend, 5),
-        (analytical_correlation, 9),
-        (analytical_anomaly, 4),
+        (analytical_table_comparison, 1),
+        (analytical_line_trend, 1),
+        (analytical_correlation, 4),
+        (analytical_anomaly, 2),
     ],
     "combined": [
-        (combined_table_pattern, 5),
-        (combined_multi_step, 5),
+        (combined_table_pattern, 1),
+        (combined_multi_step, 1),
     ],
     "verbal": [
-        (verbal_reading, 10),
-        (verbal_analogy, 10),
-        (verbal_reasoning, 10),
+        (verbal_reading, 5),
+        (verbal_analogy, 4),
+        (verbal_reasoning, 5),
     ],
 }
 
