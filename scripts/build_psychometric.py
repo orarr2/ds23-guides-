@@ -65,7 +65,6 @@ DOMAIN_LABEL = {
     "analytical": "חשיבה אנליטית ונתונים",
     "combined": "חשיבה משולבת ומורכבת",
     "verbal": "חשיבה מילולית",
-    "reasoning": "חשיבה כמותית ולוגית מתקדמת",
 }
 
 DOMAIN_COLOR = {
@@ -74,7 +73,6 @@ DOMAIN_COLOR = {
     "analytical": "#1B5E20",
     "combined": "#B45309",
     "verbal": "#7C2D12",
-    "reasoning": "#312E81",
 }
 
 LABELS = ["א", "ב", "ג", "ד"]
@@ -1231,7 +1229,7 @@ def pattern_letter_series(qi: int) -> Question:
         qid=f"P-L-{qi:03d}",
         domain="pattern", subdomain="letter_series",
         skill="זיהוי קפיצה קבועה באלפבית",
-        difficulty="medium", expected_time_sec=45,
+        difficulty="hard", expected_time_sec=55,
         chapter="סדרות אותיות",
         title=f"סדרת אותיות - דילוג של {jump}",
         prompt="סדרת אותיות. זהה את חוקיות הדילוג ובחר את האות הבאה.",
@@ -2838,8 +2836,21 @@ def verbal_reasoning(qi: int) -> Question:
 
 
 GENERATORS = {
-    "reasoning": [
-        (hard_reasoning, 10),
+    "pattern": [
+        (pattern_number_series, 3),
+        (pattern_letter_series, 3),
+        (pattern_matrix_number, 2),
+        (pattern_matrix_logic, 2),
+    ],
+    "analytical": [
+        (analytical_table_comparison, 2),
+        (analytical_line_trend, 2),
+        (analytical_correlation, 4),
+        (analytical_anomaly, 2),
+    ],
+    "combined": [
+        (combined_table_pattern, 2),
+        (combined_multi_step, 2),
     ],
     "verbal": [
         (verbal_reading, 5),
