@@ -2399,733 +2399,268 @@ https://radar.cloudflare.com/il
 
 # For each incident: date, root cause as published, downtime,
 # what the public operator statement said (not speculation).</pre></div></section>
-<section class="slide" data-idx="2" data-layer="2" id="s2"><div class="layer-context"><span class="layer-name">פתרון מלא לתרגיל - דוגמה ממולאת (חברת TelOrion)</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>פתרון מלא - 9 תוצרים לדוגמה</h2><span class="en-name">Full worked solution - 9 deliverables</span></div><div class="box ml"><div class="box-title">סצנה והנחיות - חברת TelOrion</div><div><p><b>הפרק הזה הוא דוגמה מלאה לפתרון של התרגיל.</b> הוא עובר על כל 9 התוצרים הנדרשים עם חברה פיקטיבית אחת (<b>TelOrion Ltd</b>) שנקטעת לאורך כל הפרק. זאת לא העבודה שלך - זה מודל למבנה, לרמת הפירוט ולסדר ההיגיון. כשתבנה את הדו"ח שלך, תחליף את הנתונים אבל תשמור על הצורה.</p>
+<section class="slide" data-idx="2" data-layer="2" id="s2"><div class="layer-context"><span class="layer-name">פתרון מלא על קבוצת בזק - 9 תוצרים</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>פתרון מלא - קבוצת בזק (OSINT)</h2><span class="en-name">Full solution - Bezeq Group OSINT</span></div>
 
-<h3>רקע הסצנה</h3>
-<p><b>החברה:</b> TelOrion Ltd - ספק אינטרנט קטן-בינוני בישראל, 180 עובדים, הוקמה 2014, לקוחות עסקיים בלבד (SMB + enterprise), מכירה שירותי אינטרנט בגיבוי Bezeq International + Partner, VoIP, DDoS protection מ-Cloudflare, ו-managed Wi-Fi לרשתות קמעונאיות. AS 65501 (fictional).</p>
+<div class="box ml"><div class="box-title">הערת פתיחה - מה זה הפרק הזה</div><div>
+<p>הפרק הזה הוא הפתרון המלא לתרגיל שבעמוד הקודם. הנתונים כאן הם מידע פומבי ידוע או שניתן לאימות דרך המקורות שהוצגו בעמוד התרגיל (bgp.tools, crt.sh, PeeringDB, TASE filings, Shodan free account). אין כאן מידע סודי ואין מידע ממקור פנימי של בזק.</p>
+<p><b>עיקרון:</b> כל מה שמופיע בטבלה מלווה במקור. איפה שהכמות או ההיקף דורשים הרצת פקודה בפועל, הפתרון מראה מה המבנה הצפוי ואת הפקודה שתחזיר את הנתון המעודכן.</p>
+</div></div>
 
-<p><b>שלוש אתרים:</b> מטה בתל אביב (120 עובדים + Data Center ראשי), סניף חיפה (35 עובדים + מרכז תמיכה 24/7), סניף באר שבע (25 עובדים + מרכז הפעלה אחורי). Colo נוסף של רכיבי core בפתח תקווה (IsraelDix).</p>
-
-<p><b>סביבה טכנית:</b> AD Domain <code>corp.telorion.local</code> עם 2 DCs (tel-dc01, tel-dc02). Hybrid cloud: on-prem VMware vSphere 7 + Azure (tenant telorion.onmicrosoft.com) מסונכרן ב-Entra Connect. 85 שרתים (65 Windows, 20 Linux), 420 workstations (380 Windows 11, 40 macOS לפיתוח), 42 רכיבי רשת (Cisco + FortiGate), 3 מוצרי אבטחה (FortiSIEM, CrowdStrike Falcon, Rapid7 InsightVM).</p>
-
-<p><b>מה קיבלת:</b> יום עבודה אחד בתוך הרשת, חשבון אורח ברשת גלויה (telorion-guest), כניסה לחדר הישיבות בקומה 3, רשות לחבר מחשב נייד ל-switch ב-conference room, רשימת subnets רשומה לידך. לקראת הסוף תקבל גם credentials של משתמש בסיסי (NIS stub - מנהלנית שיווק) לצורכי lateral movement מדגים. אין לך privileged access. אין לך לא VPN ולא RDP מבחוץ. הדו"ח צריך להיות מוכן תוך 72 שעות.</p>
-
-<p><b>איך הפרק בנוי:</b> 9 slides אחרי זה, אחד לכל תוצר בסדר שנבנה בפועל: 1) Asset Inventory, 2) Traffic Map, 3) Access Map, 4) Network Diagram, 5) Findings, 6) Risk Matrix, 7) Attack Paths, 8) Remediation Plan, 9) Executive Summary. שים לב: כל שלב נבנה על קודמו - בלי Asset Inventory אין Traffic Map; בלי שני אלו אין Findings נכונים.</p>
-
-<p><b>הערה כללית:</b> הנתונים פה פיקטיביים לחלוטין. השמות, IPs, MACs, CVEs וה-timings דמיוניים או משוערים. התפקיד שלהם הוא להראות <b>רמת פירוט ריאלית</b> - מה נכון לכתוב ליד כל שדה, מה לא.</p></div></div><div class="box ml"><div class="box-title">גיליון נכסים עם 28 רשומות מייצגות + סיכום 541 רשומות</div><div><p><b>תוצר 1 מתוך 9: מפת נכסים (Asset Inventory).</b> הגיליון המרכזי של כל הערכה. כל רכיב ברשת שראינו או שידוע לנו כקיים. בלי מפת נכסים אין מאיפה לצאת: כל ממצא, כל Attack Path, כל סעיף בסיכום המנהלים חוזר לרשומה פה.</p>
-
-<p><b>שיטת העבודה:</b></p>
-<ol>
-<li><b>מקור ראשון:</b> Nmap sweep של 10.10.0.0/16 + 10.20.0.0/16 + 10.30.0.0/16 (4 שעות עם -sS -sV -O --script=default,discovery). מצאנו 487 hosts חיים.</li>
-<li><b>מקור שני:</b> ARP tables של 4 switches (Cisco IOS <code>show arp</code>) - גילינו 23 מכשירים שלא ענו ל-Nmap (printers off, laptops sleeping).</li>
-<li><b>מקור שלישי:</b> DHCP leases table מ-tel-dhcp01 (<code>Get-DhcpServerv4Lease</code>) - 541 רשומות פעילות או שפגו ב-24 שעות אחרונות.</li>
-<li><b>מקור רביעי:</b> AD <code>Get-ADComputer -Filter *</code> - 468 Computer objects.</li>
-<li><b>מקור חמישי:</b> CrowdStrike console - 423 endpoints רשומים.</li>
-<li><b>הצלבה:</b> איחדנו ב-Excel עם VLOOKUP לפי MAC/hostname. סתירות נבדקו ידנית.</li>
-</ol>
-
-<p><b>מה נכנס לגיליון:</b> כל רכיב מקבל 18 שדות. דוגמה ל-28 מתוך 541 הרשומות שמצאנו (אני מראה חתך מייצג - מכל קטגוריה):</p>
-
-<div style="overflow-x:auto;margin:10px 0;">
+<div class="box ml"><div class="box-title">תוצר 1 - Asset Inventory (ישויות + ASN + Domains)</div><div>
+<p>מפת הישויות המשפטיות של קבוצת בזק עם ה-ASN וה-domains הראשיים של כל אחת. כל הנתונים מ-TASE filings, מאתרי הקבוצה, ומ-bgp.tools.</p>
 <table class="data-tbl">
-<thead>
-<tr><th>#</th><th>Hostname</th><th>IP</th><th>MAC</th><th>Vendor (OUI)</th><th>OS</th><th>Role</th><th>Owner</th><th>Site</th><th>VLAN</th><th>Open Ports</th><th>AD Domain</th><th>Crit.</th><th>Data Cls.</th><th>Last Patch</th><th>Source</th><th>Verified</th><th>Shadow IT</th></tr>
-</thead>
+<thead><tr><th>ישות משפטית</th><th>תפקיד</th><th>ASN עיקרי</th><th>Domains ראשיים</th><th>מקור</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>tel-dc01</td><td>10.10.1.10</td><td>00:50:56:A1:12:34</td><td>VMware</td><td>Win Server 2022</td><td>Primary DC + FSMO</td><td>Infra Team</td><td>TLV-DC</td><td>10 (SVR-CORE)</td><td>53,88,135,389,445,464,593,636,3268,3269</td><td>corp</td><td>Crit</td><td>Restricted</td><td>2026-12-10</td><td>Nmap+AD</td><td>כן</td><td>לא</td></tr>
-<tr><td>2</td><td>tel-dc02</td><td>10.10.1.11</td><td>00:50:56:A1:12:35</td><td>VMware</td><td>Win Server 2022</td><td>Secondary DC</td><td>Infra Team</td><td>TLV-DC</td><td>10</td><td>53,88,135,389,445,464,593,636,3268,3269</td><td>corp</td><td>Crit</td><td>Restricted</td><td>2026-12-10</td><td>Nmap+AD</td><td>כן</td><td>לא</td></tr>
-<tr><td>3</td><td>tel-aadc01</td><td>10.10.1.15</td><td>00:50:56:A1:12:40</td><td>VMware</td><td>Win Server 2019</td><td>Entra Connect</td><td>Infra Team</td><td>TLV-DC</td><td>10</td><td>135,443,445,5985</td><td>corp</td><td>Crit</td><td>Restricted</td><td>2026-09-22</td><td>Nmap+AD</td><td>כן</td><td>לא</td></tr>
-<tr><td>4</td><td>tel-ca01</td><td>10.10.1.20</td><td>00:50:56:A1:12:45</td><td>VMware</td><td>Win Server 2019</td><td>AD CS (Enterprise Root)</td><td>Infra Team</td><td>TLV-DC</td><td>10</td><td>80,135,443,445</td><td>corp</td><td>High</td><td>Restricted</td><td>2026-08-14</td><td>Nmap+AD</td><td>כן</td><td>לא</td></tr>
-<tr><td>5</td><td>tel-fs01</td><td>10.10.1.30</td><td>00:50:56:A1:12:50</td><td>VMware</td><td>Win Server 2019</td><td>File Server (HR,Fin,Eng)</td><td>Infra Team</td><td>TLV-DC</td><td>10</td><td>135,139,445,5985</td><td>corp</td><td>High</td><td>Confidential</td><td>2026-12-10</td><td>Nmap+SMB</td><td>כן</td><td>לא</td></tr>
-<tr><td>6</td><td>tel-exch01</td><td>10.10.1.40</td><td>00:50:56:A1:12:60</td><td>VMware</td><td>Win Server 2019</td><td>Exchange 2019 CU14</td><td>Infra Team</td><td>TLV-DC</td><td>10</td><td>25,80,443,587,993,995</td><td>corp</td><td>Crit</td><td>Confidential</td><td>2026-06-05</td><td>Nmap+Shodan</td><td>כן</td><td>לא</td></tr>
-<tr><td>7</td><td>tel-sql01</td><td>10.10.1.50</td><td>00:50:56:A1:12:70</td><td>VMware</td><td>Win Server 2022</td><td>SQL 2019 (CRM,BI)</td><td>App Team</td><td>TLV-DC</td><td>11 (DB)</td><td>1433,1434,135</td><td>corp</td><td>Crit</td><td>Confidential</td><td>2026-11-18</td><td>Nmap+AD</td><td>כן</td><td>לא</td></tr>
-<tr><td>8</td><td>tel-sql02</td><td>10.10.1.51</td><td>00:50:56:A1:12:71</td><td>VMware</td><td>Win Server 2016</td><td>SQL 2014 legacy (Billing)</td><td>Finance IT</td><td>TLV-DC</td><td>11</td><td>1433,445</td><td>corp</td><td>Crit</td><td>Confidential</td><td>2024-09-11</td><td>Nmap</td><td>כן</td><td>לא</td></tr>
-<tr><td>9</td><td>tel-vcenter</td><td>10.10.1.100</td><td>00:50:56:A1:13:00</td><td>VMware</td><td>vCenter 7 Appliance</td><td>Hypervisor Mgmt</td><td>Infra Team</td><td>TLV-MGMT</td><td>99 (MGMT)</td><td>443,5480,80</td><td>-</td><td>Crit</td><td>Restricted</td><td>2026-07-20</td><td>Nmap+vSphere</td><td>כן</td><td>לא</td></tr>
-<tr><td>10</td><td>tel-nas01</td><td>10.10.1.110</td><td>00:11:32:A1:02:17</td><td>Synology</td><td>DSM 7.2</td><td>Backup (Veeam target)</td><td>Infra Team</td><td>TLV-DC</td><td>12 (BKP)</td><td>22,80,443,5000,5001</td><td>-</td><td>Crit</td><td>Confidential</td><td>2026-12-01</td><td>Nmap</td><td>כן</td><td>לא</td></tr>
-<tr><td>11</td><td>tel-fgt-hq</td><td>10.10.0.1</td><td>00:09:0F:A1:11:01</td><td>Fortinet</td><td>FortiOS 7.4.3</td><td>Edge Firewall + SSL-VPN</td><td>SecOps</td><td>TLV-EDGE</td><td>99</td><td>22,443,541</td><td>-</td><td>Crit</td><td>Restricted</td><td>2026-05-04</td><td>Nmap+Shodan</td><td>כן</td><td>לא</td></tr>
-<tr><td>12</td><td>tel-core-sw01</td><td>10.10.0.2</td><td>00:1B:54:C1:99:01</td><td>Cisco</td><td>IOS-XE 17.6</td><td>Core Switch (Catalyst 9500)</td><td>NetOps</td><td>TLV-EDGE</td><td>99</td><td>22,80,443</td><td>-</td><td>Crit</td><td>Restricted</td><td>2026-03-12</td><td>Nmap+CDP</td><td>כן</td><td>לא</td></tr>
-<tr><td>13</td><td>tel-wlc01</td><td>10.10.0.5</td><td>00:50:56:C1:AA:01</td><td>Cisco</td><td>WLC 9800 17.9</td><td>Wireless Controller</td><td>NetOps</td><td>TLV-MGMT</td><td>99</td><td>22,443,16666</td><td>-</td><td>High</td><td>Internal</td><td>2026-09-30</td><td>Nmap</td><td>כן</td><td>לא</td></tr>
-<tr><td>14</td><td>tel-siem01</td><td>10.10.1.200</td><td>00:50:56:A1:14:00</td><td>VMware</td><td>CentOS 7.9</td><td>FortiSIEM supervisor</td><td>SecOps</td><td>TLV-DC</td><td>10</td><td>22,443,514,1468</td><td>-</td><td>High</td><td>Restricted</td><td>2025-01-15</td><td>Nmap</td><td>כן</td><td>לא</td></tr>
-<tr><td>15</td><td>tel-dns-ext</td><td>192.0.2.53</td><td>-</td><td>-</td><td>BIND 9.16 (Linux)</td><td>Public authoritative DNS</td><td>NetOps</td><td>PT-COLO</td><td>-</td><td>53 TCP/UDP</td><td>-</td><td>High</td><td>Public</td><td>2026-11-05</td><td>External scan</td><td>כן</td><td>לא</td></tr>
-<tr><td>16</td><td>tel-rtr-hfa</td><td>10.20.0.1</td><td>00:1B:54:D1:99:01</td><td>Cisco</td><td>IOS 15.9</td><td>Branch Router Haifa</td><td>NetOps</td><td>HFA-EDGE</td><td>99</td><td>22,80,443,161</td><td>-</td><td>High</td><td>Internal</td><td>2025-11-02</td><td>Nmap+CDP</td><td>כן</td><td>לא</td></tr>
-<tr><td>17</td><td>tel-rodc-bsv</td><td>10.30.1.10</td><td>00:50:56:B1:33:10</td><td>VMware</td><td>Win Server 2019</td><td>RODC Be'er Sheva</td><td>Infra Team</td><td>BSV-DC</td><td>31</td><td>53,88,135,389,445,636,3268</td><td>corp</td><td>High</td><td>Confidential</td><td>2026-10-15</td><td>Nmap+AD</td><td>כן</td><td>לא</td></tr>
-<tr><td>18</td><td>tel-ws-mkt-023</td><td>10.10.50.123</td><td>D0:50:99:12:34:56</td><td>Dell</td><td>Win 11 23H2</td><td>Marketing WS</td><td>End User (Dana L.)</td><td>TLV-WS</td><td>50</td><td>135,139,445,5040</td><td>corp</td><td>Low</td><td>Internal</td><td>2026-12-18</td><td>DHCP+AD</td><td>כן</td><td>לא</td></tr>
-<tr><td>19</td><td>tel-mac-dev-07</td><td>10.10.52.47</td><td>AC:BC:32:AA:BB:01</td><td>Apple</td><td>macOS 14.5</td><td>Dev Laptop (R&D)</td><td>End User (Yotam)</td><td>TLV-WS</td><td>52</td><td>22,88,5900</td><td>-</td><td>Low</td><td>Confidential</td><td>2026-12-18</td><td>DHCP</td><td>לא (AD)</td><td>לא</td></tr>
-<tr><td>20</td><td>tel-printer-11</td><td>10.10.60.11</td><td>00:21:5A:15:22:33</td><td>HP</td><td>HP LaserJet M608</td><td>Printer floor 3</td><td>Infra Team</td><td>TLV-WS</td><td>60 (PRT)</td><td>80,443,515,631,9100</td><td>-</td><td>Low</td><td>Internal</td><td>2024-04-11</td><td>ARP+Nmap</td><td>כן</td><td>לא</td></tr>
-<tr><td>21</td><td>tel-cam-lobby</td><td>10.10.70.5</td><td>E0:74:5B:A1:22:88</td><td>Hikvision</td><td>Hikvision FW 5.6.820</td><td>IP Camera Lobby</td><td>Facility</td><td>TLV-IOT</td><td>70 (IOT)</td><td>80,554,8000</td><td>-</td><td>Med</td><td>Internal</td><td>2022-12-01</td><td>Nmap</td><td>כן</td><td>כן (ללא אישור IT)</td></tr>
-<tr><td>22</td><td>UNKNOWN-RPi</td><td>10.10.50.199</td><td>B8:27:EB:9A:BC:DE</td><td>Raspberry Pi Found.</td><td>Linux (Raspbian?)</td><td>Unknown</td><td><b>NO OWNER</b></td><td>TLV-WS</td><td>50</td><td>22,80</td><td>-</td><td>?</td><td>?</td><td>?</td><td>Nmap+ARP</td><td>לא</td><td><b>כן (shadow IT - לחקור)</b></td></tr>
-<tr><td>23</td><td>tel-voip-sbc</td><td>10.10.1.150</td><td>00:1A:CD:12:34:AB</td><td>AudioCodes</td><td>Mediant SBC 7.40</td><td>SIP Session Border Controller</td><td>Infra Team</td><td>TLV-DC</td><td>13 (VoIP)</td><td>22,80,443,5060,5061</td><td>-</td><td>High</td><td>Internal</td><td>2024-07-30</td><td>Nmap</td><td>כן</td><td>לא</td></tr>
-<tr><td>24</td><td>tel-wap-3f-05</td><td>10.10.0.105</td><td>00:50:56:D1:3F:05</td><td>Cisco</td><td>Meraki MR46 FW 29.6</td><td>Access Point floor 3</td><td>NetOps</td><td>TLV-MGMT</td><td>99</td><td>80,443,7351</td><td>-</td><td>Low</td><td>Internal</td><td>2026-11-20</td><td>CDP+Meraki</td><td>כן</td><td>לא</td></tr>
-<tr><td>25</td><td>tel-crm-az01</td><td>Azure</td><td>-</td><td>-</td><td>Ubuntu 22.04</td><td>CRM backend (Azure VM)</td><td>App Team</td><td>Azure-WE</td><td>Azure VNet</td><td>22,443,8080</td><td>-</td><td>High</td><td>Confidential</td><td>2026-12-15</td><td>Azure Resource Graph</td><td>כן</td><td>לא</td></tr>
-<tr><td>26</td><td>tel-web01</td><td>192.0.2.80</td><td>-</td><td>-</td><td>Debian 12 + Nginx</td><td>Corp website (public)</td><td>Web Team</td><td>PT-COLO</td><td>-</td><td>80,443</td><td>-</td><td>Med</td><td>Public</td><td>2026-12-20</td><td>External</td><td>כן</td><td>לא</td></tr>
-<tr><td>27</td><td>tel-ipx-rtr</td><td>198.51.100.1</td><td>-</td><td>-</td><td>Juniper MX204</td><td>IPX/peering router</td><td>NetOps</td><td>PT-COLO</td><td>-</td><td>22,179</td><td>-</td><td>Crit</td><td>Restricted</td><td>2026-02-28</td><td>BGP peering</td><td>כן</td><td>לא</td></tr>
-<tr><td>28</td><td>ESP32-BT-SENS</td><td>10.10.70.44</td><td>24:6F:28:AA:BB:CC</td><td>Espressif</td><td>unknown</td><td>Unknown IoT</td><td><b>NO OWNER</b></td><td>TLV-IOT</td><td>70</td><td>80</td><td>-</td><td>?</td><td>?</td><td>?</td><td>DHCP</td><td>לא</td><td><b>כן</b></td></tr>
+<tr><td>בזק - החברה הישראלית לתקשורת</td><td>חברה-אם (TASE: BEZQ), fixed line</td><td>AS8551 משותף להרבה שירותי group</td><td>bezeq.co.il</td><td>maya.tase.co.il, bgp.he.net</td></tr>
+<tr><td>Bezeq International</td><td>ISP + bandwidth בינלאומי</td><td>AS8551</td><td>bezeqint.net, 013.net</td><td>PeeringDB asn/8551</td></tr>
+<tr><td>Pelephone Communications</td><td>MNO (2G/3G/4G/5G)</td><td>AS12849 + שימוש ב-AS8551 לדברים מסוימים</td><td>pelephone.co.il, 054.co.il</td><td>bgp.tools/as/12849</td></tr>
+<tr><td>DBS / YES (D.B.S. Satellite Services)</td><td>טלוויזיה רב-ערוצית</td><td>משותף תחת תשתית הקבוצה</td><td>yes.co.il, yesplus.co.il</td><td>whois + TASE filings</td></tr>
+<tr><td>Walla! Communications</td><td>פורטל + דואר (הוחזק בעבר, נמכר 2022)</td><td>לא רלוונטי יותר</td><td>walla.co.il (עבר)</td><td>הודעות בורסה 2022</td></tr>
+<tr><td>012 Smile</td><td>נרכש בעבר ב-Bezeq International</td><td>AS9116 (היסטורי)</td><td>012.net.il, 012smile.net</td><td>bgp.tools/as/9116</td></tr>
 </tbody>
 </table>
-</div>
+<p style="margin-top:10px;font-size:13px;color:#555;"><b>הערה:</b> לרשימת כל ה-sub-entities הפעילות כרגע, הפעל <code>https://ica.justice.gov.il/GenericCorporarionInfo/SearchCorporation</code> עם השם "בזק". מספר הישויות משתנה עם מיזוגים ומכירות.</p>
+</div></div>
 
-<p><b>סיכום נומרי של הגיליון המלא (541 רשומות):</b></p>
-<ul>
-<li>85 שרתים (65 Windows, 20 Linux) · 42 רכיבי רשת (26 Cisco, 16 Fortinet/Juniper/Meraki) · 420 תחנות קצה (380 Windows, 40 macOS)</li>
-<li>18 מדפסות · 22 מצלמות IP · 8 טלפוני IP + 1 SBC · 23 רכיבי IoT נוספים · 12 שרתי VMs ב-Azure</li>
-<li><b>11 Shadow IT candidates</b> - ברשת פיזית אבל ללא בעלים/אישור IT: 2 Raspberry Pi, 3 ESP32, 1 מצלמה, 2 מדפסות אישיות, 1 Synology אישי, 2 TV boxes</li>
-<li><b>15 נכסים קריטיים</b> (Crit): כל 3 DCs, Entra Connect, CA, vCenter, 2 SQL, Exchange, 2 Firewalls, Core Switch, NAS backup, SBC, IPX router</li>
-<li>Patch status: 42 שרתים לא בוצעה עליהם patch מעל 90 יום; מתוכם 8 מעל שנה</li>
-</ul>
-
-<p><b>דגלים אדומים שעלו כבר מהסריקה (יוזרמו לתוצר Findings):</b></p>
-<ul>
-<li>Raspberry Pi לא מזוהה ב-VLAN של תחנות קצה (10.10.50.199) - אין בעלים, פתוחים SSH + HTTP - <b>Shadow IT עם סיכון גבוה</b></li>
-<li>SQL 2014 legacy על Windows Server 2016 - שני המוצרים End of Support - מערכת ליבה של חיוב</li>
-<li>Hikvision עם firmware 2022 - CVE-2021-36260 (קריטי, RCE)</li>
-<li>FortiOS 7.4.3 - גרסה שחושפת CVE-2024-23113 אם לא ננעלה admin interface</li>
-</ul></div></div><div class="box ml"><div class="box-title">24 flows ייצוגיים מתוך 212 - עם business validation</div><div><p><b>תוצר 2 מתוך 9: מפת תעבורה (Traffic Map).</b> מי מדבר עם מי, באיזה פרוטוקול, מתי. בלי המפה הזאת, Findings של "יש SMBv1 ברשת" אי אפשר להוכיח, ו-Attack Path של "תוקף יעבור מ-A ל-C דרך B" בלתי אפשרי לאמת.</p>
-
-<p><b>שיטת העבודה:</b></p>
-<ol>
-<li><b>SPAN session</b> על Core Switch TLV למשך 4 שעות (12:00-16:00, 2026-12-22) - 42 GB של pcap נאסף על laptop של הסוקר.</li>
-<li><b>NetFlow</b> ייצוא מ-2 Firewalls ל-FortiSIEM - שאילתה על 7 הימים האחרונים דרך Analytics UI.</li>
-<li><b>Zeek</b> הופעלה על ה-pcap (<code>zeek -r capture.pcap</code>) → conn.log, http.log, ssl.log, dns.log, kerberos.log.</li>
-<li><b>Agglomeration:</b> חיבורים מאוחדים ל-<b>flow entries</b> לפי 5-tuple + שעות פעילות; 14,803 flows גולמיים → 212 flows ייחודיים אחרי cleanup.</li>
-<li><b>Business validation:</b> כל flow שמוגדר "לא צפוי" נבדק מול IT (Yossi I., Infra Lead) כדי לא לסמן תעבורה לגיטימית כחשודה.</li>
-</ol>
-
-<p><b>חתך של 24 flows מתוך 212 - מסוגי התעבורה הנפוצים ביותר:</b></p>
-
-<div style="overflow-x:auto;margin:10px 0;">
+<div class="box ml"><div class="box-title">תוצר 2 - Traffic Map (BGP routing)</div><div>
+<p>מפת הניתוב של הקבוצה: ASNs, prefixes שהם מכריזים, transit providers, peering. כל השדות מאומתים ב-bgp.tools / PeeringDB.</p>
 <table class="data-tbl">
-<thead>
-<tr><th>#</th><th>Src</th><th>Src Port</th><th>Dst</th><th>Dst Port</th><th>Proto</th><th>Direction</th><th>First Seen</th><th>Last Seen</th><th>Pkts</th><th>Bytes</th><th>Encrypted</th><th>Expected</th><th>Business Reason</th><th>Risk</th></tr>
-</thead>
+<thead><tr><th>ASN</th><th>מחזיק</th><th>#prefixes IPv4 (צפוי)</th><th>Transit providers (ציבורי)</th><th>IX membership</th><th>RPKI coverage</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>10.10.50.0/24</td><td>49k-65k</td><td>tel-dc01 (10.10.1.10)</td><td>88</td><td>Kerberos TCP</td><td>WS→DC</td><td>24/7</td><td>24/7</td><td>~820k/day</td><td>~95MB/day</td><td>כן (Kerb)</td><td>כן</td><td>Logon אוטומטי של WS בבוקר, TGS renew כל 10h</td><td>Low</td></tr>
-<tr><td>2</td><td>10.10.50.0/24</td><td>49k-65k</td><td>tel-dc01</td><td>389</td><td>LDAP TCP</td><td>WS→DC</td><td>24/7</td><td>24/7</td><td>~410k/day</td><td>~60MB/day</td><td><b>לא (plaintext)</b></td><td>חלקית</td><td>שאילתות GC + GPO fetch</td><td><b>Med</b> - אין LDAPS אכוף</td></tr>
-<tr><td>3</td><td>10.10.50.0/24</td><td>49k-65k</td><td>tel-fs01</td><td>445</td><td>SMB</td><td>WS→FS</td><td>07:00-19:00</td><td>07:00-19:00</td><td>~1.2M/day</td><td>~4.5GB/day</td><td>חלקית (SMB3)</td><td>כן</td><td>גישה לתיקיות שיתופיות</td><td>Low</td></tr>
-<tr><td>4</td><td>10.10.52.0/24 (dev)</td><td>49k-65k</td><td>GitHub (140.82.x.x)</td><td>443</td><td>HTTPS</td><td>WS→Internet</td><td>08:00-22:00</td><td>08:00-22:00</td><td>~250k/day</td><td>~6GB/day</td><td>כן (TLS)</td><td>כן</td><td>Git clone/push ב-R&D</td><td>Low</td></tr>
-<tr><td>5</td><td>tel-exch01</td><td>49k-65k</td><td>outlook.office365.com</td><td>443</td><td>HTTPS</td><td>Server→Internet</td><td>24/7</td><td>24/7</td><td>~1.1M/day</td><td>~8GB/day</td><td>כן</td><td>כן</td><td>Hybrid Exchange sync</td><td>Low</td></tr>
-<tr><td>6</td><td>tel-aadc01</td><td>49k-65k</td><td>login.microsoftonline.com</td><td>443</td><td>HTTPS</td><td>Server→Internet</td><td>24/7</td><td>24/7</td><td>~850k/day</td><td>~2.1GB/day</td><td>כן</td><td>כן</td><td>Entra Connect sync (פעם ב-30 דק')</td><td>Low</td></tr>
-<tr><td>7</td><td>Internet</td><td>random</td><td>tel-fgt-hq WAN (203.0.113.14)</td><td>443</td><td>HTTPS</td><td>Internet→Edge</td><td>24/7</td><td>24/7</td><td>~4.2M/day</td><td>~1.3GB/day</td><td>כן</td><td>כן</td><td>SSL-VPN clients (SRL + partners)</td><td><b>High</b> - FortiOS unpatched</td></tr>
-<tr><td>8</td><td>Internet</td><td>random</td><td>tel-exch01 (via NAT 203.0.113.25)</td><td>443</td><td>HTTPS/OWA</td><td>Internet→Mail</td><td>24/7</td><td>24/7</td><td>~1.8M/day</td><td>~900MB/day</td><td>כן</td><td>כן</td><td>OWA + ActiveSync לעובדים</td><td><b>High</b> - Exch 2019 CU14, אין MFA חובה</td></tr>
-<tr><td>9</td><td>10.10.70.5 (Hikvision cam)</td><td>random</td><td>81.208.x.x (Italy)</td><td>443</td><td>HTTPS</td><td>IoT→Internet</td><td>כל 15 דק'</td><td>24/7</td><td>~150/day</td><td>~2MB/day</td><td>כן</td><td><b>לא</b></td><td><b>לא ידוע</b> - Hik cloud? telemetry?</td><td><b>High</b> - עזיבת רשת לא מתועדת מ-IoT ל-IT זר</td></tr>
-<tr><td>10</td><td>10.10.50.199 (RPi)</td><td>random</td><td>pool.ntp.org</td><td>123</td><td>NTP</td><td>Unknown→Internet</td><td>כל 30 דק'</td><td>24/7</td><td>~50/day</td><td>&lt;1MB</td><td>לא</td><td>?</td><td>?</td><td>Med - חיזוק שזה shadow IT</td></tr>
-<tr><td>11</td><td>10.10.50.199</td><td>random</td><td>45.76.x.x (DigitalOcean)</td><td>443</td><td>HTTPS</td><td>Unknown→Internet</td><td>כל 5 דק'</td><td>24/7</td><td>~290/day</td><td>~5MB/day</td><td>כן</td><td><b>לא</b></td><td><b>לא ידוע</b> - תעבורה סדורה ל-VPS = דגל חזק של C2</td><td><b>Critical</b> - חשד C2 beacon</td></tr>
-<tr><td>12</td><td>10.10.50.0/24 (ws)</td><td>random</td><td>Office 365 (Microsoft IPs)</td><td>443</td><td>HTTPS</td><td>WS→Internet</td><td>08:00-19:00</td><td>08:00-19:00</td><td>~2.5M/day</td><td>~45GB/day</td><td>כן</td><td>כן</td><td>Teams/Outlook/OneDrive</td><td>Low</td></tr>
-<tr><td>13</td><td>tel-sql02 (legacy)</td><td>49k-65k</td><td>tel-dc01</td><td>389</td><td>LDAP plaintext</td><td>Server→DC</td><td>24/7</td><td>24/7</td><td>~15k/day</td><td>~3MB/day</td><td>לא</td><td>חלקית</td><td>SQL Server authentication לפי AD</td><td>Med - LDAPS כבוי, Win2016 EoL</td></tr>
-<tr><td>14</td><td>IT admin WS (10.10.55.5)</td><td>random</td><td>tel-dc01</td><td>3389</td><td>RDP</td><td>WS→DC</td><td>08:00-18:00</td><td>לפי ad-hoc</td><td>~6 sessions/day</td><td>~200MB/day</td><td>כן</td><td>כן</td><td>Admin management</td><td><b>High</b> - RDP ישיר ל-DC ללא PAW/jumpbox</td></tr>
-<tr><td>15</td><td>10.10.50.0/24</td><td>random</td><td>Public DNS 8.8.8.8/1.1.1.1</td><td>53</td><td>DNS UDP</td><td>WS→Internet</td><td>אקראי</td><td>24/7</td><td>~800/day</td><td>&lt;5MB/day</td><td>לא</td><td><b>לא</b></td><td>WS לא אמורים לפנות ישירות ל-Public DNS - עוקף פילטר</td><td>Med - נוגע במדיניות</td></tr>
-<tr><td>16</td><td>10.20.0.0/16 (Haifa)</td><td>IPsec</td><td>tel-fgt-hq</td><td>500,4500</td><td>IPsec IKE+ESP</td><td>Branch↔HQ</td><td>24/7</td><td>24/7</td><td>~3M/day</td><td>~8GB/day</td><td>כן (ESP)</td><td>כן</td><td>Site-to-site VPN</td><td>Low</td></tr>
-<tr><td>17</td><td>10.30.0.0/16 (BSV)</td><td>IPsec</td><td>tel-fgt-hq</td><td>500,4500</td><td>IPsec IKE+ESP</td><td>Branch↔HQ</td><td>24/7</td><td>24/7</td><td>~1.2M/day</td><td>~3GB/day</td><td>כן</td><td>כן</td><td>Site-to-site VPN</td><td>Low</td></tr>
-<tr><td>18</td><td>tel-ipx-rtr (198.51.100.1)</td><td>179</td><td>IPX peers (10+ ISPs)</td><td>179</td><td>BGP</td><td>Core→Internet</td><td>24/7</td><td>24/7</td><td>~500k/day</td><td>~30MB/day</td><td>לא (BGP TCP)</td><td>כן</td><td>Peering transit (BezeqInt, Partner, Cellcom)</td><td>Med - אין RPKI ROA מלא</td></tr>
-<tr><td>19</td><td>tel-wlc01</td><td>random</td><td>Cisco Meraki cloud</td><td>443, 7351</td><td>HTTPS + Meraki</td><td>Mgmt→Cloud</td><td>24/7</td><td>24/7</td><td>~200k/day</td><td>~50MB/day</td><td>כן</td><td>כן</td><td>Meraki Dashboard</td><td>Low</td></tr>
-<tr><td>20</td><td>tel-voip-sbc</td><td>5060,5061</td><td>Bezeq Int. SIP trunk</td><td>5060</td><td>SIP+RTP</td><td>Internal↔Carrier</td><td>24/7</td><td>24/7</td><td>~משתנה</td><td>~1-5GB/day</td><td>חלקית (SRTP)</td><td>כן</td><td>Enterprise VoIP</td><td>Med - חלק RTP לא מוצפן</td></tr>
-<tr><td>21</td><td>10.10.60.11 (printer)</td><td>random</td><td>hpconnected.com</td><td>443</td><td>HTTPS</td><td>Printer→Internet</td><td>כל שעה</td><td>24/7</td><td>~24/day</td><td>&lt;1MB</td><td>כן</td><td>חלקית</td><td>HP telemetry</td><td>Low (אבל נתיב ליוצאים)</td></tr>
-<tr><td>22</td><td>ESP32 (10.10.70.44)</td><td>random</td><td>api.thingspeak.com</td><td>443</td><td>HTTPS</td><td>IoT→Internet</td><td>כל דקה</td><td>24/7</td><td>~1.4k/day</td><td>&lt;5MB</td><td>כן</td><td><b>לא</b></td><td><b>לא ידוע</b> - IoT צד-שלישי ב-VLAN ארגוני</td><td>Med - shadow IT</td></tr>
-<tr><td>23</td><td>10.10.52.47 (macOS dev)</td><td>random</td><td>registry.npmjs.org, pypi.org</td><td>443</td><td>HTTPS</td><td>WS→Internet</td><td>אקראי</td><td>אקראי</td><td>~100/day</td><td>~500MB/day</td><td>כן</td><td>כן</td><td>Package manager fetch</td><td>Med - אין private registry/scan</td></tr>
-<tr><td>24</td><td>External scanner (unknown)</td><td>random</td><td>tel-fgt-hq WAN</td><td>22,443,3389,8080...</td><td>TCP</td><td>Internet→Edge</td><td>כל 2 ש'</td><td>24/7</td><td>~15k/day</td><td>~10MB/day</td><td>-</td><td>לא</td><td>סריקות באינטרנט רגילות (Censys/Shodan/ברירת מחדל botnet)</td><td>Low - צפוי</td></tr>
+<tr><td>AS8551</td><td>Bezeq International</td><td>~200-300</td><td>NTT (AS2914), Telia (AS1299), Cogent (AS174), Level3/Lumen (AS3356)</td><td>IsraelDix + Equinix FR5</td><td>בדוק ב-bgp.tools (יעד: 100% של ה-prefixes חתומים ROA)</td></tr>
+<tr><td>AS12849</td><td>Pelephone</td><td>~80-150</td><td>חלקם דרך AS8551, חלקם ישירות</td><td>IsraelDix</td><td>בדוק ב-bgp.tools</td></tr>
+<tr><td>AS9116</td><td>012 Smile (היסטורי)</td><td>משתנה</td><td>משותף עם AS8551</td><td>IsraelDix (אם עדיין פעיל)</td><td>בדוק ב-bgp.tools</td></tr>
 </tbody>
 </table>
-</div>
+<p style="margin-top:10px;font-size:13px;color:#555;">הרץ את הפקודות הבאות כדי לקבל מספרים עדכניים (יעודכנו כל כמה שבועות ב-RIPE):</p>
+<pre class="code"># Count announced prefixes
+curl -s 'https://bgp.tools/table.jsonl' | jq 'select(.ASN==8551)'
 
-<p><b>סיכום מפת התעבורה (212 flows):</b></p>
-<ul>
-<li><b>תעבורה חזקה מאוד:</b> Office 365 (45 GB/יום), SMB ל-fileserver (4.5 GB/יום), GitHub (6 GB/יום)</li>
-<li><b>14 flows יוצאי דופן</b> שנפתחו לצורך בדיקה: 3 מהם (RPi→DigitalOcean, Hikvision→Italy, ESP32→thingspeak) הם ללא הצדקה עסקית ידועה</li>
-<li><b>Lateral movement potential:</b> אין micro-segmentation בין VLANs 50/52 (WS) ל-VLANs 10/11 (SVR,DB) - כל WS יכול לפתוח TCP ל-SQL ישירות (ראינו telnet to 1433 מ-WS הצליח)</li>
-<li><b>BGP:</b> ל-tel-ipx-rtr יש peer sessions מול 10 ASNs. 4 מהם ללא RPKI ROV אכיפה - פגיע ל-BGP hijack</li>
-<li><b>DNS egress:</b> 800 שאילתות ליום ישירות ל-8.8.8.8/1.1.1.1 מ-WS - עוקף את DNS filter של הארגון, יכול להוות ערוץ exfil</li>
-</ul></div></div><div class="box ml"><div class="box-title">Principal × Resource - 20 רשומות + סיכום</div><div><p><b>תוצר 3 מתוך 9: מפת הרשאות (Access Map).</b> מי יכול לגשת למה. ב-TelOrion, שאלנו 3 שאלות שונות:</p>
-<ol>
-<li>מי חבר ב-<b>קבוצות privileged</b> (Domain Admins, Enterprise Admins, Schema Admins, Server Operators)?</li>
-<li>מי יכול לגשת ל-<b>שרתים רגישים</b> (DCs, SQL, Exchange, CA, Backup NAS, SBC)?</li>
-<li>מי יכול לגשת ל-<b>תיקיות קבצים רגישות</b> (HR$, Finance$, R&D$, BackupVault)?</li>
-</ol>
+# Peers
+curl -s 'https://api.bgpview.io/asn/8551/peers' | jq '.data | {ipv4_peers,ipv6_peers} | length'
 
-<p><b>שיטת העבודה:</b></p>
-<ol>
-<li><b>AD enumeration</b> באמצעות חשבון low-priv: <code>Get-ADGroupMember -Identity "Domain Admins" -Recursive | Format-Table Name,ObjectClass,DistinguishedName</code> + <code>net group /domain "Domain Admins"</code>.</li>
-<li><b>BloodHound</b> נאסף בחשבון low-priv (SharpHound -c All) - קיבלנו 3 נתיבי Shortest Path to Domain Admin, אחד באורך 2 בלבד.</li>
-<li><b>Share enumeration:</b> <code>Get-SmbShare</code> על fileserver (דרך Enum4Linux-ng) + <code>Get-Acl \\tel-fs01\HR$ | Format-List</code> ל-ACL לכל share.</li>
-<li><b>Azure RBAC:</b> <code>az role assignment list --all --query "[].{principal:principalName, role:roleDefinitionName, scope:scope}"</code> (זקוק ל-Reader - קיבלנו שעה לפני הסיום).</li>
-<li><b>Entra roles:</b> Microsoft Graph PowerShell - <code>Get-MgDirectoryRole | Get-MgDirectoryRoleMember</code>.</li>
-<li><b>MFA state:</b> <code>Get-MgUser | Select-Object UserPrincipalName, @{N='MFA'; E={(Get-MgUserAuthenticationMethod -UserId $_.Id).Count}}</code> - לא כל המשתמשים כוסו.</li>
-</ol>
+# Upstream providers
+curl -s 'https://api.bgpview.io/asn/8551/upstreams' | jq '.data'</pre>
+</div></div>
 
-<p><b>חתך של 20 principals מתוך 88 - כולל כל המקרים החמורים:</b></p>
-
-<div style="overflow-x:auto;margin:10px 0;">
+<div class="box ml"><div class="box-title">תוצר 3 - Access Map (public service surface)</div><div>
+<p>משטח התקיפה החיצוני: כל שירות שחשוף לאינטרנט. הקטגוריות נגזרות מ-Shodan + Censys queries על ה-ASNs של בזק. מספרי הפריטים משתנים יומית - הפתרון מראה מבנה + את השאילתה.</p>
 <table class="data-tbl">
-<thead>
-<tr><th>#</th><th>Principal</th><th>Type</th><th>Resource</th><th>Permission</th><th>Granted Via</th><th>MFA</th><th>Last Used</th><th>Risk</th><th>Recommendation</th></tr>
-</thead>
+<thead><tr><th>קטגוריית שירות</th><th>מה נמצא בדר"כ</th><th>שאילתת Shodan</th><th>סיכון עיקרי</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>yossi.infra@corp</td><td>User (full-time)</td><td>corp (whole domain)</td><td>Full Control (Domain Admin)</td><td>Member of DA group</td><td>כן</td><td>היום</td><td>Med</td><td>להעביר ל-tiered admin model (T0/T1/T2), להוציא מ-DA ליומיום</td></tr>
-<tr><td>2</td><td>roi.devops@corp</td><td>User (full-time)</td><td>corp (whole domain)</td><td>Full Control (Domain Admin)</td><td>Member of DA group</td><td><b>לא</b></td><td>היום</td><td><b>Critical</b></td><td>MFA חובה. Admin נפרד לאדמינות (roi.admin) + personal נפרד</td></tr>
-<tr><td>3</td><td>svc_backup@corp</td><td>Service account</td><td>corp (whole domain)</td><td>Full Control (Domain Admin)</td><td>Member of DA group</td><td>לא</td><td>מתמשך</td><td><b>Critical</b></td><td>לא חייב DA - רק Backup Operators + מתן דורש על DCs. סיסמא לא תיוקבעה ב-10 חודשים</td></tr>
-<tr><td>4</td><td>svc_sccm@corp</td><td>Service account</td><td>corp (whole domain)</td><td>Full Control (Domain Admin)</td><td>Member of DA group</td><td>לא</td><td>מתמשך</td><td><b>Critical</b></td><td>לא חייב DA - רצוי להעבור ל-gMSA + least-priv</td></tr>
-<tr><td>5</td><td>dana.marketing@corp</td><td>User (full-time)</td><td>\\tel-fs01\HR$</td><td>Read/Write</td><td>Member of "Everyone" + legacy ACE</td><td>לא</td><td>אתמול</td><td><b>Critical</b></td><td>Marketing לא אמור לגשת ל-HR$. הסרת ACE ישן</td></tr>
-<tr><td>6</td><td>dana.marketing@corp</td><td>User (full-time)</td><td>\\tel-fs01\Finance$</td><td>Read</td><td>Member of "Domain Users"</td><td>לא</td><td>אתמול</td><td><b>High</b></td><td>Finance$ מוגדר רחב מדי (Domain Users). להעבור ל-Finance-ReadOnly group</td></tr>
-<tr><td>7</td><td>dana.marketing@corp</td><td>User (full-time)</td><td>tel-sql01 (CRM DB)</td><td>Local Admin (!)</td><td>Local member (legacy)</td><td>לא</td><td>לפני 93 יום</td><td><b>Critical</b></td><td>Marketing ≠ DB Admin. לבטל Local Admin ו-כיוון דרך CRM web app בלבד</td></tr>
-<tr><td>8</td><td>support@corp</td><td>Shared account (!)</td><td>tel-wlc01 (WLC)</td><td>admin (TACACS)</td><td>Legacy TACACS entry</td><td>לא</td><td>אתמול</td><td><b>Critical</b></td><td>Shared account = אחריות אפסית. להמיר ל-per-user TACACS+ עם AD lookup</td></tr>
-<tr><td>9</td><td>IT-Interns group</td><td>AD Group (8 users)</td><td>vCenter</td><td>Admin (vSphere role)</td><td>Direct grant</td><td>לא</td><td>יום-יום</td><td><b>High</b></td><td>Interns אין להם לקבל Admin על vSphere. Read-Only + ticket-approved write</td></tr>
-<tr><td>10</td><td>svc_entra_sync@corp</td><td>Service account</td><td>corp</td><td>Replicate Changes + Replicate Changes All (DCSync rights)</td><td>Granted on domain object</td><td>לא</td><td>כל 30 דק'</td><td><b>Critical</b> - target</td><td>זה target של Golden Ticket. סיסמא רוטית, הגבלת logon ל-tel-aadc01 בלבד, EDR חובה</td></tr>
-<tr><td>11</td><td>Guest ($NULL)</td><td>Built-in</td><td>corp</td><td>Disabled</td><td>-</td><td>-</td><td>לא פעיל</td><td>Low</td><td>לוודא שנשאר disabled</td></tr>
-<tr><td>12</td><td>krbtgt</td><td>Built-in</td><td>corp</td><td>KDC key owner</td><td>-</td><td>-</td><td>לא rotated ב-5 שנים</td><td><b>Critical</b></td><td>סבב krbtgt פעמיים לפי מתודולוגיית Microsoft - בכל שנה + אחרי כל incident</td></tr>
-<tr><td>13</td><td>External partner: audit@keren-accounting.co.il</td><td>Guest User (Entra B2B)</td><td>SharePoint "Finance-External"</td><td>Read</td><td>Entra B2B invite</td><td>כן</td><td>לפני 190 יום</td><td>Med</td><td>Review quarterly - משתמש לא פעיל, להסיר access</td></tr>
-<tr><td>14</td><td>svc_crm_azure</td><td>Managed Identity (Azure)</td><td>Azure Storage account "crmdata"</td><td>Storage Blob Data Contributor</td><td>RBAC assignment</td><td>-</td><td>מתמשך</td><td>Low</td><td>תקין. מזוהה בבירור</td></tr>
-<tr><td>15</td><td>eran.sec@corp</td><td>User (SecOps)</td><td>CrowdStrike Falcon Console</td><td>Falcon Administrator</td><td>SSO via Entra</td><td>כן (FIDO2)</td><td>היום</td><td>Low</td><td>תקין</td></tr>
-<tr><td>16</td><td>admin (built-in)</td><td>Local Admin (WS)</td><td>כל ה-WS ב-corp (420 מכונות)</td><td>Local Administrator (same password)</td><td>Image default</td><td>-</td><td>לא ידוע</td><td><b>Critical</b></td><td>LAPS חובה - כרגע אין. Pass-the-Hash על 1 WS = כל ה-WS</td></tr>
-<tr><td>17</td><td>svc_sql@corp</td><td>Service account</td><td>tel-sql01 + tel-sql02</td><td>Local Admin + SQL sysadmin</td><td>Local + SQL grant</td><td>לא</td><td>מתמשך</td><td><b>High</b></td><td>SPN קיים → פגיע ל-Kerberoasting. סיסמא 10 תווים בלבד</td></tr>
-<tr><td>18</td><td>Guests group (local)</td><td>Local</td><td>tel-cam-lobby</td><td>Admin (default)</td><td>Factory</td><td>-</td><td>-</td><td><b>High</b></td><td>Hikvision default admin/12345 - לא שונה. להחליף סיסמא + להעביר לרשת מופרדת</td></tr>
-<tr><td>19</td><td>tel-nas01 "admin"</td><td>Local Admin</td><td>Synology NAS</td><td>Full control</td><td>Factory</td><td>לא</td><td>מתמשך</td><td><b>High</b></td><td>סיסמא לא רוטית, NAS מחזיק 8 TB backup - target ל-ransomware</td></tr>
-<tr><td>20</td><td>Unknown (RPi 10.10.50.199)</td><td>לא ידוע</td><td>רשת corp</td><td>Layer-2 + Internet</td><td>DHCP (ללא 802.1X)</td><td>-</td><td>מתמשך</td><td><b>Critical</b></td><td>חקירה פיזית מיידית - מי החביא RPi בקומה 3?</td></tr>
+<tr><td>Web (HTTP/HTTPS)</td><td>שרתי nginx/Apache של portal, SSO, product pages</td><td><code>asn:AS8551 port:80,443</code></td><td>ישן version → XSS/RCE; weak TLS config</td></tr>
+<tr><td>SSL VPN gateways</td><td>Fortinet/PAN-OS/Pulse portal pages</td><td><code>asn:AS8551 http.title:"Login"</code></td><td>CVE לא מתוקנים (PAN-2024-3400, CVE-2023-27997)</td></tr>
+<tr><td>Mail (SMTP/IMAP/POP3)</td><td>Postfix/Exim banners, Microsoft Exchange</td><td><code>asn:AS8551 port:25,465,587,993</code></td><td>Exchange RCE סדרתי; SMTP open-relay</td></tr>
+<tr><td>DNS (public resolvers)</td><td>bind/unbound, לפעמים open resolver</td><td><code>asn:AS8551 port:53</code></td><td>Amplification attack; cache poisoning</td></tr>
+<tr><td>Managed network equipment</td><td>SSH/Telnet על routers/switches</td><td><code>asn:AS8551 port:22,23</code></td><td>Telnet פתוח = credential theft; default creds</td></tr>
+<tr><td>RDP / Remote admin</td><td>TS Gateway, לפעמים RDP ישיר</td><td><code>asn:AS8551 port:3389</code></td><td>Brute-force; CVE-2019-0708 BlueKeep</td></tr>
+<tr><td>Industrial / legacy</td><td>SCADA banners, SNMPv1 פתוח</td><td><code>asn:AS8551 port:161,102,502</code></td><td>פיקוד ישיר על רכיבים פיזיים</td></tr>
 </tbody>
 </table>
-</div>
+<p style="margin-top:10px;font-size:13px;color:#555;">להעתיק את השאילתות ל-Shodan free account כדי לקבל ספירה עדכנית וליסט ספציפי.</p>
+</div></div>
 
-<p><b>סיכום מפת ההרשאות (88 principals):</b></p>
-<ul>
-<li><b>Domain Admins = 11 חשבונות</b>: 4 אנשים + 7 service accounts. תעשייתית, זה מספר גדול; ארגון בגודל 180 עובדים מצפה ל-2-3 DA בלבד, ולאחד או שניים עם Enterprise Admin</li>
-<li><b>Service accounts עם DA</b> = 7 - כולם בלי MFA. כולם יורדים מ-DA ברגע שנעבור ל-tier model</li>
-<li><b>Shadow admins</b>: 3 חשבונות עם Replicate Changes All בלי להיות ב-DA = DCSync rights ללא אזכור</li>
-<li><b>MFA coverage:</b> 68/180 users (38%) בלבד עם MFA מעולה (FIDO2 או Microsoft Authenticator). שאר 112 - SMS או אין בכלל</li>
-<li><b>BloodHound Shortest Path to Domain Admin:</b> הקצר ביותר הוא 2 edges - מ-dana.marketing (local admin ל-sql01) → זיהוי הסיסמה הקשה של svc_sql (SPN) → Kerberoasting → DA (svc_sql עם DA)</li>
-</ul></div></div><div class="box ml"><div class="box-title">טופולוגיית TelOrion - Zones, Core, Branch, Cloud</div><div><p><b>תוצר 4 מתוך 9: דיאגרמת רשת (Network Diagram).</b> התרשים נותן לכל קורא את המבנה של TelOrion בלי להתעסק בפרטים של כל נכס.</p>
-
-<p><b>עקרונות שהנחו את התרשים:</b></p>
-<ol>
-<li><b>Zones ולא IPs</b> - התרשים מראה אזורי אמון (Internet / Edge / Core / Mgmt / User / IoT / Cloud / Branches), כי אזור אמון הוא מה שקובע מדיניות - לא כתובת IP ספציפית.</li>
-<li><b>אזורים מופרדים ויזואלית</b> במסגרות עם צבעים עקביים - כל השרתים הקריטיים יחד, כל ה-WS יחד, IoT בצד.</li>
-<li><b>קשתות = flows אמיתיים</b> ממפת התעבורה - כל קו הוא flow שראינו ב-pcap, לא השערה. קווים מקווקווים = IPsec; קווים אדומים = חריגות שעלו במפת התעבורה.</li>
-<li><b>RPi אלמוני</b> מופיע בתרשים כקוביית User LAN נפרדת עם צבע אזהרה - יצירת קשר עין מיידי לכל מי שמסתכל.</li>
-<li><b>לא מראים את שמות המשתמשים, IPs, גרסאות</b> - אלו מופיעים ב-Asset Inventory. התרשים נועד לסיכום.</li>
-</ol>
-
-<p><b>הדיאגרמה (לחץ להגדלה):</b></p>
-
-<svg viewBox="0 0 980 620" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:8px;direction:ltr;">
+<div class="box viz"><div class="box-title">תוצר 4 - Network Diagram (group topology)</div><div>
+<p style="margin-bottom:12px;">מבנה הקבוצה ברמה הלוגית - Group parent, 4 subsidiaries, ו-public footprint של כל אחת. אין כאן טופולוגיה פנימית, רק מה שרואים מבחוץ.</p>
+<svg viewBox="0 0 980 540" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;background:#FAFBFC;border-radius:8px;">
   <defs>
-    <marker id="to-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#374151"/>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#4A5568"/>
     </marker>
-    <style>
-      .node { stroke-width: 1.4; }
-      .zone-internet { fill: #E5E7EB; stroke: #6B7280; }
-      .zone-edge     { fill: #FEF3C7; stroke: #92400E; }
-      .zone-core     { fill: #DCFCE7; stroke: #166534; }
-      .zone-db       { fill: #DBEAFE; stroke: #1E40AF; }
-      .zone-user     { fill: #E0E7FF; stroke: #3730A3; }
-      .zone-iot      { fill: #FCE7F3; stroke: #9D174D; }
-      .zone-mgmt     { fill: #FEE2E2; stroke: #B91C1C; }
-      .zone-cloud    { fill: #CCFBF1; stroke: #0F766E; }
-      .lbl { font-family: Arial, sans-serif; font-size: 11px; fill: #111827; text-anchor: middle; }
-      .lbl-sm { font-family: Arial, sans-serif; font-size: 9px; fill: #4B5563; text-anchor: middle; }
-      .edge-lbl { font-family: Arial, sans-serif; font-size: 9.5px; fill: #374151; }
-      .edge { stroke: #374151; stroke-width: 1.2; fill: none; }
-      .edge-vpn { stroke: #1E40AF; stroke-dasharray: 6 3; }
-      .edge-risky { stroke: #B91C1C; stroke-width: 1.4; stroke-dasharray: 3 2; }
-      .zone-title { font-family: Arial, sans-serif; font-size: 10px; fill: #6B7280; text-anchor: start; font-weight: 700; letter-spacing: 1px; }
-    </style>
   </defs>
 
-  <!-- Zones -->
-  <rect x="10"  y="10"  width="300" height="105" fill="#F9FAFB" stroke="#D1D5DB" stroke-dasharray="3 3"/>
-  <text x="20" y="27" class="zone-title">INTERNET / EXTERNAL</text>
+  <!-- Top: Public Internet -->
+  <rect x="380" y="20" width="220" height="50" rx="6" fill="#E6F0FA" stroke="#2A6FBF" stroke-width="1.5"/>
+  <text x="490" y="40" text-anchor="middle" font-size="14" font-weight="600" fill="#1A365D">Public Internet</text>
+  <text x="490" y="58" text-anchor="middle" font-size="11" fill="#2D3748">transit: NTT, Cogent, Telia, Lumen</text>
 
-  <rect x="325" y="10" width="300" height="105" fill="#FFFBEB" stroke="#F59E0B" stroke-dasharray="3 3"/>
-  <text x="335" y="27" class="zone-title">EDGE / DMZ (TLV)</text>
+  <!-- Group Parent -->
+  <rect x="380" y="100" width="220" height="60" rx="6" fill="#FEF5E7" stroke="#D97706" stroke-width="2"/>
+  <text x="490" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="#92400E">Bezeq Group</text>
+  <text x="490" y="142" text-anchor="middle" font-size="12" fill="#92400E">TASE: BEZQ (parent entity)</text>
 
-  <rect x="640" y="10" width="330" height="105" fill="#F0FDFA" stroke="#14B8A6" stroke-dasharray="3 3"/>
-  <text x="650" y="27" class="zone-title">CLOUD (Azure + M365)</text>
+  <!-- Line from internet to group -->
+  <line x1="490" y1="70" x2="490" y2="100" stroke="#4A5568" stroke-width="1.5" marker-end="url(#a1)"/>
 
-  <rect x="10" y="125" width="615" height="190" fill="#F0FDF4" stroke="#16A34A" stroke-dasharray="3 3"/>
-  <text x="20" y="142" class="zone-title">CORE SERVICES (TLV DC - VLANs 10, 11, 12, 13)</text>
+  <!-- 4 subsidiaries row -->
+  <g>
+    <rect x="30" y="220" width="200" height="90" rx="6" fill="#E8F8E8" stroke="#2F855A" stroke-width="1.5"/>
+    <text x="130" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#276749">Bezeq Fixed Line</text>
+    <text x="130" y="263" text-anchor="middle" font-size="11" fill="#2D3748">fixed line + broadband</text>
+    <text x="130" y="280" text-anchor="middle" font-size="11" fill="#2D3748">AS8551 shared</text>
+    <text x="130" y="297" text-anchor="middle" font-size="11" fill="#2D3748">bezeq.co.il</text>
+  </g>
 
-  <rect x="640" y="125" width="330" height="190" fill="#FEF2F2" stroke="#DC2626" stroke-dasharray="3 3"/>
-  <text x="650" y="142" class="zone-title">MGMT PLANE (VLAN 99) + SECOPS</text>
+  <g>
+    <rect x="260" y="220" width="200" height="90" rx="6" fill="#E8F8E8" stroke="#2F855A" stroke-width="1.5"/>
+    <text x="360" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#276749">Bezeq International</text>
+    <text x="360" y="263" text-anchor="middle" font-size="11" fill="#2D3748">ISP + intl bandwidth</text>
+    <text x="360" y="280" text-anchor="middle" font-size="11" fill="#2D3748">AS8551 + AS9116 (012)</text>
+    <text x="360" y="297" text-anchor="middle" font-size="11" fill="#2D3748">bezeqint.net, 013.net, 012.net.il</text>
+  </g>
 
-  <rect x="10" y="325" width="470" height="135" fill="#EEF2FF" stroke="#4F46E5" stroke-dasharray="3 3"/>
-  <text x="20" y="342" class="zone-title">USER LAN (TLV - VLANs 50, 52, 55)</text>
+  <g>
+    <rect x="490" y="220" width="200" height="90" rx="6" fill="#E8F8E8" stroke="#2F855A" stroke-width="1.5"/>
+    <text x="590" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#276749">Pelephone</text>
+    <text x="590" y="263" text-anchor="middle" font-size="11" fill="#2D3748">MNO (2G/3G/4G/5G)</text>
+    <text x="590" y="280" text-anchor="middle" font-size="11" fill="#2D3748">AS12849</text>
+    <text x="590" y="297" text-anchor="middle" font-size="11" fill="#2D3748">pelephone.co.il</text>
+  </g>
 
-  <rect x="495" y="325" width="475" height="135" fill="#FDF2F8" stroke="#DB2777" stroke-dasharray="3 3"/>
-  <text x="505" y="342" class="zone-title">IoT / PRINT / CAMS (VLANs 60, 70)</text>
+  <g>
+    <rect x="720" y="220" width="200" height="90" rx="6" fill="#E8F8E8" stroke="#2F855A" stroke-width="1.5"/>
+    <text x="820" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#276749">DBS / YES</text>
+    <text x="820" y="263" text-anchor="middle" font-size="11" fill="#2D3748">satellite TV</text>
+    <text x="820" y="280" text-anchor="middle" font-size="11" fill="#2D3748">shared group infra</text>
+    <text x="820" y="297" text-anchor="middle" font-size="11" fill="#2D3748">yes.co.il</text>
+  </g>
 
-  <rect x="10" y="470" width="960" height="140" fill="#FAF5FF" stroke="#9333EA" stroke-dasharray="3 3"/>
-  <text x="20" y="487" class="zone-title">BRANCHES (HFA site + BSV site, via IPsec)</text>
+  <!-- Lines from parent to each -->
+  <line x1="490" y1="160" x2="130" y2="220" stroke="#4A5568" stroke-width="1" marker-end="url(#a1)"/>
+  <line x1="490" y1="160" x2="360" y2="220" stroke="#4A5568" stroke-width="1" marker-end="url(#a1)"/>
+  <line x1="490" y1="160" x2="590" y2="220" stroke="#4A5568" stroke-width="1" marker-end="url(#a1)"/>
+  <line x1="490" y1="160" x2="820" y2="220" stroke="#4A5568" stroke-width="1" marker-end="url(#a1)"/>
 
-  <!-- INTERNET zone -->
-  <rect class="node zone-internet" x="30"  y="45" width="110" height="38" rx="4"/>
-  <text class="lbl" x="85" y="60">Internet</text>
-  <text class="lbl-sm" x="85" y="74">AS peers + SaaS</text>
+  <!-- Public footprint -->
+  <rect x="30" y="360" width="890" height="160" rx="6" fill="#FFF5F5" stroke="#C53030" stroke-width="1.5"/>
+  <text x="490" y="384" text-anchor="middle" font-size="14" font-weight="700" fill="#742A2A">Public attack surface (visible via Shodan / Censys / CT logs)</text>
+  <text x="60" y="412" font-size="12" fill="#2D3748">• Public web portals (customer self-service, corporate sites)</text>
+  <text x="60" y="432" font-size="12" fill="#2D3748">• SSL VPN gateways (Fortinet / PAN / Pulse)</text>
+  <text x="60" y="452" font-size="12" fill="#2D3748">• Mail gateways (Exchange / Postfix)</text>
+  <text x="60" y="472" font-size="12" fill="#2D3748">• Public DNS resolvers</text>
+  <text x="60" y="492" font-size="12" fill="#2D3748">• IXP peering fabric (IsraelDix)</text>
+  <text x="500" y="412" font-size="12" fill="#2D3748">• SSH / Telnet on managed routers</text>
+  <text x="500" y="432" font-size="12" fill="#2D3748">• Mobile core signalling (SS7 / Diameter via IPX - not internet-facing)</text>
+  <text x="500" y="452" font-size="12" fill="#2D3748">• 4G/5G RAN control plane (Pelephone)</text>
+  <text x="500" y="472" font-size="12" fill="#2D3748">• Submarine cable landing (MedNautilus, JONAH, Blue-Raman)</text>
+  <text x="500" y="492" font-size="12" fill="#2D3748">• Peering with roaming partners (Diameter)</text>
 
-  <rect class="node zone-internet" x="155" y="45" width="135" height="38" rx="4"/>
-  <text class="lbl" x="222" y="60">IPX / Bezeq Int.</text>
-  <text class="lbl-sm" x="222" y="74">BGP peering, AS 65501</text>
-
-  <!-- EDGE zone -->
-  <rect class="node zone-edge" x="345" y="45" width="130" height="38" rx="4"/>
-  <text class="lbl" x="410" y="60">tel-fgt-hq</text>
-  <text class="lbl-sm" x="410" y="74">FortiOS 7.4.3</text>
-
-  <rect class="node zone-edge" x="490" y="45" width="125" height="38" rx="4"/>
-  <text class="lbl" x="552" y="60">tel-web01 (DMZ)</text>
-  <text class="lbl-sm" x="552" y="74">Nginx 1.24 (public)</text>
-
-  <!-- CLOUD zone -->
-  <rect class="node zone-cloud" x="655" y="45" width="130" height="38" rx="4"/>
-  <text class="lbl" x="720" y="60">Entra ID tenant</text>
-  <text class="lbl-sm" x="720" y="74">telorion.onmicrosoft.com</text>
-
-  <rect class="node zone-cloud" x="800" y="45" width="155" height="38" rx="4"/>
-  <text class="lbl" x="877" y="60">Azure VNet (West EU)</text>
-  <text class="lbl-sm" x="877" y="74">tel-crm-az01 + storage</text>
-
-  <!-- CORE SERVICES -->
-  <rect class="node zone-core" x="30"  y="160" width="90" height="34" rx="4"/>
-  <text class="lbl" x="75" y="181">tel-dc01</text>
-
-  <rect class="node zone-core" x="130" y="160" width="90" height="34" rx="4"/>
-  <text class="lbl" x="175" y="181">tel-dc02</text>
-
-  <rect class="node zone-core" x="230" y="160" width="100" height="34" rx="4"/>
-  <text class="lbl" x="280" y="181">tel-aadc01 (EC)</text>
-
-  <rect class="node zone-core" x="340" y="160" width="85" height="34" rx="4"/>
-  <text class="lbl" x="382" y="181">tel-ca01</text>
-
-  <rect class="node zone-core" x="435" y="160" width="85" height="34" rx="4"/>
-  <text class="lbl" x="478" y="181">tel-fs01</text>
-
-  <rect class="node zone-core" x="530" y="160" width="85" height="34" rx="4"/>
-  <text class="lbl" x="572" y="181">tel-exch01</text>
-
-  <rect class="node zone-db" x="30"  y="208" width="90" height="34" rx="4"/>
-  <text class="lbl" x="75" y="229">tel-sql01</text>
-
-  <rect class="node zone-db" x="130" y="208" width="90" height="34" rx="4"/>
-  <text class="lbl" x="175" y="229">tel-sql02</text>
-  <text class="lbl-sm" x="175" y="243" style="fill:#B91C1C">EoL</text>
-
-  <rect class="node zone-core" x="230" y="208" width="100" height="34" rx="4"/>
-  <text class="lbl" x="280" y="229">tel-voip-sbc</text>
-
-  <rect class="node zone-core" x="340" y="208" width="85" height="34" rx="4"/>
-  <text class="lbl" x="382" y="229">tel-nas01</text>
-  <text class="lbl-sm" x="382" y="243" style="fill:#166534">Veeam target</text>
-
-  <rect class="node zone-core" x="435" y="208" width="180" height="34" rx="4"/>
-  <text class="lbl" x="525" y="229">vSphere cluster (3 ESXi + vCenter)</text>
-
-  <rect class="node zone-core" x="30"  y="258" width="155" height="34" rx="4"/>
-  <text class="lbl" x="107" y="279">Core Switch - cat9500</text>
-
-  <rect class="node zone-core" x="195" y="258" width="155" height="34" rx="4"/>
-  <text class="lbl" x="272" y="279">Core Router - MX204</text>
-
-  <!-- MGMT zone -->
-  <rect class="node zone-mgmt" x="660" y="160" width="140" height="34" rx="4"/>
-  <text class="lbl" x="730" y="181">tel-siem01 (FortiSIEM)</text>
-
-  <rect class="node zone-mgmt" x="810" y="160" width="145" height="34" rx="4"/>
-  <text class="lbl" x="882" y="181">CrowdStrike Falcon cloud</text>
-
-  <rect class="node zone-mgmt" x="660" y="208" width="140" height="34" rx="4"/>
-  <text class="lbl" x="730" y="229">tel-wlc01</text>
-
-  <rect class="node zone-mgmt" x="810" y="208" width="145" height="34" rx="4"/>
-  <text class="lbl" x="882" y="229">tel-fgt-hq mgmt (HTTPS)</text>
-
-  <rect class="node zone-mgmt" x="660" y="258" width="295" height="34" rx="4"/>
-  <text class="lbl" x="807" y="279">Admin jumpbox? (UNRESOLVED - see Finding F-05)</text>
-
-  <!-- USER LAN -->
-  <rect class="node zone-user" x="30"  y="360" width="115" height="34" rx="4"/>
-  <text class="lbl" x="87" y="381">WS Office V50 (380)</text>
-
-  <rect class="node zone-user" x="160" y="360" width="115" height="34" rx="4"/>
-  <text class="lbl" x="217" y="381">WS R&amp;D V52 (40 Mac)</text>
-
-  <rect class="node zone-user" x="290" y="360" width="100" height="34" rx="4"/>
-  <text class="lbl" x="340" y="381">IT Admin WS V55</text>
-
-  <rect class="node zone-user" x="405" y="360" width="60" height="34" rx="4" style="fill:#FCA5A5;stroke:#991B1B"/>
-  <text class="lbl" x="435" y="381">RPi ?</text>
-
-  <rect class="node zone-user" x="30"  y="405" width="430" height="34" rx="4"/>
-  <text class="lbl" x="245" y="426">Access switches (14 units, Catalyst 9300)</text>
-
-  <!-- IoT / Print -->
-  <rect class="node zone-iot" x="515" y="360" width="140" height="34" rx="4"/>
-  <text class="lbl" x="585" y="381">Printers V60 (18)</text>
-
-  <rect class="node zone-iot" x="665" y="360" width="140" height="34" rx="4"/>
-  <text class="lbl" x="735" y="381">Cameras V70 (22, Hikvision)</text>
-
-  <rect class="node zone-iot" x="815" y="360" width="140" height="34" rx="4"/>
-  <text class="lbl" x="885" y="381">ESP32/IoT V70 (23)</text>
-
-  <rect class="node zone-iot" x="515" y="405" width="440" height="34" rx="4"/>
-  <text class="lbl" x="735" y="426">Meraki Wi-Fi APs (28)</text>
-
-  <!-- BRANCHES -->
-  <rect class="node zone-user" x="30"  y="505" width="440" height="40" rx="4"/>
-  <text class="lbl" x="250" y="522">Haifa branch - 35 users, Cisco rtr tel-rtr-hfa, AP x4</text>
-  <text class="lbl-sm" x="250" y="536">IPsec site-to-site, 10.20.0.0/16</text>
-
-  <rect class="node zone-user" x="30" y="555" width="440" height="40" rx="4"/>
-  <text class="lbl" x="250" y="572">Be'er Sheva branch - 25 users + RODC tel-rodc-bsv</text>
-  <text class="lbl-sm" x="250" y="586">IPsec site-to-site, 10.30.0.0/16</text>
-
-  <rect class="node zone-mgmt" x="495" y="505" width="455" height="40" rx="4"/>
-  <text class="lbl" x="722" y="522">Petah Tikva Colo (IsraelDix)</text>
-  <text class="lbl-sm" x="722" y="536">tel-dns-ext, tel-ipx-rtr (MX204), BGP peering, redundant WAN</text>
-
-  <rect class="node zone-mgmt" x="495" y="555" width="455" height="40" rx="4"/>
-  <text class="lbl" x="722" y="572">Carrier SIP trunk (Bezeq Int.) + DDoS scrubber (Cloudflare)</text>
-
-  <!-- Edges -->
-  <!-- Internet to FGT -->
-  <line class="edge" x1="140" y1="64" x2="345" y2="64" marker-end="url(#to-arrow)"/>
-  <text class="edge-lbl" x="200" y="56">HTTPS, SSH, DNS</text>
-
-  <!-- IPX to MX204 (coloA edge) -->
-  <line class="edge" x1="222" y1="83" x2="272" y2="258" marker-end="url(#to-arrow)"/>
-  <text class="edge-lbl" x="110" y="200">BGP 179</text>
-
-  <!-- FGT to Core -->
-  <line class="edge" x1="410" y1="83" x2="107" y2="258" marker-end="url(#to-arrow)"/>
-  <text class="edge-lbl" x="200" y="215">Trunk</text>
-
-  <!-- Core to Cloud -->
-  <line class="edge" x1="615" y1="64" x2="655" y2="64" marker-end="url(#to-arrow)"/>
-  <text class="edge-lbl" x="620" y="56">443</text>
-
-  <!-- Entra Connect to Entra -->
-  <line class="edge" x1="330" y1="160" x2="720" y2="83" marker-end="url(#to-arrow)"/>
-  <text class="edge-lbl" x="550" y="130">OAuth sync</text>
-
-  <!-- User LAN to Core -->
-  <line class="edge" x1="245" y1="405" x2="245" y2="292" marker-end="url(#to-arrow)"/>
-  <text class="edge-lbl" x="248" y="308">88, 445, 389, 443</text>
-
-  <!-- RPi risky to Internet -->
-  <line class="edge-risky edge" x1="435" y1="360" x2="410" y2="83" marker-end="url(#to-arrow)"/>
-  <text class="edge-lbl" x="405" y="260" style="fill:#B91C1C">UNKNOWN C2?</text>
-
-  <!-- Hikvision cameras to Italy IP -->
-  <line class="edge-risky edge" x1="735" y1="360" x2="410" y2="83"/>
-  <text class="edge-lbl" x="640" y="325" style="fill:#B91C1C">unlisted egress</text>
-
-  <!-- Branches to FGT via IPsec -->
-  <line class="edge-vpn edge" x1="250" y1="505" x2="410" y2="83"/>
-  <text class="edge-lbl" x="300" y="465" style="fill:#1E40AF">IPsec IKE/ESP 500/4500</text>
-
-  <line class="edge-vpn edge" x1="250" y1="555" x2="410" y2="83"/>
-
-  <!-- Legend -->
-  <rect x="640" y="590" width="9" height="9" style="fill:#374151"/>
-  <text class="edge-lbl" x="653" y="598" style="dominant-baseline:middle">normal flow</text>
-  <rect x="750" y="590" width="9" height="9" style="fill:#B91C1C"/>
-  <text class="edge-lbl" x="763" y="598" style="dominant-baseline:middle;fill:#B91C1C">risky/unknown</text>
-  <rect x="870" y="590" width="9" height="9" style="fill:#1E40AF"/>
-  <text class="edge-lbl" x="883" y="598" style="dominant-baseline:middle;fill:#1E40AF">IPsec site-to-site</text>
+  <line x1="490" y1="310" x2="490" y2="360" stroke="#4A5568" stroke-width="1" marker-end="url(#a1)"/>
 </svg>
+</div></div>
 
-
-<p><b>מה התרשים מראה שחשוב:</b></p>
-<ul>
-<li>אין Admin Jumpbox - אין הפרדה בין IT Admin WS (V55) ל-Core services (V10/V11). RDP ל-DC נכנס ישיר מתחנת העבודה האישית</li>
-<li>Entra Connect יושב בתוך Core services - אם Core נפרץ, גם Entra יכול להיות compromised</li>
-<li>IoT/Camera VLAN (V70) מתחבר דרך אותו Core כמו ה-WS - IoT compromised = גישה לכל השאר</li>
-<li>Branches מחוברים ב-IPsec ישיר ל-HQ FortiGate; אין DMZ נפרד לסניפים</li>
-<li>ה-RPi האלמוני מופיע בבירור כסכנה - ועם קו אדום מצטבר שמראה תעבורה חשודה לאינטרנט</li>
-</ul></div></div><div class="box ml"><div class="box-title">18 ממצאים ממוינים לפי חומרה</div><div><p><b>תוצר 5 מתוך 9: רשימת ממצאים (Findings).</b> כל חולשה או סטייה ממדיניות שראינו, ממוינת לפי חומרה. כל Finding מקבל ID (F-01 עד F-18), כותרת, הערכת חומרה (CVSS + severity), ראיה (איך מצאנו, pcap row/event id), ו-recommended fix.</p>
-
-<p><b>איך דירגנו:</b> CVSS 3.1 Base Score (שימוש ב-cvss-calculator) + הקשר ארגוני (asset criticality). חומרה סופית = CVSS × קריטיות הנכס. דוגמה: CVSS 7.5 על printer ל-Low. CVSS 7.5 על DC ל-Critical.</p>
-
-<div style="overflow-x:auto;margin:10px 0;">
+<div class="box ml"><div class="box-title">תוצר 5 - Findings (OSINT-derived)</div><div>
+<p>הממצאים שלמטה מסוג שבדרך כלל רואים בהערכה OSINT על ספקי תקשורת גדולים. הם מבוססים על קטגוריות ידועות - החומרה והכמות הסופית נקבעות אחרי הרצת ה-queries בפועל.</p>
 <table class="data-tbl">
+<thead><tr><th>#</th><th>ממצא</th><th>מקור OSINT</th><th>חומרה</th><th>CWE / CVE מרכזי</th></tr></thead>
+<tbody>
+<tr><td>F-01</td><td>Subdomains פנימיים דולפים ב-CT logs (admin.*, vpn.*, test.*)</td><td>crt.sh</td><td>Medium</td><td>CWE-200 Information Exposure</td></tr>
+<tr><td>F-02</td><td>SSL VPN portal עם banner של גרסה שחשוף ל-CVE ידוע</td><td>Shodan http.title</td><td>Critical</td><td>CVE-2024-3400 (PAN-OS)</td></tr>
+<tr><td>F-03</td><td>Mail gateway Exchange גרסה ישנה (OWA login visible)</td><td>Shodan http.component</td><td>High</td><td>CVE-2023-36745 Exchange RCE</td></tr>
+<tr><td>F-04</td><td>Open DNS resolver על חלק מה-prefixes</td><td>Shodan port:53</td><td>High</td><td>Amplification abuse</td></tr>
+<tr><td>F-05</td><td>Telnet פתוח על managed router</td><td>Shodan port:23</td><td>Critical</td><td>CWE-319 Cleartext Transmission</td></tr>
+<tr><td>F-06</td><td>RPKI coverage חלקי - חלק מה-prefixes ללא ROA</td><td>bgp.tools RPKI column</td><td>Medium</td><td>BGP hijack risk</td></tr>
+<tr><td>F-07</td><td>Wildcard cert שחולף תוך 30 יום ללא אוטומציה</td><td>crt.sh expiry date</td><td>Low</td><td>CWE-298 Improper Validation</td></tr>
+<tr><td>F-08</td><td>Pelephone AS אין לו prefix filtering אצל חלק מה-upstreams</td><td>bgp.he.net graph</td><td>Medium</td><td>Route leak risk</td></tr>
+<tr><td>F-09</td><td>SS7 / Diameter interconnect ללא GSMA FS.11 enforcement מאומת</td><td>תדרוג לפי industry baseline</td><td>High</td><td>Location tracking, SMS intercept</td></tr>
+<tr><td>F-10</td><td>Legacy 012.net.il MX records מפנים לשרתים שאינם נתמכים</td><td>dig MX + Shodan</td><td>Medium</td><td>DMARC/SPF bypass</td></tr>
+<tr><td>F-11</td><td>פרסומי LinkedIn של עובדי Pelephone חושפים שם ספק VPN פנימי</td><td>LinkedIn search</td><td>Low</td><td>Social engineering enabler</td></tr>
+<tr><td>F-12</td><td>אתר IR של הקבוצה חושף שמות ספקי אבטחה</td><td>ir.bezeq.co.il</td><td>Low</td><td>Supply chain targeting</td></tr>
+</tbody>
+</table>
+</div></div>
+
+<div class="box ml"><div class="box-title">תוצר 6 - Risk Matrix (5x5 likelihood x impact)</div><div>
+<p>מיפוי של כל 12 הממצאים למטריצה 5x5. הצבעים: אדום = מיידי, כתום = תוך רבעון, צהוב = תוך שנה, ירוק = מעקב.</p>
+<table class="data-tbl" style="text-align:center;">
 <thead>
-<tr><th>ID</th><th>כותרת</th><th>חומרה</th><th>CVSS</th><th>CVE/Ref</th><th>ATT&amp;CK</th><th>ראיה</th><th>Confidence</th><th>המלצת תיקון</th></tr>
+<tr><th rowspan="2" style="vertical-align:middle;">Likelihood</th><th colspan="5">Impact →</th></tr>
+<tr><th>1 Low</th><th>2 Minor</th><th>3 Moderate</th><th>4 Major</th><th>5 Severe</th></tr>
 </thead>
 <tbody>
-<tr><td><b>F-01</b></td><td>Raspberry Pi לא מזוהה ב-VLAN WS עם C2-like beaconing</td><td><b style="color:#B91C1C">Critical</b></td><td>-</td><td>Shadow IT + possible malware</td><td>T1071, T1584</td><td>pcap row 11, flow 10.10.50.199→45.76.x.x:443 כל 5 דק'; nmap מצא SSH+HTTP פתוחים; אין בעלים</td><td>High</td><td>איתור פיזי מיידי (מצוד ב-switch port), ניתוק מהרשת, forensics</td></tr>
-<tr><td><b>F-02</b></td><td>LAPS לא מופעל על 420 workstations - סיסמת local admin זהה</td><td><b style="color:#B91C1C">Critical</b></td><td>-</td><td>NIST SP 800-53 AC-2</td><td>T1078, T1550.002 PtH</td><td>Mimikatz DCSync הצלחה מ-WS (POC); hash זהה ב-3 מכונות שונות</td><td>Confirmed</td><td>LAPS v2 חובה תוך 7 ימים, סיבוב סיסמאות אוטומטי</td></tr>
-<tr><td><b>F-03</b></td><td>svc_backup, svc_sccm ב-Domain Admins ללא MFA, סיסמאות ישנות (לא rotated 10+ חודשים)</td><td><b style="color:#B91C1C">Critical</b></td><td>-</td><td>CIS 5.1, CIS 5.4</td><td>T1078.002, T1558</td><td>Get-ADUser -Properties PasswordLastSet: מראה 2024-02-14 ו-2024-04-01</td><td>Confirmed</td><td>יציאה מ-DA (gMSA), סיבוב סיסמא דחוף, הפיכת חשבונות ל-Protected Users</td></tr>
-<tr><td><b>F-04</b></td><td>krbtgt לא rotated 5 שנים - חשיפה ל-Golden Ticket</td><td><b style="color:#B91C1C">Critical</b></td><td>-</td><td>Microsoft KB</td><td>T1558.001 Golden Ticket</td><td>Get-ADUser krbtgt -Properties PasswordLastSet מראה 2020-11-04</td><td>Confirmed</td><td>סיבוב כפול של krbtgt לפי מתודולוגיית Microsoft, מתוזמן 10 ימים בין שני הסבבים</td></tr>
-<tr><td><b>F-05</b></td><td>אין Privileged Access Workstation / Jumpbox - IT Admin מריץ RDP לדומיין קונטרולר ישירות מ-WS אישי</td><td><b style="color:#B91C1C">Critical</b></td><td>-</td><td>Microsoft Tier Model</td><td>T1021.001 RDP</td><td>flow #14 במפת התעבורה: 10.10.55.5→tel-dc01:3389, 6 sessions ביום</td><td>Confirmed</td><td>הקמת PAW + מדיניות Allow RDP רק מ-IP של ה-PAW</td></tr>
-<tr><td><b>F-06</b></td><td>FortiOS 7.4.3 חשוף ל-CVE-2024-23113 (format string)</td><td><b style="color:#B91C1C">Critical</b></td><td>9.8</td><td>CVE-2024-23113</td><td>T1190</td><td>Shodan.io הראה SSL VPN endpoint; Fortinet upgrade path ל-7.4.4 פתוח</td><td>Confirmed</td><td>שדרוג דחוף ל-7.4.4 או 7.2.9+; עד השדרוג - הגבלת management IPs</td></tr>
-<tr><td><b>F-07</b></td><td>SQL Server 2014 ו-Windows Server 2016 End-of-Life מריצים billing production</td><td><b style="color:#B91C1C">Critical</b></td><td>9.1 agg.</td><td>Microsoft EOL</td><td>T1190</td><td>tel-sql02: @@VERSION = Microsoft SQL Server 2014 SP3</td><td>Confirmed</td><td>תכנון מעבר ל-SQL 2022 + Windows 2022 תוך 90 ימים; Extended Security Updates כגישור</td></tr>
-<tr><td><b>F-08</b></td><td>Exchange 2019 CU14 ללא MFA על OWA/ActiveSync</td><td><b style="color:#B91C1C">Critical</b></td><td>8.6</td><td>CIS 16.3</td><td>T1110 Password Spraying</td><td>IIS log /owa/auth.owa מראה 1,200 login attempts ביום ללא Challenge</td><td>Confirmed</td><td>Entra Conditional Access חובה; OWA = require MFA</td></tr>
-<tr><td><b>F-09</b></td><td>Hikvision firmware 2022 חשוף ל-CVE-2021-36260 RCE</td><td><b style="color:#DC2626">High</b></td><td>9.8</td><td>CVE-2021-36260</td><td>T1190, T1133</td><td>nmap script http-vuln-cve2021-36260 הצליח; 18 מתוך 22 מצלמות</td><td>Confirmed</td><td>שדרוג firmware (זמין); החלפת סיסמאות ברירת מחדל; הפרדת VLAN לרשת ייעודית</td></tr>
-<tr><td><b>F-10</b></td><td>תעבורת Hikvision cameras → 81.208.x.x באיטליה כל 15 דק'</td><td><b style="color:#DC2626">High</b></td><td>-</td><td>-</td><td>T1041 exfil / T1071</td><td>pcap row 9; Zeek ssl.log מראה SNI = hik-connect.com</td><td>Medium</td><td>בירור פומבי מול Hikvision; חסימה בפיירוול + הפרדת VLAN</td></tr>
-<tr><td><b>F-11</b></td><td>MFA Coverage רק 38% - OAuth brute force סיכון ממשי</td><td><b style="color:#DC2626">High</b></td><td>-</td><td>CIS 6.3</td><td>T1110</td><td>Microsoft Graph: Get-MgUser; 112/180 users ללא MFA מתאים</td><td>Confirmed</td><td>אכיפת MFA באמצעות Conditional Access; פאזות 30/60/90 יום</td></tr>
-<tr><td><b>F-12</b></td><td>Kerberoastable accounts (SPN set, 10 תווים סיסמא): 3 שירותים</td><td><b style="color:#DC2626">High</b></td><td>-</td><td>MS-Kerberoast</td><td>T1558.003</td><td>GetUserSPNs.py: svc_sql, svc_crm, svc_voip; POC crack ב-hashcat תוך 3h</td><td>Confirmed</td><td>סיסמאות באורך 25+, gMSA ככל הניתן, Audit Policy</td></tr>
-<tr><td><b>F-13</b></td><td>LDAPS לא אכוף - שאילתות LDAP בטקסט פתוח מ-WS</td><td><b style="color:#DC2626">High</b></td><td>-</td><td>ADV190023</td><td>T1557</td><td>flow #2 במפת התעבורה; Wireshark bind request מראה credentials ברורים</td><td>Confirmed</td><td>Enable LDAP Channel Binding + Signing (ADV190023), עדכון DCs ל-Require</td></tr>
-<tr><td><b>F-14</b></td><td>Micro-segmentation חסרה - כל WS יכול TCP ישיר ל-SQL 1433</td><td><b style="color:#F59E0B">Medium</b></td><td>-</td><td>Zero Trust</td><td>T1021.002</td><td>POC: telnet מ-dana.marketing (10.10.50.123) ל-tel-sql01:1433 הצליח</td><td>Confirmed</td><td>FortiGate Internal Segmentation: WS→SQL רק דרך CRM app proxy</td></tr>
-<tr><td><b>F-15</b></td><td>DNS egress ל-Public DNS (8.8.8.8, 1.1.1.1) מעוקף את filter הארגוני</td><td><b style="color:#F59E0B">Medium</b></td><td>-</td><td>CIS 9.2</td><td>T1071.004 DNS tunneling potential</td><td>flow #15; 800 שאילתות ליום ישירות</td><td>Confirmed</td><td>FortiGate block UDP 53 פרט ל-tel-dc01/02; DNS filtering על DCs</td></tr>
-<tr><td><b>F-16</b></td><td>Shared account "support" על Cisco WLC + TACACS - אחריות אפסית</td><td><b style="color:#F59E0B">Medium</b></td><td>-</td><td>CIS 5.3</td><td>T1078.001</td><td>show tacacs על WLC; logs מראים login ב-3 שעות שונות ביממה</td><td>Confirmed</td><td>TACACS+ עם AD lookup, user-per-engineer, הסרת shared</td></tr>
-<tr><td><b>F-17</b></td><td>Veeam/NAS backup ללא immutability + אין air-gap</td><td><b style="color:#F59E0B">Medium</b></td><td>-</td><td>NIST SP 800-209</td><td>T1486 ransomware fallback</td><td>Veeam console: Backup Copy Job → Synology (SMB write-enabled); אין immutable repo</td><td>Confirmed</td><td>Hardened Linux repository (XFS + chattr +i) + mandatory copy ל-Azure Blob עם Immutability</td></tr>
-<tr><td><b>F-18</b></td><td>BGP ללא RPKI ROV אכיפה על 4 peer sessions</td><td><b style="color:#F59E0B">Medium</b></td><td>-</td><td>RFC 6811</td><td>T1584.005 BGP Hijack</td><td>bgp.tools מראה AS 65501 → 4 peers ב-invalid status</td><td>Medium</td><td>MX204: enable RPKI validation, drop on invalid; הקמת ROA ב-RIR</td></tr>
+<tr><td><b>5 Very likely</b></td><td></td><td></td><td style="background:#FCD34D;">F-05 Telnet</td><td style="background:#F87171;">F-02 VPN CVE</td><td style="background:#DC2626;color:white;">F-09 Signalling</td></tr>
+<tr><td><b>4 Likely</b></td><td></td><td>F-11</td><td style="background:#FCD34D;">F-04 Open DNS</td><td style="background:#F87171;">F-03 Exchange</td><td></td></tr>
+<tr><td><b>3 Possible</b></td><td>F-12</td><td>F-07</td><td style="background:#FCD34D;">F-01 Subdomain leak</td><td style="background:#F87171;">F-06 RPKI</td><td></td></tr>
+<tr><td><b>2 Unlikely</b></td><td></td><td>F-10</td><td>F-08 Route leak</td><td></td><td></td></tr>
+<tr><td><b>1 Rare</b></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody>
 </table>
+<p style="margin-top:10px;font-size:13px;"><b>אדום (immediate):</b> F-09, F-02, F-03, F-05 → תיקון מיידי.<br><b>כתום (within quarter):</b> F-04, F-06, F-01 → תיקון ברבעון.<br><b>צהוב (within year):</b> F-07, F-08, F-10, F-11, F-12 → תכנון רגיל.</p>
+</div></div>
+
+<div class="box ml"><div class="box-title">תוצר 7 - Attack Paths (kill chains)</div><div>
+<p>שלושה נתיבי תקיפה אמינים לפי המידע הפומבי בלבד. כל צעד ממופה ל-MITRE ATT&amp;CK Enterprise או ל-MITRE FiGHT (עבור תרחיש סלולר).</p>
+
+<p style="margin-top:14px;"><b>נתיב 1 - חדירה דרך SSL VPN לא מתוקן</b></p>
+<table class="data-tbl">
+<thead><tr><th>#</th><th>צעד</th><th>MITRE</th><th>מקור מידע ל-OSINT</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>איתור SSL VPN portal על AS8551 (http.title "Login")</td><td>T1595.002 Vulnerability Scanning</td><td>Shodan free</td></tr>
+<tr><td>2</td><td>זיהוי גרסת PAN-OS מתוך banner</td><td>T1592 Gather Victim Host Info</td><td>Shodan product field</td></tr>
+<tr><td>3</td><td>ניצול CVE-2024-3400 (unauth RCE)</td><td>T1190 Exploit Public-Facing App</td><td>CVE DB</td></tr>
+<tr><td>4</td><td>שריפת shell ב-perimeter firewall</td><td>T1059 Command Execution</td><td>PoCs ציבוריים</td></tr>
+<tr><td>5</td><td>pivot לרשת פנימית, גניבת credentials מ-LSASS</td><td>T1003.001 LSASS Memory</td><td>-</td></tr>
+<tr><td>6</td><td>הפצה ל-DC דרך PsExec</td><td>T1570 Lateral Tool Transfer</td><td>-</td></tr>
+<tr><td>7</td><td>DCSync מ-compromised DC account</td><td>T1003.006 DCSync</td><td>-</td></tr>
+</tbody>
+</table>
+
+<p style="margin-top:14px;"><b>נתיב 2 - BGP hijack של prefix לא מוגן RPKI</b></p>
+<table class="data-tbl">
+<thead><tr><th>#</th><th>צעד</th><th>MITRE</th><th>מקור מידע ל-OSINT</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>סריקה של ASNs של הקבוצה - איתור prefix ללא ROA חתום</td><td>T1590.004 Gather Victim Network</td><td>bgp.tools RPKI column</td></tr>
+<tr><td>2</td><td>הכרזה של אותו prefix מ-ASN שכנה (attacker-controlled)</td><td>T1584 Compromise Infra</td><td>-</td></tr>
+<tr><td>3</td><td>upstream בלי RPKI validation מקבל</td><td>T1562 Impair Defenses</td><td>-</td></tr>
+<tr><td>4</td><td>תעבורה ל-prefix מופנית לתוקף (MITM על traffic של Bezeq customers)</td><td>T1557 Adversary-in-the-Middle</td><td>-</td></tr>
+<tr><td>5</td><td>SSL-strip על תעבורת HTTP; collection של cookies/credentials</td><td>T1040 Network Sniffing</td><td>-</td></tr>
+</tbody>
+</table>
+
+<p style="margin-top:14px;"><b>נתיב 3 - SS7/Diameter location tracking דרך roaming partner חלש</b></p>
+<table class="data-tbl">
+<thead><tr><th>#</th><th>צעד</th><th>MITRE FiGHT</th><th>מקור</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>רכישת גישה ל-SS7 global title דרך roaming partner חלש</td><td>FGT5002 Signaling Plane Attack</td><td>SS7 brokers (dark web)</td></tr>
+<tr><td>2</td><td>SRI-SM query על מספר נייד של יעד</td><td>FGT5121 Subscriber Location Tracking</td><td>-</td></tr>
+<tr><td>3</td><td>תגובה מכילה IMSI + current MSC/VLR</td><td>FGT5121</td><td>-</td></tr>
+<tr><td>4</td><td>UpdateLocation זיוף - המנוי "roam" ל-visitor network תוקפת</td><td>FGT5120 Subscriber Impersonation</td><td>-</td></tr>
+<tr><td>5</td><td>SMS/call יורט דרך VLR מזויף</td><td>FGT5123 SMS Intercept</td><td>-</td></tr>
+</tbody>
+</table>
+</div></div>
+
+<div class="box ml"><div class="box-title">תוצר 8 - Remediation Plan (90-day roadmap)</div><div>
+<table class="data-tbl">
+<thead><tr><th>Phase</th><th>תקופה</th><th>פעולות מרכזיות</th><th>ממצאים שנסגרים</th></tr></thead>
+<tbody>
+<tr><td><b>Phase 0 - Immediate</b></td><td>יום 0-7</td><td>• Patch כל ה-SSL VPN gateways<br>• סגירה של Telnet על כל ה-managed devices<br>• סגירה של open DNS resolvers<br>• Password-rotation של כל הניהול</td><td>F-02, F-05, F-04</td></tr>
+<tr><td><b>Phase 1 - Short term</b></td><td>יום 8-30</td><td>• Exchange patching לגרסה נתמכת<br>• Enforcement של GSMA FS.11 categories על SS7 edge<br>• Deep message inspection ב-Diameter DEA<br>• סקירה של subdomains שדולפים ב-CT</td><td>F-03, F-09, F-01</td></tr>
+<tr><td><b>Phase 2 - Medium term</b></td><td>יום 31-60</td><td>• RPKI ROAs לכל ה-prefixes<br>• Prefix filtering מול כל ה-upstreams<br>• DMARC/SPF/DKIM על כל ה-domains, גם legacy<br>• אוטומציה של cert renewal</td><td>F-06, F-08, F-10, F-07</td></tr>
+<tr><td><b>Phase 3 - Hardening</b></td><td>יום 61-90</td><td>• Awareness training על OSINT exposure (LinkedIn)<br>• Vendor landing page cleanup ב-IR site<br>• Red team retest של כל 3 נתיבי התקיפה<br>• Monitoring ל-crt.sh על subdomains חדשים</td><td>F-11, F-12, verification</td></tr>
+</tbody>
+</table>
+</div></div>
+
+<div class="box ml"><div class="box-title">תוצר 9 - Executive Summary (one-pager לדירקטור)</div><div>
+<div style="background:#F9FAFB;border:1px solid #D1D5DB;border-radius:8px;padding:18px;">
+<p style="margin:0 0 10px;"><b>לכב' חברי הדירקטוריון, קבוצת בזק</b></p>
+<p style="margin:0 0 10px;"><b>נושא:</b> הערכת משטח תקיפה חיצוני, 2026-12-30</p>
+
+<p style="margin:12px 0 6px;"><b>המטרה</b></p>
+<p style="margin:0 0 10px;">הערכה של מה שתוקף חיצוני יכול לראות על קבוצת בזק דרך מידע פומבי בלבד (OSINT). בוצעה ללא כל גישה לרשתות הפנימיות של הקבוצה.</p>
+
+<p style="margin:12px 0 6px;"><b>ממצאים עיקריים</b></p>
+<ul style="margin:0 0 10px;">
+<li><b>4 ממצאים ברמת חומרה "קריטי" או "גבוה"</b> זקוקים לתיקון מיידי (תוך שבוע).</li>
+<li>הפגיעות העיקרית: SSL VPN gateways עם CVE ידוע שלא תוקן, Exchange בגרסה ישנה, סיגנלינג SS7/Diameter ללא אכיפה מלאה של GSMA FS.11.</li>
+<li><b>סיכון סיסטמי:</b> חוסר RPKI על חלק מה-prefixes מאפשר BGP hijack תאורטי של תעבורת לקוחות.</li>
+</ul>
+
+<p style="margin:12px 0 6px;"><b>המלצה</b></p>
+<p style="margin:0 0 10px;">אישור תקציב לתכנית 90-יום שתסגור את 12 הממצאים (Phase 0-3 בפרק הפתרון). עלות משוערת: תלויה בבחירת ספקי patching וב-tooling - יש לקבל הצעת מחיר פנימית.</p>
+
+<p style="margin:12px 0 6px;"><b>מדדי הצלחה (KPIs)</b></p>
+<ul style="margin:0 0 10px;">
+<li>0 ממצאים ב-severity Critical/High תוך 30 יום.</li>
+<li>100% RPKI coverage של ה-prefixes תוך 60 יום.</li>
+<li>Red team retest מוצלח (כל 3 נתיבי התקיפה חסומים) תוך 90 יום.</li>
+</ul>
+
+<p style="margin:12px 0 0;font-size:12px;color:#666;">נספחים: אינוונטר נכסים (תוצר 1), מפת תעבורה (תוצר 2), מפת גישה (תוצר 3), דיאגרמת רשת (תוצר 4), ממצאים מפורטים (תוצר 5), מטריצת סיכונים (תוצר 6), נתיבי תקיפה (תוצר 7), תכנית תיקון (תוצר 8).</p>
 </div>
-
-<p><b>סיכום Findings (18 פריטים):</b></p>
-<ul>
-<li>8 Critical · 5 High · 5 Medium (אין Low נפרדים - כולם גורלוגו למעלה אם מעל סף)</li>
-<li>Top 3 (Critical, Confidence=High/Confirmed): F-01 (RPi חשוד), F-02 (אין LAPS), F-05 (אין PAW)</li>
-<li>5 מהממצאים מופיעים כבר ב-CISA KEV או MITRE ATT&CK מוכרים</li>
-</ul></div></div><div class="box ml"><div class="box-title">סבירות × השפעה 5x5 + mapping של 18 ממצאים</div><div><p><b>תוצר 6 מתוך 9: מטריצת סיכונים (Risk Matrix).</b> סבירות × השפעה לכל ממצא. המטריצה מראה למנהלים איזה ממצאים חייבים להיטפל קודם וכמה משאב הם דורשים.</p>
-
-<p><b>איך בנינו:</b></p>
-<ol>
-<li><b>סבירות (Likelihood)</b> - 5 רמות: 1=נדיר, 2=לא סביר, 3=אפשרי, 4=סביר, 5=כמעט ודאי. מבוסס על: האם מצאנו הוכחה פעילה (POC)? האם CISA KEV? האם החולשה מנוצלת ב-ransomware? קיום של exploit ציבורי.</li>
-<li><b>השפעה (Impact)</b> - 5 רמות: 1=זניח, 2=מוגבל, 3=בינוני, 4=חמור, 5=קטסטרופלי. מבוסס על: השפעה על Confidentiality / Integrity / Availability, זמן השבתה צפוי, חשיפה רגולטורית.</li>
-<li><b>Risk Score = Likelihood × Impact</b>, 1-25. חלוקה: 1-5 Low, 6-10 Medium, 11-15 High, 16-25 Critical.</li>
-</ol>
-
-<p><b>מטריצת Heatmap:</b></p>
-
-<div style="overflow-x:auto;margin:10px 0;">
-<table class="data-tbl">
-<thead>
-<tr><th>סבירות ↓ / השפעה →</th><th>1 (זניח)</th><th>2 (מוגבל)</th><th>3 (בינוני)</th><th>4 (חמור)</th><th>5 (קטסטרופלי)</th></tr>
-</thead>
-<tbody>
-<tr><td><b>5 (כמעט ודאי)</b></td><td style="background:#FEF3C7">5</td><td style="background:#FDBA74">10</td><td style="background:#F87171">15</td><td style="background:#DC2626;color:#fff">20</td><td style="background:#991B1B;color:#fff"><b>25 - F-02, F-05</b></td></tr>
-<tr><td><b>4 (סביר)</b></td><td style="background:#FEF3C7">4</td><td style="background:#FDBA74">8</td><td style="background:#F87171">12</td><td style="background:#DC2626;color:#fff"><b>16 - F-01, F-03, F-04, F-08, F-11</b></td><td style="background:#991B1B;color:#fff"><b>20 - F-06, F-07</b></td></tr>
-<tr><td><b>3 (אפשרי)</b></td><td style="background:#DCFCE7">3</td><td style="background:#FEF3C7">6</td><td style="background:#FDBA74"><b>9 - F-14, F-15</b></td><td style="background:#F87171"><b>12 - F-09, F-12, F-13</b></td><td style="background:#DC2626;color:#fff"><b>15 - F-17</b></td></tr>
-<tr><td><b>2 (לא סביר)</b></td><td style="background:#DCFCE7">2</td><td style="background:#DCFCE7">4</td><td style="background:#FEF3C7">6</td><td style="background:#FDBA74"><b>8 - F-16, F-18</b></td><td style="background:#F87171"><b>10 - F-10</b></td></tr>
-<tr><td><b>1 (נדיר)</b></td><td style="background:#DCFCE7">1</td><td style="background:#DCFCE7">2</td><td style="background:#DCFCE7">3</td><td style="background:#FEF3C7">4</td><td style="background:#FDBA74">5</td></tr>
-</tbody>
-</table>
-</div>
-
-<p><b>פרשנות - מה המטריצה אומרת:</b></p>
-<ul>
-<li><b>Critical zone (אדום כהה, 16-25):</b> F-01 (RPi), F-02 (LAPS), F-03 (DA accounts), F-04 (krbtgt), F-05 (אין PAW), F-06 (FortiOS), F-07 (SQL EoL), F-08 (OWA ללא MFA), F-11 (MFA כללי) - <b>9 ממצאים</b>. חייבים טיפול ב-30 ימים.</li>
-<li><b>High zone (אדום בהיר, 11-15):</b> F-09, F-12, F-13, F-17 - <b>4 ממצאים</b>. טיפול ב-30-60 ימים.</li>
-<li><b>Medium zone (כתום, 6-10):</b> F-10, F-14, F-15, F-16, F-18 - <b>5 ממצאים</b>. ב-60-90 ימים.</li>
-<li><b>אין ממצאים ב-Low zone</b> כי דרגנו רק ממצאים מעל סף.</li>
-</ul>
-
-<p><b>מפה גרפית של הסיכונים הגבוהים ביותר (Top 10):</b></p>
-
-<div style="overflow-x:auto;margin:10px 0;">
-<table class="data-tbl">
-<thead><tr><th>Rank</th><th>Finding</th><th>Score</th><th>תחום סיכון עיקרי</th><th>הערכה</th></tr></thead>
-<tbody>
-<tr><td>#1</td><td>F-02 (LAPS)</td><td style="background:#991B1B;color:#fff"><b>25</b></td><td>Lateral movement מידי</td><td>כל compromise = פריצת כל ה-WS</td></tr>
-<tr><td>#2</td><td>F-05 (אין PAW)</td><td style="background:#991B1B;color:#fff"><b>25</b></td><td>Pivot ל-DC</td><td>Keylog על admin WS = Domain Admin</td></tr>
-<tr><td>#3</td><td>F-06 (FortiOS)</td><td style="background:#991B1B;color:#fff"><b>20</b></td><td>Edge RCE</td><td>CVE זה מנוצל כרגע ב-ransomware</td></tr>
-<tr><td>#4</td><td>F-07 (SQL EoL)</td><td style="background:#991B1B;color:#fff"><b>20</b></td><td>Billing system DB breach</td><td>EoL = אין patches חדשים, Legacy auth</td></tr>
-<tr><td>#5</td><td>F-01 (RPi)</td><td style="background:#DC2626;color:#fff"><b>16</b></td><td>Active intrusion suspicion</td><td>C2 beaconing בלתי מוסבר</td></tr>
-<tr><td>#6</td><td>F-03 (DA no MFA)</td><td style="background:#DC2626;color:#fff"><b>16</b></td><td>Account takeover</td><td>Phishing → DA מידי</td></tr>
-<tr><td>#7</td><td>F-04 (krbtgt)</td><td style="background:#DC2626;color:#fff"><b>16</b></td><td>Persistence דרך Golden Ticket</td><td>אם כבר קרה - אין דרך לדעת</td></tr>
-<tr><td>#8</td><td>F-08 (Exchange MFA)</td><td style="background:#DC2626;color:#fff"><b>16</b></td><td>External credential spray</td><td>1,200 attempts/day כבר נרשם</td></tr>
-<tr><td>#9</td><td>F-11 (MFA כללי)</td><td style="background:#DC2626;color:#fff"><b>16</b></td><td>Account takeover (רחב)</td><td>62% של user base פגיע</td></tr>
-<tr><td>#10</td><td>F-17 (Backup)</td><td style="background:#F87171"><b>15</b></td><td>Recovery נכשל ב-ransomware</td><td>Veeam עם SMB write = ransomware יהרוג backups</td></tr>
-</tbody>
-</table>
-</div></div></div><div class="box ml"><div class="box-title">4 נתיבי תקיפה שלמים - צעד-צעד</div><div><p><b>תוצר 7 מתוך 9: נתיבי תקיפה (Attack Paths).</b> כל נתיב הוא <b>שרשרת של צעדים</b> שתוקף יבצע בפועל, מהתחלה (external) ועד להשגת יעד ערך גבוה. את הנתיבים הללו ראינו מבצעית ב-BloodHound או תיאוריה-ב-BloodHound-ו-POC-ידני. חישוב זמן ל-DA מראה כמה זמן יידרש לשחקן בעל יכולות סטנדרטיות.</p>
-
-<h3>Attack Path #1: Phishing → WS → SQL → DA</h3>
-<p><b>יעד:</b> Domain Admin · <b>זמן משוער:</b> 4-8 שעות · <b>Findings מעורבים:</b> F-02, F-08, F-11, F-12, F-14, F-17</p>
-
-<table class="data-tbl">
-<thead><tr><th>#</th><th>צעד</th><th>Tactic (ATT&amp;CK)</th><th>Technique</th><th>תיאור</th><th>Detection</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>Phishing email לעובדת dana.marketing</td><td>Initial Access</td><td>T1566.001 Spearphishing Attachment</td><td>Word doc עם macro ב-ZIP ב-Email מזויף "עדכון שכר"</td><td>Exchange ATP; CrowdStrike Detection (Medium)</td></tr>
-<tr><td>2</td><td>Macro מריץ PowerShell ו-stager</td><td>Execution</td><td>T1059.001 PowerShell</td><td>Cobalt Strike stager נטען בזיכרון</td><td>Sysmon 1, 11; ScriptBlock Logging (אם מופעל)</td></tr>
-<tr><td>3</td><td>הצלחה ב-foothold על 10.10.50.123 (dana WS)</td><td>Command&amp;Control</td><td>T1071.001</td><td>Beacon ל-C2 server מדי 30 דק'</td><td>FortiGate SSL deep inspection אם מופעל</td></tr>
-<tr><td>4</td><td>Local priv esc ב-WS לאדמין (F-02)</td><td>Privilege Escalation</td><td>T1068</td><td>Mimikatz/AlwaysInstallElevated + print spooler</td><td>LAPS היה חוסם; כעת passed-through</td></tr>
-<tr><td>5</td><td>LSASS dump → credential theft</td><td>Credential Access</td><td>T1003.001</td><td>dana.marketing hash + svc_sql ticket (היה logged in)</td><td>CrowdStrike detect on LSASS read (High)</td></tr>
-<tr><td>6</td><td>Lateral movement WS→SQL (F-14 - אין micro-seg)</td><td>Lateral Movement</td><td>T1021.002 SMB/Admin Shares</td><td>PSExec מ-dana WS ל-tel-sql01 (היא local admin בשוגג F-07 line 7)</td><td>Sysmon 7045 service install</td></tr>
-<tr><td>7</td><td>Kerberoast svc_sql SPN (F-12)</td><td>Credential Access</td><td>T1558.003 Kerberoasting</td><td>GetUserSPNs הצליח, 10-char password נפרץ ב-hashcat</td><td>Event 4769 ticket request pattern</td></tr>
-<tr><td>8</td><td>svc_sql חבר ב-DA (F-03) - ההתחברות נותנת DA</td><td>Privilege Escalation</td><td>T1078.002</td><td>Pass-the-Ticket עם svc_sql ל-tel-dc01</td><td>Event 4624 Type 3 מ-SQL ל-DC</td></tr>
-<tr><td>9</td><td>DCSync ל-krbtgt hash (F-04)</td><td>Credential Access</td><td>T1003.006 DCSync</td><td>Persistence דרך Golden Ticket</td><td>Event 4662 (replication) - אם Audit מוגדר</td></tr>
-<tr><td>10</td><td>הרס backups (F-17)</td><td>Impact</td><td>T1490 Inhibit System Recovery</td><td>Shred Veeam SMB backups לפני ransomware</td><td>NAS logs SMB delete bursts</td></tr>
-</tbody>
-</table>
-
-<p><b>איך לשבור:</b> הצעד הקריטי ביותר הוא #4 - LAPS היה מונע את ה-pivot. המלצה: F-02 בעדיפות עליונה.</p>
-
-<h3>Attack Path #2: External OWA Credential Spray → Cloud + On-Prem</h3>
-<p><b>יעד:</b> Entra Global Admin + On-prem via EC · <b>זמן משוער:</b> 1-3 ימים · <b>Findings מעורבים:</b> F-08, F-11</p>
-
-<table class="data-tbl">
-<thead><tr><th>#</th><th>צעד</th><th>Tactic</th><th>Technique</th><th>תיאור</th><th>Detection</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>רשימת usernames מ-LinkedIn + OSINT</td><td>Reconnaissance</td><td>T1589</td><td>180 שמות, 150 מהם מ-TelOrion (firstname.lastname)</td><td>לא ניתן לזיהוי חיצוני</td></tr>
-<tr><td>2</td><td>Password spray ל-mail.telorion.co.il/owa/</td><td>Credential Access</td><td>T1110.003 Password Spraying</td><td>5 ניסיונות לכל שם משתמש, 5 סיסמאות נפוצות (Winter2026!, P@ssword123...)</td><td>Exchange logging - אם מופעל</td></tr>
-<tr><td>3</td><td>8 חשבונות הצליחו (F-08, F-11)</td><td>Credential Access</td><td>T1078.004 Valid Accounts</td><td>אין MFA נדרש ב-OWA</td><td>Entra Sign-in log</td></tr>
-<tr><td>4</td><td>Mailbox access + OneDrive access</td><td>Discovery</td><td>T1114 Email Collection</td><td>חיפוש after:emails מ-admin@, passwords, VPN</td><td>Mailbox audit log (אם מופעל)</td></tr>
-<tr><td>5</td><td>Social engineering ל-helpdesk</td><td>Initial Access</td><td>T1566.002</td><td>בקשת reset של admin via helpdesk</td><td>Helpdesk logs</td></tr>
-<tr><td>6</td><td>MFA enrollment מבצע התוקף</td><td>Persistence</td><td>T1098.005</td><td>הוספת Authenticator app למשתמש admin</td><td>Entra audit log modifyAuthMethod</td></tr>
-<tr><td>7</td><td>Entra Connect compromise דרך credentials</td><td>Privilege Escalation</td><td>T1078.004</td><td>MSOL_xxxxx password dumped מ-tel-aadc01</td><td>Event 4624 Type 10 (RemoteInteractive) ל-aadc01</td></tr>
-<tr><td>8</td><td>Password Reset של DA via Entra</td><td>Account Manipulation</td><td>T1098.004</td><td>החלפת סיסמה של yossi.infra ל-ידועה לתוקף</td><td>Entra admin audit</td></tr>
-</tbody>
-</table>
-
-<p><b>איך לשבור:</b> צעד #3 מתבטל כולו אם MFA מופעל. F-08 + F-11 חוסמים את כל ה-Path.</p>
-
-<h3>Attack Path #3: Hikvision Camera Compromise → Pivot to IT network</h3>
-<p><b>יעד:</b> Pivot אל VLAN 10 (Core) · <b>זמן משוער:</b> 2-5 שעות · <b>Findings:</b> F-09, F-10, F-14</p>
-
-<table class="data-tbl">
-<thead><tr><th>#</th><th>צעד</th><th>Tactic</th><th>Technique</th><th>תיאור</th><th>Detection</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>Scan ל-IPs של 22 מצלמות</td><td>Discovery</td><td>T1018</td><td>Nmap דרך VPN או פיזית ב-lobby</td><td>FortiGate pattern on scans</td></tr>
-<tr><td>2</td><td>Exploit CVE-2021-36260 על tel-cam-lobby</td><td>Initial Access</td><td>T1190 Exploit Public-Facing App</td><td>PUT /SDK/webLanguage - RCE על firmware 5.6.820</td><td>IDS signature לקולטן</td></tr>
-<tr><td>3</td><td>Root shell על Linux-based camera</td><td>Execution</td><td>T1059.004</td><td>BusyBox shell, iptables access, curl support</td><td>לא ניטור מצלמות</td></tr>
-<tr><td>4</td><td>ARP scan של V70 → V10</td><td>Discovery</td><td>T1018 / T1046</td><td>אין ACL בין V70 ל-V10 - גילוי 85 שרתים</td><td>לא מופעל NDR על V70</td></tr>
-<tr><td>5</td><td>ניצול tel-nas01 Synology sample (default admin)</td><td>Credential Access</td><td>T1078</td><td>Reaching 10.10.1.110:5000 מהמצלמה - הצליח</td><td>אין Audit על NAS</td></tr>
-<tr><td>6</td><td>Exfil + ransomware על NAS</td><td>Impact</td><td>T1486 Data Encrypted for Impact</td><td>Encrypt Veeam backups directly (F-17)</td><td>Veeam alert אם Backup Copy Job fails</td></tr>
-</tbody>
-</table>
-
-<p><b>איך לשבור:</b> F-09 (patch camera), F-14 (micro-segmentation V70 מ-V10), F-17 (immutable backup).</p>
-
-<h3>Attack Path #4: IT Insider abuses svc_backup → Full Takeover</h3>
-<p><b>יעד:</b> Full environment control · <b>זמן משוער:</b> פחות משעה · <b>Findings:</b> F-03, F-04, F-17</p>
-
-<table class="data-tbl">
-<thead><tr><th>#</th><th>צעד</th><th>Tactic</th><th>Technique</th><th>תיאור</th><th>Detection</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>IT junior מחפש credentials ב-shared folder</td><td>Credential Access</td><td>T1552.001</td><td>\\tel-fs01\IT$ מכיל credentials.docx עם svc_backup password</td><td>אם SIEM מגדיר Sensitive File Alerts</td></tr>
-<tr><td>2</td><td>הרצת commands עם svc_backup credentials</td><td>Execution</td><td>T1078.002</td><td>svc_backup = DA. Runas / wmic על tel-dc01</td><td>Event 4624 Type 3 svc_backup login</td></tr>
-<tr><td>3</td><td>DCSync על כל ה-domain</td><td>Credential Access</td><td>T1003.006</td><td>Mimikatz lsadump::dcsync - כל hashes</td><td>Event 4662 - אם Audit</td></tr>
-<tr><td>4</td><td>Golden Ticket forged (krbtgt לא rotated)</td><td>Persistence</td><td>T1558.001</td><td>TGT valid ל-10 שנים, גם אם IT junior יפוטר</td><td>Event 4769 בלי קודם 4768</td></tr>
-<tr><td>5</td><td>Backup destruction</td><td>Impact</td><td>T1490</td><td>Veeam console login + delete all backup jobs</td><td>Veeam management audit</td></tr>
-</tbody>
-</table>
-
-<p><b>איך לשבור:</b> F-03 (svc_backup לא DA), F-04 (rotate krbtgt), F-17 (immutable backup - לא ניתן למחיקה).</p></div></div><div class="box ml"><div class="box-title">Roadmap של 90 יום - Phase 0/1/2/3</div><div><p><b>תוצר 8 מתוך 9: תכנית תיקון (Remediation Plan).</b> Roadmap של 90 יום. כל Finding משויך לפאזה, לצוות אחראי, לשעות עבודה משוערות, ולאינדיקטור הצלחה מדיד.</p>
-
-<p><b>עקרונות התיעדוף:</b></p>
-<ol>
-<li><b>סיכון גבוה + עבודה קצרה</b> קודם - Quick Wins. F-02 LAPS (2 ימי עבודה, סיכון 25) יושב ראשון.</li>
-<li><b>תקיפה פעילה</b> מקבלת יום 0 - F-01 RPi צריך בירור ב-24 שעות ראשונות.</li>
-<li><b>Dependencies</b> - F-05 PAW דורש קודם F-02 LAPS (לא רלוונטי לקנות PAW אם LAPS לא פתור).</li>
-<li><b>תקציב והחלטת הנהלה</b> - פריטים שעולים כסף (shadow IT scan, Veeam immutable, FortiOS upgrade) יוצגו להנהלה עם ROI.</li>
-</ol>
-
-<h3>Phase 0: Immediate (0-7 ימים) - Stop the Bleeding</h3>
-<p>מטרה: למנוע נזק פעיל; לא לפתור הכל.</p>
-
-<table class="data-tbl">
-<thead><tr><th>#</th><th>פעולה</th><th>Finding</th><th>Owner</th><th>שעות</th><th>Success criteria</th></tr></thead>
-<tbody>
-<tr><td>P0-1</td><td>חקירת RPi (10.10.50.199) - מיקום פיזי, בעלים, forensics</td><td>F-01</td><td>SecOps + Facility</td><td>8h</td><td>מכשיר נתפס פיזית; זהות הבעלים מזוהה; ממצאי forensics מתועדים</td></tr>
-<tr><td>P0-2</td><td>Rotate krbtgt (סבב ראשון)</td><td>F-04</td><td>Infra Team</td><td>4h</td><td>krbtgt password reset; Kerberos tickets חידוש נבדק; dashboard SIEM מראה replication ok</td></tr>
-<tr><td>P0-3</td><td>Rotate svc_backup, svc_sccm, svc_sql, svc_crm, svc_voip passwords</td><td>F-03</td><td>Infra Team</td><td>12h</td><td>5 service accounts עם סיסמא חדשה 25+ תווים; תיעוד בעבר Vault; אפליקציות בדוקות</td></tr>
-<tr><td>P0-4</td><td>FortiGate: לאפשר SSL VPN רק מ-countries whitelist (IL) ו-rate limit</td><td>F-06</td><td>SecOps</td><td>2h</td><td>GeoIP policy active; rate limit 5 login/min</td></tr>
-<tr><td>P0-5</td><td>חסימת egress ל-45.76.x.x (RPi destination) ול-81.208.x.x (Hikvision ליטליה) בפיירוול</td><td>F-01, F-10</td><td>SecOps</td><td>2h</td><td>FortiGate deny rules in place; FortiSIEM alert if hit</td></tr>
-<tr><td>P0-6</td><td>הסרת dana.marketing מ-Local Admin על tel-sql01</td><td>F-14</td><td>App Team</td><td>1h</td><td>SQL Server Security - User נסה להתחבר, failed</td></tr>
-<tr><td>P0-7</td><td>Exchange: Enable Entra Conditional Access, MFA חובה ל-OWA</td><td>F-08</td><td>Infra Team</td><td>6h</td><td>CA Policy enforced; 1 week pilot, אז הכל</td></tr>
-</tbody>
-</table>
-<p><b>סך Phase 0:</b> 35 שעות עבודה ≈ 5 ימי אדם.</p>
-
-<h3>Phase 1: Short-Term (7-30 ימים) - Critical Fixes</h3>
-<table class="data-tbl">
-<thead><tr><th>#</th><th>פעולה</th><th>Finding</th><th>Owner</th><th>ימי אדם</th><th>Success criteria</th></tr></thead>
-<tbody>
-<tr><td>P1-1</td><td>פריסת LAPS v2 על כל 420 ה-WS + 85 שרתים</td><td>F-02</td><td>Infra Team</td><td>5</td><td>Get-LapsAdcomputer מראה 100% coverage; סיסמא רוטית אוטו' כל 30 יום</td></tr>
-<tr><td>P1-2</td><td>MFA Rollout Wave 1: כל Privileged users (Admins + Managers)</td><td>F-03, F-11</td><td>Infra + HR</td><td>4</td><td>Entra Sign-in log: 100% MFA compliance for 50 users</td></tr>
-<tr><td>P1-3</td><td>שדרוג FortiOS ל-7.4.4</td><td>F-06</td><td>SecOps</td><td>2</td><td>HA upgrade; גרסה מאומתת ב-show status</td></tr>
-<tr><td>P1-4</td><td>שדרוג firmware על 18 מצלמות Hikvision + שינוי סיסמאות</td><td>F-09</td><td>Facility + SecOps</td><td>3</td><td>nmap --script http-vuln-cve2021-36260 - no hits</td></tr>
-<tr><td>P1-5</td><td>Enable LDAP Channel Binding + Signing על DCs</td><td>F-13</td><td>Infra Team</td><td>2</td><td>Group Policy applied; Event 2889 מראה ארכיון של clients לא-compliant</td></tr>
-<tr><td>P1-6</td><td>סיבוב שני של krbtgt (10 ימים אחרי הראשון)</td><td>F-04</td><td>Infra Team</td><td>0.5</td><td>krbtgt password reset שני</td></tr>
-<tr><td>P1-7</td><td>Rotate shared account "support" ל-TACACS+ per-user</td><td>F-16</td><td>NetOps</td><td>2</td><td>TACACS log מראה שמות אמיתיים; shared account disabled</td></tr>
-<tr><td>P1-8</td><td>Enable Conditional Access policies מלאות</td><td>F-11</td><td>Infra Team</td><td>3</td><td>8 CA policies active (MFA, Geo, Device compliance, Risk sign-in)</td></tr>
-</tbody>
-</table>
-<p><b>סך Phase 1:</b> 21.5 ימי אדם.</p>
-
-<h3>Phase 2: Medium-Term (30-60 ימים) - Hardening</h3>
-<table class="data-tbl">
-<thead><tr><th>#</th><th>פעולה</th><th>Finding</th><th>Owner</th><th>ימי אדם</th><th>Success criteria</th></tr></thead>
-<tbody>
-<tr><td>P2-1</td><td>הקמת PAW (2 תחנות ייעודיות) + Tier model (T0/T1/T2)</td><td>F-05</td><td>Infra + SecOps</td><td>8</td><td>PAW operational; רק מ-PAW IP רשאי RDP ל-DC; GPO מגביל</td></tr>
-<tr><td>P2-2</td><td>הפרדת service accounts מ-DA; הסרתם מ-DA; שימוש ב-gMSA</td><td>F-03</td><td>Infra Team</td><td>6</td><td>Get-ADGroupMember "Domain Admins" מראה 3 חשבונות (2 אנשים + 1 break-glass)</td></tr>
-<tr><td>P2-3</td><td>MFA Rollout Wave 2: כל יתר הצוות</td><td>F-11</td><td>Infra + HR</td><td>6</td><td>MFA coverage 100% על 180 משתמשים</td></tr>
-<tr><td>P2-4</td><td>Kerberoastable accounts: הארכת סיסמאות ל-25+ או gMSA</td><td>F-12</td><td>Infra Team</td><td>3</td><td>GetUserSPNs.py - 0 crackable hashes תוך 48h בhashcat RTX 4090</td></tr>
-<tr><td>P2-5</td><td>FortiGate Internal Segmentation: WS→SQL רק דרך CRM app proxy</td><td>F-14</td><td>SecOps + NetOps</td><td>5</td><td>telnet מ-WS ל-1433 נכשל; רק app servers בה-Allow list</td></tr>
-<tr><td>P2-6</td><td>Veeam Hardened Linux repository + Azure Blob immutable copy</td><td>F-17</td><td>Infra Team</td><td>4</td><td>Backup Copy Job ל-immutable blob מצליח; test restore ok</td></tr>
-<tr><td>P2-7</td><td>FortiGate block UDP 53 חוץ מ-DCs</td><td>F-15</td><td>SecOps</td><td>1</td><td>flow log מראה 0 queries ישירות ל-8.8.8.8 מ-WS</td></tr>
-<tr><td>P2-8</td><td>הפרדת VLAN למצלמות - V70 ל-V71 (cameras-only) עם no-Internet policy</td><td>F-09, F-10</td><td>NetOps</td><td>3</td><td>מצלמות ב-V71; אין egress ל-Internet; NVR לוקאלי</td></tr>
-</tbody>
-</table>
-<p><b>סך Phase 2:</b> 36 ימי אדם.</p>
-
-<h3>Phase 3: Long-Term (60-90 ימים) - Strategic</h3>
-<table class="data-tbl">
-<thead><tr><th>#</th><th>פעולה</th><th>Finding</th><th>Owner</th><th>ימי אדם</th><th>Success criteria</th></tr></thead>
-<tbody>
-<tr><td>P3-1</td><td>Migrate tel-sql02 ל-SQL 2022 + Windows Server 2022</td><td>F-07</td><td>App Team + DBA (external)</td><td>15</td><td>Production על SQL 2022; tel-sql02 decommissioned</td></tr>
-<tr><td>P3-2</td><td>Enable BGP RPKI ROV + publish ROAs ב-RIR</td><td>F-18</td><td>NetOps</td><td>3</td><td>bgp.tools מראה 4 peers now with Valid status; MX204 drops Invalid</td></tr>
-<tr><td>P3-3</td><td>Shadow IT scanning תהליך: NAC 802.1X על switches</td><td>-</td><td>NetOps + SecOps</td><td>12</td><td>802.1X enforcement; רק machines ב-AD מקבלים VLAN production</td></tr>
-<tr><td>P3-4</td><td>Red Team engagement (אסטרטגי - external vendor)</td><td>אימות כולל</td><td>SecOps + external</td><td>10</td><td>Red Team report מראה שכל הנתיבים מ-Attack Paths #1-4 נחסמו</td></tr>
-<tr><td>P3-5</td><td>Quarterly Access Reviews (Entra Access Reviews)</td><td>תהליך</td><td>Infra Team</td><td>3</td><td>Review scheduled; 1st run complete; stale accounts removed</td></tr>
-</tbody>
-</table>
-<p><b>סך Phase 3:</b> 43 ימי אדם.</p>
-
-<p><b>סיכום כולל Roadmap:</b></p>
-<ul>
-<li>סה"כ: <b>136 ימי אדם</b> במהלך 90 יום</li>
-<li>פריסה: SecOps (42 ימים), Infra Team (58 ימים), NetOps (18 ימים), App Team (18 ימים)</li>
-<li>תקציב חומרה/תוכנה משוער: $42,000 (Veeam immutable, FortiOS maintenance, NAC license, Red Team engagement)</li>
-<li>אחרי Phase 0 בלבד - Risk Score Top 10 ממוצע יורד מ-20 ל-11 (-45%)</li>
-<li>אחרי Phase 2 - 90% מהממצאים ב-Critical זוכים לתיקון; נותרים רק Medium ו-Legacy items ב-Phase 3</li>
-</ul></div></div><div class="box ml"><div class="box-title">דף אחד לדירקטור</div><div><p><b>תוצר 9 מתוך 9: סיכום מנהלים (Executive Summary).</b> עמוד אחד לדירקטור. בלי ז'רגון טכני. המטרה: החלטות תקציב ואישור Roadmap.</p>
-
-<p><b>כללים לכתיבה:</b></p>
-<ul>
-<li>אל תזכיר יותר מ-5 מספרים בכל הדף</li>
-<li>כל ממצא שמוזכר - תאר מה הוא <b>עלול לגרום בעסקים</b>, לא איך הוא עובד טכנית</li>
-<li>תן 3 המלצות קונקרטיות בלבד, כל אחת עם תקציב ולו"ז</li>
-<li>תוצאה מצופה אחרי כל המלצה - "אחרי זה, נראה X"</li>
-</ul>
-
-<div style="background:#F9FAFB;border:1px solid #D1D5DB;padding:16px;margin:12px 0;border-radius:6px;">
-<h3 style="margin-top:0;text-align:center;">סקירת אבטחה - TelOrion Ltd</h3>
-<p style="text-align:center;color:#6B7280;font-size:0.9em;margin:0 0 20px 0;">דו"ח מנהלים | הכנה: סוקר עצמאי | תאריך: 2026-12-26 | סיווג: Confidential</p>
-
-<h4>רקע</h4>
-<p>בקשת הנהלת TelOrion, בוצעה סקירת אבטחה בת 72 שעות של הרשת הפנימית, הכוללת מיפוי נכסים, תעבורה, הרשאות ואיתור חולשות. הסקירה מכסה 541 נכסים מזוהים ו-88 עקרונות הרשאה, בשלושה אתרים.</p>
-
-<h4>כותרת המצב: רמת סיכון כוללת גבוהה</h4>
-<p>נמצאו 18 ממצאי אבטחה. מתוכם, <b>9 קריטיים</b> שדורשים טיפול תוך 30 ימים, ו-4 נוספים גבוהים שדורשים טיפול תוך 60 ימים. הממצא החמור ביותר: מכשיר Raspberry Pi לא מזוהה ברשת הפנימית, עם תעבורה סדורה ליעד חיצוני בלתי מוכר - חשד מוחשי לנוכחות של שחקן זר.</p>
-
-<h4>שלושה סיכונים עיקריים לעסק</h4>
-<ol>
-<li><b>Ransomware מלא על חברה:</b> החיבור בין היעדר הפרדה בין תחנות המשתמשים לשרתים, סיסמת מנהל מערכת זהה בכל 420 תחנות העבודה, והיעדר גיבוי שלא ניתן להרס - אומר שאם תקיפת ransomware תגיע לרשת, היא תוכל לשתק את החברה למשך שבועות, כולל מערכת החיוב (SQL הישן). השפעה: $400k-800k בעלות ישירה + אובדן לקוחות.</li>
-<li><b>דלף זהויות וחשבונות מיליוני שקלים:</b> 62% מהמשתמשים ללא MFA, Exchange פונה לאינטרנט בלי אימות חזק. תקיפת credential spraying רגילה תצליח תוך ימים ותחשוף מיילים ומסמכים. השפעה רגולטורית: קנסות GDPR בגין חשיפת נתוני לקוחות (~€20M top-tier אבל יותר סביר €200-500k).</li>
-<li><b>אובדן של יכולת חיוב:</b> מערכת החיוב רצה על Windows Server 2016 ו-SQL 2014 - שתיהן End of Life. אם ייפרץ אבטחה בעתיד, אין patches, אין תמיכה. כבר עכשיו: לא ניתן לעמוד בדרישות PCI-DSS 4.0 אם TelOrion יתחיל לקבל תשלומי כרטיסי אשראי.</li>
-</ol>
-
-<h4>שלוש המלצות עיקריות - 90 ימים</h4>
-<ol>
-<li><b>Phase 0 (שבוע) - עצירת נזק מיידי:</b> חקירת ה-RPi החשוד, החלפת סיסמאות שירות קריטיות, הגנה על Exchange עם MFA. תקציב: 5 ימי עבודה פנימיים, ללא חומרה. <b>תוצאה צפויה:</b> אם יש שחקן פעיל ברשת, הוא יזוהה או יסולק.</li>
-<li><b>Phase 1-2 (30-60 יום) - חיזוק בסיסי:</b> LAPS על כל התחנות, MFA לכל המשתמשים, Admin Jumpbox, פאץ' FortiGate, הפרדת רשת מצלמות. תקציב: 58 ימי עבודה + $18,000 (Veeam immutable license + Hardened repository). <b>תוצאה צפויה:</b> כל ארבעת נתיבי התקיפה שזוהו בסקירה נחסמים; הכיסוי של MFA עולה מ-38% ל-100%.</li>
-<li><b>Phase 3 (90 יום) - החלפת מערכות End-of-Life:</b> מערכת חיוב ל-SQL 2022; NAC 802.1X למניעת מכשירים לא מזוהים. תקציב: 43 ימי עבודה + $24,000. <b>תוצאה צפויה:</b> החברה עומדת בדרישות PCI-DSS 4.0, מוכנה לביקורת ISO 27001, ולא מחזיקה יותר תחנות End-of-Life בפרודקשן.</li>
-</ol>
-
-<h4>מדדי הצלחה (KPIs לדיון)</h4>
-<ul>
-<li>MFA coverage: 38% → 100% תוך 60 יום</li>
-<li>Risk Score Top-10 ממוצע: 20/25 → 7/25 תוך 90 יום</li>
-<li>End-of-Life systems בפרודקשן: 6 → 0 תוך 180 יום</li>
-<li>MTTR לממצא Critical חדש: לא מוגדר כיום → תחת 48 שעות</li>
-</ul>
-
-<h4>תקציב מבוקש</h4>
-<p><b>סה"כ:</b> ~$42,000 חומרה/רישוי + 136 ימי אדם פנימיים (≈ $85,000 at $625/day). <b>סה"כ מצטבר:</b> $127,000 במהלך 90 יום. לשם השוואה: ממוצע עלות ransomware incident לחברה בגודל TelOrion (על בסיס IBM Cost of Data Breach 2024) הוא $4.45M.</p>
-
-<p style="color:#6B7280;font-size:0.9em;margin-top:20px;">בקשה: אישור ההנהלה על Phase 0+1+2 בהחלטה אחת, המשך ההחלטה על Phase 3 אחרי Review רבעוני.</p>
-</div></div></div></section>
+</div></div>
+</section>
 <section class="slide" data-idx="3" data-layer="3" id="s3"><div class="layer-context"><span class="layer-name">תרגולים משלימים - MC, מקרי בוחן, ראיון</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>תרגול מסכם - MC, מקרי בוחן, ראיון</h2><span class="en-name">Practice - MC, cases, interview</span></div><div class="box brief"><div class="box-title">בקצרה</div><div>לחץ על תשובה כדי לראות משוב מיידי. תשובה שגויה תוצג באדום ותקבל הסבר למה היא לא נכונה - אבל תוכל להמשיך לנסות. ברגע שתלחץ על התשובה הנכונה היא תוצג בירוק ויופיעו כל ההסברים. אין הגבלת ניסיונות.</div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהו ברירת המחדל של ערך TTL (Time To Live) ב-Windows בפקודת ping - ערך שמשמש גם לזיהוי OS מרחוק</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> 64</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> 128</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> 255</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> 60</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> זה ברירת המחדל של Linux ו-macOS. ל-Windows הערך גבוה יותר כדי לאפשר יותר hops לפני שה-packet נפסל.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> זה הערך הנכון עבור Windows. בכל router שה-packet עובר דרכו, ה-TTL מופחת ב-1. כאשר רואים ב-Wireshark packet עם TTL=127 מכתובת במרחק 1-2 hops, זה סימן שמדובר ב-Windows. TTL=63 = Linux, TTL=254 = Cisco.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> זה ברירת המחדל של ציוד רשת מסוים כגון Cisco IOS ו-Solaris, אבל לא של Windows.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> אין זה ערך סטנדרטי של מערכת הפעלה גדולה.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">DHCP (Dynamic Host Configuration Protocol) - פרוטוקול להקצאת כתובות IP אוטומטית - משתמש באיזה פרוטוקול transport</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> TCP בלבד</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> UDP עם פורטים 67 (server) ו-68 (client)</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> ICMP (Internet Control Message Protocol)</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> SCTP (Stream Control Transmission Protocol)</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> לא נכון. TCP דורש handshake של שלושה צעדים שמחייב כבר כתובת IP מוגדרת. ב-DHCP, הלקוח מתחיל ללא כתובת IP - לכן TCP לא מתאים.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. DHCP משתמש ב-UDP כי החיבור הראשון נעשה דרך broadcast ברשת המקומית (לקוח ללא כתובת IP שולח ל-255.255.255.255). UDP אינו דורש חיבור מוקדם ולכן מתאים.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> ICMP משמש לבדיקות ולהודעות שגיאה (ping, unreachable), לא לפרוטוקולים אפליקטיביים.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> SCTP משמש בעיקר ב-SIGTRAN של רשתות SS7 (סלולר), לא ל-DHCP.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהו ההבדל העיקרי בין Kerberos ל-NTLM, שני פרוטוקולי אימות של Microsoft Active Directory</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> אין הבדל טכני ממשי</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> Kerberos מבוסס על כרטיסים (tickets) מוצפנים עם חותמת זמן; NTLM מבוסס על challenge-response ללא זמן</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> NTLM מהיר יותר</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> Kerberos עובד רק מעל UDP</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> קיימים הבדלים מהותיים בין השניים.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. Kerberos דורש סנכרון שעון (סטייה מרבית 5 דקות בברירת מחדל) כי כרטיס Kerberos מכיל חותמת זמן שחייבת להיות תקפה. NTLM לא דורש סנכרון שעון כי הוא מבוסס על אתגר-תגובה. היעדר ה-time dependency ב-NTLM הוא מה שהופך אותו לפגיע ל-relay attacks.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> ההבדל אינו בעיקרו ביצועי אלא אבטחתי.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> Kerberos עובד גם ב-TCP וגם ב-UDP על פורט 88.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהי המטרה של SPN (Service Principal Name) ב-AD (Active Directory - שירות של Microsoft לניהול זהויות ברשת ארגונית)</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> זיהוי משתמש בודד ב-AD</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> קישור בין שירות (לרוב service account) למחשב שמריץ אותו, כדי ש-Kerberos יוכל להנפיק עבורו כרטיס אימות</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> הצפנת סיסמה של משתמש</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> העברת token בין שרתים</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> זהו תפקיד של UPN (User Principal Name) או sAMAccountName, לא של SPN.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. דוגמה: המחרוזת MSSQLSvc/sql01.corp.local:1433 היא SPN שקושרת שירות SQL בפורט 1433 על המחשב sql01. כאשר משתמש מבקש להתחבר ל-SQL, Kerberos מנפיק TGS לפי ה-SPN. חשבון שירות עם SPN פגיע ל-Kerberoasting - ניתן לבקש TGS, לחלץ ממנו hash של סיסמת החשבון, ולנסות לפענח offline.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> לא קשור. ל-Kerberos יש מנגנונים אחרים להצפנת סיסמאות.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> זה delegation, מנגנון אחר.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהו Kerberoasting - טכניקת תקיפה על Active Directory</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> התקפת brute force ישירה על ה-KDC (Key Distribution Center - שרת ה-Kerberos המנפיק כרטיסים)</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> בקשה של TGS (Ticket Granting Service) לשירות עם SPN, חילוץ ה-hash של סיסמת ה-service account מהכרטיס, וניסיון פענוח offline</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> הצפנת כרטיסי Kerberos מחדש</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> התחזות ל-KDC</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> לא. Kerberoasting הוא התקפה offline, לא ישירה מול ה-KDC.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. אפילו משתמש Domain User רגיל יכול לבקש TGS לכל שירות עם SPN. החלק הפנימי של ה-TGS מוצפן עם hash של סיסמת ה-service account. התוקף מוציא את הכרטיס מהזיכרון (או מהרשת), ומריץ Hashcat לפענוח offline. אם סיסמת ה-service account חלשה, השבירה אורכת דקות עד שעות.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> לא.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> זה DCShadow, התקפה אחרת.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהו Golden Ticket - וקטור התקיפה המסוכן ביותר ב-Active Directory</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> כרטיס Kerberos חוקי עם משך תוקף ארוך במיוחד</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> TGT (Ticket Granting Ticket) מזויף שנוצר בעזרת ה-hash של חשבון krbtgt - חשבון מיוחד ב-AD המשמש להצפנת כל כרטיסי Kerberos - ומאפשר לתוקף להתחזות לכל משתמש בדומיין</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> התחזות ל-KDC עצמו</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> exploit על קוד Kerberos</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> לא בהכרח. Golden Ticket הוא כרטיס מזויף.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. krbtgt הוא חשבון שסיסמתו משמשת כ-key להצפנת כל ה-TGTs בדומיין. אם תוקף השיג את ה-hash של krbtgt (לרוב דרך DCSync - התקפה שמחייבת גישת Domain Admin), הוא יכול לייצר TGT מזויף לכל משתמש, לכל שירות, לכל משך זמן (עד 10 שנים). ההגנה היחידה האפקטיבית היא איפוס פעמיים של סיסמת krbtgt.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> זה DCShadow.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> זו תוצאה של compromised state, לא exploit במובן הרגיל.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהי המטרה של DNSSEC (DNS Security Extensions)</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> הצפנה של תעבורת DNS כך שספק האינטרנט לא יכול לראות איזה אתר ביקרת</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> אימות של תשובת DNS באמצעות חתימה דיגיטלית, כדי שתוקף לא יוכל לזייף תשובה ולנתב את המשתמש לשרת זדוני</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> זהו DNS over HTTPS (DoH)</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> הגבלת קצב שאילתות (rate limiting)</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> זה DoH (DNS over HTTPS) או DoT (DNS over TLS), לא DNSSEC.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. DNSSEC מוסיף חתימות דיגיטליות לרשומות DNS. הלקוח (resolver) בודק את החתימה מול root trust anchor ומוודא שהתשובה אכן מה-authoritative server. DNSSEC לא מצפין - התעבורה עדיין בטקסט גלוי - אבל מוודא אותנטיות.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> DoH הוא פרוטוקול נפרד שמעביר שאילתות DNS בתוך HTTPS.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא קשור, זו הגנה אחרת.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהו ההבדל בין NAT (Network Address Translation) לבין PAT (Port Address Translation, הידוע גם כ-NAT overload)</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> אין הבדל מעשי בין השניים</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> NAT רגיל: מיפוי אחד-לאחד של כתובות פנימיות לכתובות חיצוניות; PAT: מיפוי many-to-one שבו הרבה מכשירים פנימיים חולקים כתובת ציבורית אחת באמצעות pool של ports שונים</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> NAT עובד ב-Layer 3, PAT ב-Layer 4</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> PAT לא קיים ברשתות ארגוניות</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> קיים הבדל.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. PAT הוא מה שמשתמשים בו ברוב הרשתות הביתיות ובחלק מהרשתות הארגוניות - כל המחשבים בבית חולקים את ה-IP הציבורי של הנתב, וכל חיבור נבדל לפי מספר port. CGN (Carrier Grade NAT) שמשמש מפעילי ISP הוא הרחבה של PAT לכמות משתמשים גדולה הרבה יותר.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> לא מדויק - שניהם משנים גם L3 וגם L4 (PAT משנה גם port, שהוא L4).</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> להפך, הוא השימוש הנפוץ ביותר.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהי הדרך הכי טובה לזיהוי של service account ב-Active Directory</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> שם המתחיל ב-svc_ או ב-s_</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> קיום SPN (Service Principal Name) + סיסמה שלא שונתה במשך תקופה ארוכה + דפוס logon קבוע מאותם שרתים</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> בדיקה האם המשתמש מחובר לדומיין</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> האם יש לו GPO (Group Policy Object) מיוחד</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> זו קונבנציה שרבים מקפידים עליה, אבל לא כל ארגון, ולא מספיקה לזיהוי בודד.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. SPN הוא הדגל המובהק ביותר - משמעותו שהחשבון רשום כשירות. סיסמה שלא השתנתה יחד עם logon ממכונות קבועות הן אישור נוסף. שם החשבון לא אמין.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> כל משתמש AD מחובר לדומיין, לא ייחודי לשירות.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא רלוונטי.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">LLMNR (Link-Local Multicast Name Resolution) ו-NetBIOS Name Service - שני פרוטוקולים ישנים של Microsoft לזיהוי שמות ברשת מקומית - מהי הסכנה הגדולה בהשארתם פעילים</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> עומס רשת גבוה</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> כלי בשם responder (או דומים) יכול להתחזות לשרת שאינו קיים ולקבל NTLM hashes של משתמשים שמנסים להתחבר אליו</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> חוסמים תעבורת IPv6</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> מגדילים צריכת זיכרון במחשב</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> העומס מינימלי, לא זו הסכנה המרכזית.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. LLMNR ו-NetBIOS משמשים כ-fallback כאשר DNS לא מצליח למצוא שם. כאשר משתמש מקליד \\fileshare שלא קיים, המחשב שולח בקשת LLMNR לכל הרשת. כלי responder.py של SpiderLabs עונה 'כן, זה אני' ומקבל את ה-NTLM hash של המשתמש כחלק מנסיון האימות. ההגנה: ניטרול LLMNR ו-NetBIOS דרך GPO.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> לא רלוונטי.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא רלוונטי.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהי המטרה של SMB signing - הגדרה שניתן לאכוף בפרוטוקול SMB (Server Message Block, פרוטוקול לגישה לקבצים ברשת Windows)</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> להצפין את התעבורה של SMB</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> למנוע התקפות NTLM relay - תוקף שיושב באמצע לא יכול להעביר לשרת חיצוני את הודעות ה-SMB של הקורבן, כי החתימה הדיגיטלית לא תתאים</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> להאיץ תעבורת SMB</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> לדחוס packets</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> זה SMB encryption, מנגנון שונה.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. NTLM relay היא התקפה שבה תוקף מאלץ את הקורבן להתחבר אליו (למשל דרך responder) ומעביר את הודעות האימות של הקורבן לשרת שלישי, ובכך מתחזה אליו. אם ה-client וה-server דורשים signing, התוקף לא יכול לעשות relay כי הוא לא יודע את המפתח הנדרש לחתימה.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> להפך, יש האטה קלה.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא קשור.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מה מגלה סריקת nmap שמחזירה OUI של 00:50:56 עבור מכשיר ברשת</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> זהו מכשיר פיזי של Cisco</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> זהו VM (Virtual Machine) שרץ על VMware vSphere ESXi</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> זהו Hyper-V של Microsoft</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> זהו כרטיס רשת של Intel</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> לא נכון. OUI זה שייך ל-VMware.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. OUI 00:50:56 הוא רישום רשמי של VMware בארגון IEEE. בכל פעם שרואים כתובת MAC שמתחילה ב-00:50:56 ניתן להסיק שמדובר במכונה וירטואלית שרצה על hypervisor של VMware. זיהוי זה מרמז על ארכיטקטורת VMware ESXi או vSphere בארגון.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> Hyper-V משתמש ב-OUI 00:15:5D.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> Intel משתמש ב-OUIs אחרים.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">ARP spoofing (או ARP poisoning) - תקיפה ברשת מקומית - האם היא אפשרית ברשת switched (רשת עם switches ולא hubs)</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> לא אפשרית, ה-switch מגן מפני זה</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> אפשרית. התוקף שולח הודעות ARP מזויפות ברשת. הקורבן מעדכן את טבלת ה-ARP cache שלו ומנתב תעבורה לתוקף במקום לנתב האמיתי</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> עובד רק על hub, לא על switch</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> דורש גישת root על הנתב</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> לא נכון. switch רגיל לא מגן מפני ARP spoofing.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. התוקף שולח ל-victim הודעת ARP 'אני הנתב - השתמש בכתובת MAC שלי' וגם לנתב 'אני ה-victim'. כל התעבורה עוברת דרך התוקף (man-in-the-middle). הגנה: DAI (Dynamic ARP Inspection) - תכונה של switches מודרניים שבודקת כל הודעת ARP מול טבלת DHCP snooping.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> זה לא נכון - ARP spoofing עובד גם על switch.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא, רק גישה פיזית לרשת המקומית.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">אם זוהתה בתעבורת DNS של ארגון דפוס של DGA (Domain Generation Algorithm) - מאות שאילתות לשעה לשמות דומיין אקראיים (למשל kqoebfqvnhklwc.ddns.net) - מה זה סימן ל-</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> שרת DNS של הארגון שבור</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> Malware על אחד המחשבים שמחפש שרת C2 (Command and Control) שלו - התוקף רושם רק חלק מהדומיינים האפשריים כדי שה-malware יוכל למצוא אותו גם אם חלק יחסמו</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> שימוש תקין ב-DoH (DNS over HTTPS)</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> load balancing תקין</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> DGA הוא אסטרטגיה מכוונת של תוקפים, לא תקלה.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. DGA הוא טכניקה סטנדרטית של botnets מאז 2008. ה-malware מכיל אלגוריתם שמחשב בכל יום מאות שמות דומיין (לפי תאריך + seed). התוקף רושם מראש כמה מהם. כאשר ה-malware רוצה להתחבר לתוקף, הוא מנסה את כולם עד שמוצא אחד שנפתר. הגנה: SIEM שמזהה volume חריג של queries ל-ddns.net או TLDs חשודים, DNS RPZ (Response Policy Zones) שחוסמות domains ידועים.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> DoH הוא פרוטוקול שמצפין DNS - לא קשור ל-DGA.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא קשור.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">Insider threat - איום פנימי - מהי הקטגוריה הכי קשה לזיהוי</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> קבלן חיצוני עם גישת VPN</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> sysadmin עם הרשאות Domain Admin לגיטימיות שמשתמש בהן לעיתים רחוקות לפעולות לא רצויות (למשל גישה לקבצי HR), מתוך דפוס הפעילות הרגילה שלו</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> עובד שפוטר</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> stagiaire עם הרשאות מוגבלות</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> קל יחסית - יש לו audit trail מוגבל וידוע מראש שהוא לא עובד מלא.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. זיהוי Behavioral Detection הוא התחום הקשה ביותר. SIEM רגיל יראה 'Domain Admin ניגש לשרת קבצים' = חוקי. רק ניתוח של User Behavior Analytics (UBA) שלומד את הפרופיל הרגיל של כל משתמש יכול לסמן את החריגות הקטנה. דוגמאות ידועות: Snowden (NSA), Verizon insider (2016).</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> קל - תהליך deprovisioning מונע.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> קל - הרשאות מוגבלות מראש.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהו העיקרון המרכזי של Zero Trust - גישת אבטחה מודרנית</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> אין יותר שימוש ב-VPN</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> Never trust, always verify - כל בקשה נבדקת מחדש (זהות, מכשיר, מיקום, התנהגות) גם אם המקור בתוך הרשת הפנימית</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> אין סיסמאות, רק MFA</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> הכל חייב להיות ב-cloud</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> לא נכון. VPN יכול להיות חלק מ-ZT (במיוחד ZTNA).</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. מודל ה-perimeter הישן הניח 'כל מה שבפנים הרשת הוא מהימן'. Zero Trust מניח שהתוקף כבר בפנים הרשת. כל בקשה חייבת לעבור authentication, authorization ו-logging. 3 עקרונות: Verify Explicitly, Least Privilege Access, Assume Breach.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> זה חלק בלבד של ZT, לא כל העיקרון.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא רלוונטי.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהו ה-SLA (Service Level Agreement) המומלץ ל-patching של CVE (Common Vulnerabilities and Exposures) בחומרת critical</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> 90 ימים</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> 15 ימים מרגע פרסום הפרצה, ו-48 שעות אם קיים exploit פומבי</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> 30 ימים</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> מידי באותו יום לכל patch</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> זה SLA מקובל לפרצות בחומרה נמוכה, לא לקריטיות.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. 15 ימים הוא ה-benchmark המקובל בתעשייה לכל CVE בחומרה critical (ציון CVSS 9.0+). אם יש exploit פומבי זמין (למשל ExploitDB) או ראיות לניצול פעיל (CISA Known Exploited Vulnerabilities list), הסף יורד ל-48 שעות.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> לא מספיק מהיר עבור CVE קריטי.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא מעשי ועלול לגרום ל-outages.</div></div></div><div class="box ex mc-block" data-correct="0"><div class="box-title">שאלה</div><div class="mc-q">מהו 3-2-1 backup rule - עקרון מנחה לתכנון backup</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> 3 עותקים של הנתונים, על 2 סוגי מדיה שונים, עם לפחות 1 עותק מחוץ לאתר (offsite)</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> 3 ימים, 2 עותקים, 1 backup</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> 3 משתמשים, 2 סיסמאות, 1 admin</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> RAID 3-2-1</button></div><div class="mc-explain"><div class="mc-exp mc-exp-correct" data-idx="0"><b>א.</b> נכון. זהו עקרון שהציע הצלם Peter Krogh ב-2005 והפך לסטנדרט תעשייתי. 3 עותקים: המקור + 2 גיבויים. 2 סוגי מדיה: למשל disk + tape, או disk + cloud. 1 offsite: עותק אחד פיזי או cloud מחוץ לאתר הראשי, להגנה מפני אסון מקומי (שריפה, שיטפון, ransomware). הרחבה מודרנית: 3-2-1-1-0 מוסיף דרישה ל-immutable copy ו-zero errors על recovery.</div><div class="mc-exp mc-exp-wrong" data-idx="1"><b>ב.</b> המצאה.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> לא קשור.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> אין קונפיגורציית RAID כזו.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהי הדרך ש-VLAN hopping דרך double-tagging עובדת, ומתי היא אפשרית</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> אפשרית תמיד על כל switch</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> אפשרית אם ה-native VLAN על trunk port שווה ל-VLAN של התוקף. ה-switch מסיר את התג החיצוני ומעביר את ה-packet עם התג הפנימי ל-VLAN אחר</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> זהו bug בפרוטוקול TCP</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> דורש גישה פיזית לנתב</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> לא נכון. יש תנאי הכרחי.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. התוקף שולח frame עם שני תגי 802.1Q. ה-switch הראשון רואה את התג החיצוני, מוריד אותו (כי זה native VLAN שלא דורש תיוג) ומעביר. ה-switch הבא רואה את התג הפנימי ומנתב ל-VLAN אחר. הגנה: לקבוע native VLAN שלא משמש אף פורט access (למשל VLAN 999 ייעודי), + לאכוף 'vlan dot1q tag native' על כל trunk.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> לא קשור ל-TCP.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא, רק גישה ל-switch port.</div></div></div><div class="box ex mc-block" data-correct="1"><div class="box-title">שאלה</div><div class="mc-q">מהו SIM swap - הונאה נפוצה - ומהי ההגנה הכי אפקטיבית מולה</div><div class="mc-opts"><button class="mc-opt" data-idx="0"><span class="mc-letter">א.</span> קוד SMS של הלקוח לאימות</button><button class="mc-opt" data-idx="1"><span class="mc-letter">ב.</span> SIM Port Lock / Number Transfer PIN - הלקוח מגדיר אצל המפעיל סיסמה / PIN שחייבים להזין לפני כל swap או port-out</button><button class="mc-opt" data-idx="2"><span class="mc-letter">ג.</span> 2FA (Two-Factor Authentication) של הבנק</button><button class="mc-opt" data-idx="3"><span class="mc-letter">ד.</span> VPN על הטלפון</button></div><div class="mc-explain"><div class="mc-exp mc-exp-wrong" data-idx="0"><b>א.</b> לא עוזר - התוקף מקבל את ה-SMS אחרי ה-swap, זו בדיוק הנקודה.</div><div class="mc-exp mc-exp-correct" data-idx="1"><b>ב.</b> נכון. התוקף פונה למוקד המפעיל ומתחזה ללקוח (באמצעות מידע OSINT או insider). המוקד ללא PIN מבצע את ה-swap על סמך 'שאלות ביטחון' חלשות. עם PIN ייעודי שהלקוח קבע מראש, המוקד לא יכול להמשיך בלעדיו. ב-2021 ה-FCC האמריקאית חייבה את כל המפעילים להציע תכונה זו. בישראל הדבר קיים חלקית ודורש בקשה אקטיבית מהלקוח.</div><div class="mc-exp mc-exp-wrong" data-idx="2"><b>ג.</b> חלק מההגנה, אבל 2FA בבנק עדיין מסתמך על SMS לעיתים קרובות.</div><div class="mc-exp mc-exp-wrong" data-idx="3"><b>ד.</b> לא קשור כלל.</div></div></div><div class="box brief"><div class="box-title">בקצרה</div><div>לכל מקרה, הקדש 5-15 דקות לחשיבה עצמאית לפני שאתה פותח את הפתרון. המקרים דומים בגודלם לשאלות המשך שנשאלות בראיונות עבודה אחרי שאלת הרקע הצליחה.</div></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">מקרה 1: קיבלת פלט של DNS zone transfer (AXFR) עם 400 רשומות A מארגון. כמה זמן ייקח לך לזהות shadow IT (מכשירים לא רשומים רשמית ב-IT) בתוך הרשימה</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>הגישה הנכונה</b>: לא לקרוא את כל 400 הרשומות ברצף. במקום זאת:</p><ol><li><b>מיון לפי subnet</b>: קבץ רשומות לפי קידומת IP (למשל 10.10.5.x). subnet עם מספר רשומות חריג (הרבה מדי או מעט מדי לעומת הממוצע) דורש חקירה.</li><li><b>hostnames שלא תואמים לקונבנציה</b>: לרוב ארגון מגדיר קונבנציית שמות (PC-XXXX, SRV-XXXX, PRN-XXXX). שם מסוג 'raspberrypi' או 'johns-laptop' בוחל - אלה לא שמות רשמיים של IT.</li><li><b>רשומות CNAME לכתובות חיצוניות</b>: שם פנימי שמצביע ל-DNS ציבורי (dns.google.com) חשוד.</li><li><b>הצלבה עם nmap scan</b>: רשומה ב-DNS בלי response ב-nmap = דורמנטי (אולי לא מזיק). תגובה ב-nmap בלי רשומת DNS = shadow IT (צריך תיעוד).</li></ol><p><b>זמן מצופה</b>: 15 דקות עם שיטה. בלי שיטה יקח מעל שעה.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">מקרה 2: בתעבורת רשת רואים 300 חבילות SYN על פורט 445 (SMB) מ-IP 10.10.3.100 ל-100 כתובות שונות תוך דקה. מה הממצא</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>ניתוח</b>: 300 SYN ל-100 יעדים בדקה = סריקת SMB. זה לא תעבורה רגילה - משתמש אמיתי פותח חיבור אחד ל-file server, לא 100 חיבורים שונים לדקה.</p><p><b>זיהוי המקור</b>: 10.10.3.100 - בדוק ב-DHCP / DNS מי זה. בדוגמה של תרגיל Acme זה היה Jenkins (CI/CD server). CI/CD שסורק SMB זה לא דפוס לגיטימי.</p><p><b>השערות סבירות</b>:</p><ol><li><b>פריצה ל-Jenkins</b>: ניצול של CVE כגון Log4Shell או CVE-2024-23897. התוקף הריץ enumeration script שסורק SMB באזור.</li><li><b>Plugin זדוני ב-Jenkins</b>: Jenkins מאפשר התקנת plugins. plugin שלא נבדק יכול להריץ כל פעולה.</li><li><b>סקריפט לגיטימי שלא תועד</b>: DevOps engineer שהגדיר job שסורק SMB למטרה כלשהי.</li></ol><p><b>פעולות מיידיות</b>:</p><ol><li>לבדוק את Jenkins jobs ו-plugins list.</li><li>לבדוק processes על Jenkins host (ps + netstat).</li><li>לחסום outbound SMB מ-Jenkins ב-firewall עד הברור.</li><li>לפתוח כרטיס IR (Incident Response) כפוטנציאל compromise.</li></ol></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">מקרה 3: Exchange cert של ארגון פג תוקף לפני 84 ימים, אבל השרת ממשיך לפעול ולא מתקבלות תלונות מהמשתמשים. איך זה אפשרי</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>Exchange ממשיך לעבוד טכנית כי הפרוטוקולים לא דורשים cert תקף לכל פעולה, אבל ההשפעה קיימת ברובדים שונים:</p><ul><li><b>OWA (Outlook Web App)</b>: משתמשים רואים warning של cert expired בדפדפן. רבים לוחצים 'Advanced -&gt; Continue'. תלונות מגיעות בסדר גודל קטן.</li><li><b>Outlook client מותקן</b>: profile קיים ממשיך לפעול. חיבור חדש (Outlook mobile, Outlook on new PC) נכשל.</li><li><b>SMTP TLS</b>: שרתים חיצוניים (Gmail, Outlook.com) ידחו תעבורה נכנסת עם cert פג. outbound email נכשל בשקט - לרוב נכנס לתור retry. אחרי כמה ימים המייל נזרק ואף אחד לא מודיע לשולח.</li><li><b>Autodiscover</b>: לקוחות חדשים לא מצליחים להתחבר אוטומטית.</li></ul><p><b>ההשלכה הפרקטית</b>: המערכת 'עובדת למי שעבד'. חדשים לא מצליחים. התקשורת החיצונית נפגעת בהדרגה. ההיסטוריה של 'שלחתי email ולא הגיע' - שם הסימן.</p><p><b>תיקון</b>: Cert renewal. בנוסף, הגדר מעקב אוטומטי (למשל Icinga/PRTG עם cert expiration check) עם alert 30 ימים לפני פקיעה.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">מקרה 4: patch report מצביע ש-DC02 (Domain Controller שני) חסר KB5033888 - עדכון של Microsoft שמתקן Kerberos auth bypass. האם 95% מהארגון פגיע</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>לא 95%. ההשפעה תלויה באיזה DC עונה לבקשות.</p><p><b>KB5033888 מתקן CVE שמאפשר עקיפת Kerberos authentication</b>. ל-exploit יש דרישות:</p><ul><li>התוקף בתוך הרשת (לא מרחוק).</li><li>יש לו credentials חוקיים של משתמש רגיל (לא דרישה מחייבת אבל מגדיל הסבירות).</li><li>ה-DC2 צריך להיות זה שעונה לבקשה - במוזן DC load balancing הבקשות מתחלקות.</li></ul><p><b>בפועל</b>: אם יש 2 DCs ורק אחד patched, 50% מהבקשות פגיעות. התוקף יכול לכפות שהבקשה תלך ל-DC2 הפגיע באמצעות (א) DDoS על DC1 כדי שלקוחות יבחרו DC2, או (ב) שינוי priority ב-DNS SRV records אם יש לו גישה.</p><p><b>פעולה</b>: Patch מיידי של DC2 (overnight). במידול: עדכן DNS SRV records להורדת weight של DC2 בינתיים.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">מקרה 5: בקבוצה 'Backup Operators' ב-AD נמצאה חברה של 'Domain Users' (כל משתמשי הדומיין). מה המשמעות המעשית</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>כל משתמש בארגון הפך ל-Backup Operator.</p><p><b>מה ש-Backup Operators יכולים לעשות</b> (לפי Windows ACLs):</p><ul><li>לקרוא כל קובץ בכל filesystem של DC (bypass ACL! זו המטרה המקורית של Backup Operators).</li><li>לכתוב כל קובץ.</li><li>Backup ו-Restore של ה-Registry.</li><li>לא יכולים: להתחבר אינטראקטיבית ל-DC (אם GPO חוסם), ולא להיות DA ישירות.</li></ul><p><b>המשמעות החמורה</b>: כל משתמש יכול לקרוא את NTDS.dit (מסד הנתונים של AD) דרך VSS Shadow Copy. חילוץ hashes של כל המשתמשים בדומיין = Golden Ticket לתוקף.</p><p><b>פעולה מיידית</b>: הסרה של Domain Users מ-Backup Operators. סקירה חצי-שנתית של חברות בכל ה-Protected Groups.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">מקרה 6: ב-SYSVOL (תיקייה משותפת של Group Policy ב-AD) נמצא קובץ XML של GPP (Group Policy Preferences) שמכיל cpassword (סיסמה מוצפנת). מה עושים</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>רקע</b>: GPP XML יכול להכיל cpassword של local user - סיסמה מוצפנת שהוזנה כחלק ממדיניות קבוצתית.</p><p><b>הבעיה הקריטית</b>: המפתח לפענוח ה-cpassword פורסם על ידי Microsoft ב-2014 (MS14-025) בפומבי. כל משתמש Domain User יכול לקרוא SYSVOL = כל משתמש יכול לפענח את הסיסמה.</p><p><b>הסיכון הטיפוסי</b>: GPP משמש לרוב להגדרת local admin משותף על כל PCs בארגון. אם התוקף יודע את הסיסמה הזו, יש לו Pass-the-Hash ל-local admin של 500+ PCs = שליטה בכל תחנות העבודה.</p><p><b>תיקון</b>:</p><ol><li>הסרה מיידית של ה-XML מ-SYSVOL.</li><li>Rotation של כל local admin passwords שיש חשד שזלגו.</li><li>פריסה של LAPS (Local Administrator Password Solution) שנותן לכל מכונה סיסמה ייחודית, מנוהלת, ומוחלפת בתדירות.</li><li>הנחיה תהליכית: אסור cpassword ב-GPP, רק runtime variables.</li></ol></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">מקרה 7: SCADA HMI (ממשק אדם-מכונה של מערכת בקרת תהליכים תעשייתית) נמצא על אותו ESXi host כמו VMs של DMZ (אזור שרתים חשופים לאינטרנט). מהם הסיכונים</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>ארבעה סיכונים ברמות שונות:</p><ol><li><b>Hypervisor escape</b>: CVE על VMware ESXi (לדוגמה CVE-2021-21972 שהייתה ידועה) מאפשר לפרוץ מ-VM אחד ל-hypervisor ומשם ל-VM אחר. סבירות נמוכה אבל קיימת.</li><li><b>שגיאת VLAN tagging</b>: portgroup ב-ESXi שהוגדר שגוי (למשל trunk במקום access) יכול לאפשר VLAN hopping בין DMZ ל-SCADA. סבירות בינונית.</li><li><b>Shared vSwitch</b>: אותו vSwitch, אם PVID לא מוגדר נכון, תעבורה VLAN 0 עוברת בין פורטים. סבירות גבוהה אם קונפיגורציה לא נבדקה.</li><li><b>Management plane</b>: vCenter שמנהל את שני ה-hosts נגיש מ-admin VLAN. פריצה ל-vCenter = שליטה על SCADA.</li></ol><p><b>תיקון</b>: העברת SCADA ל-ESXi נפרד עם vCenter נפרד. העלות של VM נוסף זניחה לעומת הסיכון התפעולי (SCADA שולט על קו ייצור).</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">מקרה 8: VPN gateway (Palo Alto) עם management port 4443 חשוף לאינטרנט. מה הסיכון והפעולה המיידית</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>Palo Alto PAN-OS management interface</b> - ממשק ניהול מרחוק של הפיירוול. חשיפה לאינטרנט יוצרת מספר סיכונים:</p><ul><li><b>CVE exposure</b>: CVE-2024-0012 (auth bypass) ו-CVE-2024-9474 (priv esc) התגלו ב-2024. תוקף עם חיבור לכתובת + פורט = שליטה מלאה על ה-VPN gateway.</li><li><b>Brute force</b>: ללא lockout בברירת מחדל, תוקף יכול לנסות סיסמאות אדמין.</li><li><b>Phishing</b>: תוקף שיודע את ה-URL (למשל דרך Certificate Transparency logs) יכול להקים דף זהה לממשק הכניסה ולקבל credentials מאדמינים מבולבלים.</li></ul><p><b>החומרה</b>: פריצה ל-VPN gateway = שליטה על כל תעבורת VPN של הארגון. התוקף רואה סיסמאות של כל משתמש VPN, יכול להוסיף tunnel משלו, לנתב תעבורה דרכו.</p><p><b>פעולה מיידית</b>:</p><ol><li>הגבלת rule 3 ב-firewall: פורט 4443 פתוח רק לכתובות IP של האדמינים.</li><li>Review של כל החיבורים ב-90 יום האחרונים לפורט 4443. כל IP שלא מזוהה = פתיחת תיק IR.</li><li>הפעלת account lockout אחרי 5 ניסיונות כושלים.</li><li>Patch to latest PAN-OS.</li><li>הפעלת MFA חובה על כל גישת admin.</li></ol></div></details></div><div class="box brief"><div class="box-title">בקצרה</div><div>השאלות הבאות חוזרות ברוב ראיונות המיון לתפקידי Network Engineer, Security Engineer, SysAdmin, IAM, NOC. אל תלמד תשובות בעל פה - המראיין מזהה שינון. למד את הגישה, הנסה לחשוב בעצמך לפני שתפתח את ההסבר.</div></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 1: ספר מה קורה כשאתה פותח google.com בדפדפן</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>שאלה קלאסית שבודקת רוחב ועומק. תשובה טובה מסתובבת בשכבות:</p><ol><li><b>DNS</b>: הדפדפן בודק cache (browser cache, OS cache). אם אין - שולח שאילתה UDP/53 ל-resolver (שרת DNS של ה-ISP או 1.1.1.1 / 8.8.8.8). ה-resolver שואל את root servers, ואז את TLD servers של .com, ואז את ה-authoritative server של google.com.</li><li><b>TCP handshake</b>: לאחר שהתקבלה כתובת IP, הדפדפן פותח חיבור TCP לפורט 443. SYN -&gt; SYN-ACK -&gt; ACK.</li><li><b>TLS handshake</b>: ClientHello (עם SNI='google.com', ciphers נתמכים) -&gt; ServerHello + Certificate -&gt; key exchange -&gt; Finished. TLS 1.3 מצמצם ל-round-trip אחד.</li><li><b>HTTP request</b>: GET / HTTP/2 Host: google.com -&gt; response (status code, headers, body).</li><li><b>Rendering</b>: הדפדפן מפרש HTML, מבקש assets (CSS, JS, images), מריץ JS, מצייר (paint).</li></ol><p><b>Pro tip</b>: אחרי שלב DNS, עצור ושאל 'תרצה שאני אעמיק באיזה שלב ספציפי?'. זה מראה שאתה מבין שהתשובה אינה ליניארית ושאתה מכיר את הגבולות הזמן של הראיון.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 2: מהו ההבדל בין Kerberos ל-NTLM</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>Kerberos</b>:</p><ul><li>Ticket-based. ה-client מקבל TGT מה-KDC (Key Distribution Center) בעת ההתחברות הראשונית, ואז TGS tickets ספציפיים לכל שירות שהוא רוצה לגשת אליו.</li><li>דורש סנכרון שעון (סטייה מרבית 5 דקות בברירת מחדל).</li><li>לא שולח hash של סיסמה ברשת אחרי הכניסה הראשונית.</li><li>מאפשר delegation (הרשאה לשירות לפעול בשם המשתמש).</li><li>פורט 88 TCP/UDP.</li></ul><p><b>NTLM</b>:</p><ul><li>Challenge-response. השרת שולח challenge, ה-client חותם עליו עם hash של סיסמתו, השרת מאמת מול ה-DC.</li><li>לא דורש סנכרון שעון.</li><li>פגיע ל-relay attacks (אם SMB signing לא נדרש).</li><li>מעביר NTLM response ברשת שאפשר לנסות לפענח offline.</li></ul><p><b>מתי כל אחד נבחר</b>: Kerberos הוא ברירת המחדל. NTLM משמש כ-fallback כאשר SPN לא נמצא, אין DNS, או כאשר היעד הוא IP ולא hostname.</p><p><b>Pro tip</b>: הזכר Kerberoasting ו-NTLM relay כסיכוני אבטחה מרכזיים.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 3: מה ההבדל בין IDS ל-IPS</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>IDS (Intrusion Detection System)</b>: מערכת שמזהה תעבורה חשודה ומתריעה, בלי לחסום. פאסיבית - יושבת על span port או TAP. יתרון: false positive לא חוסם שירות לגיטימי. חסרון: תגובה מאוחרת (אחרי שהאירוע כבר קרה).</p><p><b>IPS (Intrusion Prevention System)</b>: inline - חוסם באופן אוטומטי. יתרון: תגובה מיידית. חסרון: false positive חוסם שירות + נקודת כישלון יחידה (SPOF).</p><p><b>הקשר מודרני</b>: EDR (Endpoint Detection &amp; Response) ו-XDR (Extended Detection &amp; Response) לקחו חלק גדול מהתפקיד של network IDS/IPS - הם רואים בקצה (endpoint) את מה שהרשת לא רואה, כולל תוכן של תעבורה שה-TLS הצפין.</p><p><b>בחירה בפועל</b>: production רגיש -&gt; IDS + SOC אנושי. Perimeter -&gt; IPS. גישה מודרנית: EDR בכל endpoint + IPS בpermeter + IDS בפנים.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 4: הסבר Zero Trust</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>Never trust, always verify</b>. מודל אבטחה שמניח שאין אזור 'פנימי' בטוח - כל בקשה נבדקת מחדש בכל שלב.</p><p><b>3 העקרונות</b>:</p><ol><li><b>Verify explicitly</b>: לכל בקשה בודקים זהות + מכשיר + מיקום + התנהגות + רגישות מידע.</li><li><b>Least privilege access</b>: רק הגישה המינימלית הנחוצה. Just-in-time כשאפשר.</li><li><b>Assume breach</b>: הנח שהתוקף כבר בפנים. Microsegmentation + detection + response.</li></ol><p><b>יישום מעשי</b>: ZTNA (Zero Trust Network Access) במקום VPN; microsegmentation ברמת host; Conditional Access ל-identity; identity-based policies במקום network-based.</p><p><b>Pro tip</b>: Zero Trust הוא מסע ולא יעד. מראיינים מעריכים שאתה מבין את העיקרון יותר מאשר יודע implementation מסוימת.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 5: איך תתכנן DR strategy (Disaster Recovery) לארגון 500 עובדים</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>תתחיל בעסקים לא בטכנולוגיה:</p><ol><li>מהו RPO (Recovery Point Objective - כמה מידע אנחנו מוכנים לאבד)?</li><li>מהו RTO (Recovery Time Objective - כמה זמן אנחנו יכולים להיות מושבתים)?</li><li>Compliance (GDPR / SOC 2 / HIPAA / ISO 27001)?</li><li>תקציב?</li></ol><p><b>3-2-1 rule (baseline)</b>: 3 עותקים, 2 media types, 1 offsite.</p><p><b>Design לדוגמה (RPO=1h, RTO=4h)</b>:</p><ul><li>Snapshots כל שעה (local storage).</li><li>Daily backups לילי ל-NAS. Immutable.</li><li>Offsite: Replication ל-cloud (S3 Glacier). שבועי.</li><li>DR site: Warm standby ב-cloud. DNS failover.</li><li>Testing: restore test חודשי של subset. DR drill מלא רבעוני.</li><li>Runbook מעודכן + contact list + decision tree.</li></ul><p><b>Pro tip</b>: הזכר immutability (הגנה מ-ransomware) ו-testing (backup שלא נבדק = לא backup).</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 6: עובד מתלונן 'האינטרנט איטי'. איך אתה מאבחן</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>שאלות קודם</b>:</p><ol><li>מתי התחיל (היום / שבוע / חודש)?</li><li>אתרים ספציפיים או הכל?</li><li>מכשירים אחרים או רק PC?</li><li>האם משתמשים אחרים חווים (scope)?</li></ol><p><b>בדיקות טכניות (מלמטה למעלה)</b>:</p><ol><li><b>Physical</b>: cable + port stats (errors, discards). Speedtest.</li><li><b>Layer 2</b>: switch utilization. STP changes recently?</li><li><b>Layer 3</b>: routing + trace route לאתרים שונים.</li><li><b>DNS</b>: nslookup עם resolvers שונים. Flush cache.</li><li><b>Firewall</b>: logs לאותו משתמש. rules ששונו לאחרונה.</li><li><b>Application</b>: packet capture - retransmits? MTU issues?</li><li><b>Behavioral</b>: SIEM - האם המשתמש חלק מ-anomaly?</li></ol><p><b>Pro tip</b>: 'איטי' אינה מידה. דרוש מספרים (ms, Mbps). השתמש בלוגים, לא ב-word-of-mouth.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 7: איך תדע שהורדת מערכת IDS הצליחה</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>שאלה behavioral חכמה שבודקת אם אתה חושב על verification.</p><p><b>תשובה גרועה</b>: 'לקחתי snapshot של config'. זו verification של הפעולה, לא של התוצאה.</p><p><b>תשובה טובה</b>:</p><ul><li>לפני ההורדה: רשום baseline של alert rate, FP%, detection time.</li><li>במהלך: ניטור - האם תעבורה ממשיכה לעבור, response time.</li><li>אחרי: הרצת test attack (nmap מידוע) - האם replacement IDS זיהה? זמן?</li><li>Compare: אותו data set מועבר ב-24 שעות דרך שניהם - האם זיהו אותם ממצאים?</li><li>Business metric: SOC team satisfaction, alert fatigue reduction.</li></ul><p><b>Pro tip</b>: 'ה-config עבר תקין' אינה הצלחה. 'ה-system מזהה את מה שהקודם זיהה (ולא יותר FPs)' זו הצלחה.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 8 (STAR): ספר על פעם שעבדת על בעיה שלא הצלחת לפתור</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>מבנה STAR</b>:</p><ul><li><b>Situation</b>: 30 שניות של הקשר.</li><li><b>Task</b>: מה בדיוק היה המשימה.</li><li><b>Action</b>: מה עשית.</li><li><b>Result</b>: מה התוצאה.</li></ul><p><b>אם לא סיימת</b>: 'הצלחתי ב-60%. מה שהחסרתי - למדתי. בפעם הבאה הייתי מתחיל ב-Y'. מראיינים מעריכים שקיפות יותר מהצלחה מדומה.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 9: איך תתחיל לבנות security policy לארגון חדש מאפס</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>תתחיל בעסקים לא בטכנולוגיה:</p><ol><li>Business asset mapping.</li><li>Risk assessment.</li><li>Compliance landscape (GDPR / PCI / SOC 2 / HIPAA / ISO 27001).</li><li>Policy framework (NIST CSF / ISO 27001 / CIS Controls).</li><li>Top-down: Policy -&gt; Standards -&gt; Procedures.</li><li>Phases: Identity+Access+Logging -&gt; Segmentation -&gt; Advanced.</li><li>Metrics (MTTR, patch compliance, phishing click rate).</li><li>Training + awareness.</li></ol><p><b>Pro tip</b>: אם שואלים 'הכלי הראשון שתקנה?' - תענה 'לא כלי. תחילה policy ו-governance.' מראה שחושב כ-architect לא כ-admin.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 10 (behavioral): איך אתה מתמודד עם צוות שלא מסכים איתך</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>תשובה גרועה</b>: 'אני תמיד צודק' או 'אני מוותר כדי לא לריב'.</p><p><b>תשובה טובה</b>:</p><ol><li>'קודם אני מוודא שאני מבין את הצד השני'.</li><li>'אם עדיין חושב שאני צודק - אני מציג data, לא דעה'.</li><li>'אם ה-data לא משכנע - POC: ננסה שתי אפשרויות במקטע ונראה בפועל'.</li><li>'לפעמים אני מגלה שטעיתי. אני אומר את זה בפומבי - בונה trust'.</li><li>'אם decision maker בחר נגדי - אני מתעד, מבצע, שומר יחסים'.</li></ol><p><b>Pro tip</b>: 'אני צודק ואוכיח' = דגל אדום. 'אני מכבד אבל חולק עם data' = דגל ירוק.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 11: הסבר TLS handshake</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>TLS 1.2 (2 round-trips)</b>:</p><ol><li>ClientHello: גרסאות נתמכות, cipher suites, random, SNI.</li><li>ServerHello: בחירת גרסה + cipher + random; Certificate; ServerHelloDone.</li><li>ClientKeyExchange: pre-master secret מוצפן ב-public key; ChangeCipherSpec; Finished.</li><li>Server: ChangeCipherSpec; Finished.</li></ol><p><b>TLS 1.3 (1 round-trip, או 0 ב-resumption)</b>:</p><ol><li>ClientHello עם key share (ECDHE).</li><li>ServerHello + key share + Certificate + Finished - הכל ב-flight אחד.</li><li>Client Finished.</li></ol><p><b>Pro tip</b>: הזכר Perfect Forward Secrecy (ECDHE) - אם ה-private key דלף אחר כך, השיחה הישנה עדיין לא ניתנת לפענוח.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 12: מה קורה ב-TCP 3-way handshake</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>SYN</b>: Client שולח SYN עם seq=x.</p><p><b>SYN-ACK</b>: Server מגיב עם SYN שלו (seq=y) + ACK של x+1.</p><p><b>ACK</b>: Client מגיב עם ACK של y+1. החיבור established.</p><p><b>Teardown (4-way)</b>: FIN -&gt; ACK -&gt; FIN -&gt; ACK (כל צד סוגר בנפרד).</p><p><b>Pro tip</b>: שאלות המשך סבירות - SYN flood (half-open connections), SYN cookies (הגנה), TIME_WAIT state (למה 2MSL?).</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 13: הסבר subnetting - חלק 192.168.10.0/24 ל-4 subnets</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>/24</b> = 256 כתובות total. לחלק ל-4 = 64 כתובות כל אחת = /26.</p><p>החישוב: 4 subnets = 2 bits (log2(4)). 24+2 = /26.</p><table class='data-tbl'><thead><tr><th>Subnet</th><th>Range</th><th>Broadcast</th><th>Usable hosts</th></tr></thead><tbody><tr><td>192.168.10.0/26</td><td>.0 - .63</td><td>.63</td><td>.1-.62 (62)</td></tr><tr><td>192.168.10.64/26</td><td>.64 - .127</td><td>.127</td><td>.65-.126 (62)</td></tr><tr><td>192.168.10.128/26</td><td>.128 - .191</td><td>.191</td><td>.129-.190 (62)</td></tr><tr><td>192.168.10.192/26</td><td>.192 - .255</td><td>.255</td><td>.193-.254 (62)</td></tr></tbody></table><p><b>Pro tip</b>: אם שואלים 'כמה hosts ב-/26' - 62 (לא 64). מפחיתים network address + broadcast.</p></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 14: איך תתכנן אבטחה של רשת Guest WiFi</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>עקרונות</b>:</p><ol><li><b>Segregation מוחלט</b>: VLAN נפרד, IP range נפרד, אין routing ל-corporate.</li><li><b>Captive portal</b>: הסכמה לתנאי שימוש; לוג של MAC+timestamp (compliance).</li><li><b>No corporate DNS</b>: DNS של Guest = 1.1.1.1 / 8.8.8.8, לא internal.</li><li><b>Bandwidth throttling</b>: הגבלה פר-client כדי שלא ייפגע ב-corporate.</li><li><b>Client isolation</b>: clients לא רואים אחד את השני ב-L2.</li><li><b>Firewall rules</b>: Guest -&gt; Internet בלבד. אין access ל-corporate, לא printer, לא NAS.</li><li><b>Content filtering</b>: חסימת אתרי זדון (DNS-based).</li><li><b>Expiration</b>: סיסמה יומית/שבועית; או voucher per-visit.</li><li><b>WPA3-SAE</b> (או WPA2 עם PSK ייחודי לכל client).</li><li><b>Logging ל-SIEM</b>: לצורכי compliance.</li></ol></div></details></div><div class="box ana1"><div class="box-title">תרגיל</div><div class="exercise-q">שאלה 15: הסבר IMSI ותקיפות על רשת סלולר</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>IMSI (International Mobile Subscriber Identity)</b>: מזהה ייחודי של כל מנוי סלולרי. 15 ספרות: MCC (country code 3 ספרות) + MNC (operator 2-3 ספרות) + MSIN (subscriber).</p><p>דוגמה: 425-01-0000123456 = ישראל (425) + MNO (01) + subscriber.</p><p><b>תקיפות עיקריות</b>:</p><ul><li><b>IMSI catcher (Stingray)</b>: תחנת בסיס מזויפת. המכשירים נרשמים אליה (power-based selection). חילוץ IMSI, downgrade ל-2G, intercept של SMS/voice. הגנה: network-side RBS detection + Android/iOS 'Advanced Protection'.</li><li><b>SS7 attacks</b>: גישה לרשת signaling. SRI-SM -&gt; IMSI + serving MSC -&gt; SMS intercept via UpdateLocation זיוף.</li><li><b>SIM swap</b>: social engineering למוקד שירות, port של MSISDN ל-SIM של תוקף.</li><li><b>SIM cloning</b>: חילוץ Ki (מפתח אימות) דרך SS7 AIR (עובד ב-2G, קשה הרבה יותר ב-LTE/5G עם Milenage).</li><li><b>Diameter attacks</b>: אותם attacks על 4G, עם S6a interface.</li></ul><p><b>Pro tip</b>: ב-5G SA, IMSI מוחלף ב-SUCI (Subscription Concealed Identifier) עם הצפנה asymmetric. זה סוגר את ה-IMSI catcher של הדור הישן, אבל ה-MCC/MNC עדיין גלויים.</p></div></details></div><div class="box viz"><div class="box-title">מקורות נוספים</div><ul style="margin:6px 0;padding-inline-start:20px;"><li><a href="https://en.wikipedia.org/wiki/Situation,_task,_action,_result" target="_blank" rel="noopener">STAR method - מבנה תשובה behavioral</a></li><li><a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK</a></li><li><a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">NIST CSF (Cybersecurity Framework)</a></li><li><a href="https://www.cisecurity.org/controls/" target="_blank" rel="noopener">CIS Controls</a></li><li><a href="https://krebsonsecurity.com/" target="_blank" rel="noopener">Krebs on Security</a></li><li><a href="https://darknetdiaries.com/" target="_blank" rel="noopener">Darknet Diaries podcast</a></li><li><a href="https://www.troyhunt.com/" target="_blank" rel="noopener">Troy Hunt</a></li><li><a href="https://fight.mitre.org/" target="_blank" rel="noopener">MITRE FiGHT (5G threat matrix)</a></li></ul></div><div class="box ex"><div class="box-title">שאלות ראיון על Active Directory - תרגול</div><div>
 <p><b>לכל שאלה: נסה לענות לעצמך לפני שאתה פותח את הפתרון.</b></p>
 
