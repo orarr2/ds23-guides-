@@ -1715,7 +1715,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 
 <p><b>עקרון 5 - הצלב מקורות בזמן אמת, לא בסוף.</b> ראית מכשיר ב-nmap, חפש אותו מיד ב-DHCP, ב-DNS, ב-AD, ב-SCCM. חוסר הופעה באחד המקורות הוא ממצא (shadow IT, מכשיר דורמנטי, פער ניטור). אם תחכה לסוף התרגיל, תשכח איפה ראית מה.</p>
 
-<p><b>עקרון 6 - חפש חזרתיות וחריגים ב-OUI.</b> שלושת הבתים הראשונים של כתובת MAC (OUI - Organizationally Unique Identifier) מזהים את יצרן הכרטיס. 00:50:56 הוא VMware, 00:0C:29 הוא VMware ישן, 00:15:5D הוא Hyper-V, B8:27:EB הוא Raspberry Pi, 48:0F:CF הוא HP. חזרתיות מראה שסביבה מאוחדת (כל 00:50:56 - סביר להניח cluster VMware); חריג יחיד הוא ממצא.</p>
+<p><b>עקרון 6 - חפש חזרתיות וחריגים ב-OUI.</b> שלושת הבתים הראשונים של כתובת MAC (OUI - Organizationally Unique Identifier) מזהים את יצרן הכרטיס. אין צורך לשנן קידומות - הבדיקה בזמן אמת היא מול IEEE (<code>standards-oui.ieee.org/oui/oui.csv</code>) או <code>wireshark.org/tools/oui-lookup.html</code>, או ישירות ב-Wireshark תחת <b>View → Name Resolution → Resolve Physical Addresses</b>. העיקרון החשוב הוא דפוס: חזרתיות של אותה קידומת ברשת מצביעה על סביבה מאוחדת (לרוב וירטואליזציה או דגם מחשב אחיד); קידומת בודדת וחריגה בתוך רשת שבה כל השאר מיוצרנים זהים היא ממצא שדורש הסבר (shadow IT, מכשיר ניידים שהתחבר ל-LAN, IoT לא מתועד). הגישה הזו היא לזהות חוסר אחידות, לא לזכור מי מיוצר על ידי מי.</p>
 
 <p><b>עקרון 7 - הפרדת רשתות היא עקרון מפתח להגנה.</b> בכל ארכיטקטורה מודרנית מצופה שתהיה חלוקה לאזורי אמון (VLAN, APN, security zone). כאשר אתה סוקר firewall rules, שאל לכל חוק מהי האזור המקור והאזור היעד, ולמה הם צריכים לדבר. חוק שמאפשר Admin → Any או Dev → Prod הוא דגל אדום כמעט תמיד.</p>
 
@@ -1774,6 +1774,196 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <tr><td>Password audit</td><td><b>DSInternals</b></td><td>בדיקה אם hashes מ-NTDS.dit מופיעים בדליפות ידועות.</td></tr>
 </tbody>
 </table>
+</div></div><div class="box ml"><div class="box-title">MITRE ATT&amp;CK - 14 טקטיקות, Navigator, ולראיון</div><div><p><b>ATT&amp;CK (Adversarial Tactics, Techniques &amp; Common Knowledge)</b> הוא מסגרת ידע ציבורית של MITRE Corporation המתעדת את מה שתוקפים עושים בפועל - לא תאוריה אלא טכניקות שנצפו בתקיפות אמת. ההיררכיה: <b>Tactic</b> (ה-"למה", המטרה של התוקף) → <b>Technique</b> (ה-"איך") → <b>Sub-technique</b> (וריאציה ספציפית) → <b>Procedure</b> (יישום של קבוצת תקיפה מסוימת).</p>
+
+<p><b>14 הטקטיקות במטריצת Enterprise</b> - שנן את הסדר ואת הרעיון מאחורי כל אחת, לא את מספר הטכניקות:</p>
+<ol>
+<li><b>Reconnaissance</b> - איסוף מידע על הארגון לפני התקיפה (OSINT, סריקות פסיביות, LinkedIn).</li>
+<li><b>Resource Development</b> - הכנת תשתית, דומיינים, חשבונות וכלים (רישום דומיין typosquatted, הקמת C2).</li>
+<li><b>Initial Access</b> - כניסה ראשונה, למשל פישינג, ניצול שירות חשוף, Supply chain.</li>
+<li><b>Execution</b> - הרצת קוד ביעד, למשל PowerShell, מאקרו של Office, scheduled task.</li>
+<li><b>Persistence</b> - הישארות אחרי הפעלה מחדש או החלפת סיסמה (registry run keys, service, scheduled task, golden ticket).</li>
+<li><b>Privilege Escalation</b> - השגת הרשאות גבוהות יותר (UAC bypass, token impersonation, Kerberoasting).</li>
+<li><b>Defense Evasion</b> - עקיפת הגנות, הסתרה, השבתת לוגים וכלי אבטחה.</li>
+<li><b>Credential Access</b> - גניבת סיסמאות, Hashes וכרטיסי Kerberos (Mimikatz, LSASS dump, DCSync).</li>
+<li><b>Discovery</b> - מיפוי הסביבה מבפנים (<code>net group</code>, <code>bloodhound</code>, סריקת LAN פנימית).</li>
+<li><b>Lateral Movement</b> - מעבר בין מחשבים (PsExec, WMI, RDP, pass-the-hash, pass-the-ticket).</li>
+<li><b>Collection</b> - איסוף המידע שמעניין את התוקף (קבצים, מסכים, keystrokes, email).</li>
+<li><b>Command and Control (C2)</b> - ערוץ תקשורת עם התוקף (HTTPS beacon, DNS tunneling, Domain Fronting).</li>
+<li><b>Exfiltration</b> - הוצאת המידע החוצה (העלאה ל-cloud storage, DNS, HTTPS לדומיין תוקף).</li>
+<li><b>Impact</b> - פגיעה בפעולת הארגון (הצפנה/Ransomware, מחיקה, Defacement, Wiper, DoS).</li>
+</ol>
+
+<p><b>MITRE ATT&amp;CK Navigator</b> הוא כלי ווב חינמי של MITRE (<code>mitre-attack.github.io/attack-navigator/</code>) שמציג את כל המטריצה כטבלה ומאפשר <b>לצבוע טכניקות</b> - בד"כ ב-layer אחד מסמנים מה מכוסה בזיהוי/הגנה, ובלאייר שני מה שימש קבוצת תקיפה מסוימת שרלוונטית לארגון (למשל APT29 או קבוצה אזורית). <b>השוואה בין שתי שכבות (layer diff)</b> מראה מיד את פערי הכיסוי: טכניקות שהתוקפים הרלוונטיים משתמשים בהן ואנחנו לא רואים. התוצר הנפוץ הוא JSON שמייבאים לוינדהאנט או לפלטפורמת ה-SIEM.</p>
+
+<p><b>ATT&amp;CK לעומת Cyber Kill Chain</b> - שתי מסגרות שונות שמשרתות תפקידים שונים ולא מחליפות זו את זו:</p>
+<table class="meta-table"><thead><tr><th>מאפיין</th><th>Cyber Kill Chain (Lockheed Martin, 2011)</th><th>MITRE ATT&amp;CK (2013+)</th></tr></thead><tbody>
+<tr><td>מבנה</td><td>רצף ליניארי של 7 שלבים</td><td>מטריצה של 14 טקטיקות + מאות טכניקות</td></tr>
+<tr><td>רמת פירוט</td><td>כללית, קונצפטואלית</td><td>פרטנית ברמת כלי/פקודה</td></tr>
+<tr><td>היקף</td><td>בעיקר עד פריצה (perimeter)</td><td>לפני, במהלך, ואחרי הפריצה (post-exploitation מודגש)</td></tr>
+<tr><td>מבוסס על</td><td>דוקטרינה צבאית-כריית נתונים</td><td>תצפיות ממשיות בתקיפות</td></tr>
+<tr><td>עדכון</td><td>סטטי יחסית</td><td>עדכון קבוע; קבוצות תקיפה ונוזקות חדשות נוספות ברציפות</td></tr>
+<tr><td>שימוש</td><td>הסבר הנהלתי, שפה משותפת גבוהה</td><td>Threat modeling, gap analysis, detection engineering</td></tr>
+</tbody></table>
+
+<p><b>TTP</b> - ראשי תיבות של <b>Tactics, Techniques and Procedures</b>. זו ההתנהגות של תוקף ברמות ההיררכיה של ATT&amp;CK. חשוב להבדיל מ-<b>IOC (Indicator of Compromise)</b>: IOC הוא ערך קונקרטי כמו כתובת IP, Hash של קובץ, או שם domain - שתוקפים משנים בקלות בין מתקפה למתקפה (Low Pyramid of Pain של David Bianco). TTP הוא התנהגות שקשה לתוקף לשנות בלי לבנות סט כלים חדש, ולכן הגנה המבוססת על TTPs אפקטיבית יותר לאורך זמן מהגנה המבוססת על IOCs בלבד.</p>
+
+<p><b>פירמידת הכאב (Pyramid of Pain, Bianco)</b> - ככל שנגלה לתוקף בשכבה גבוהה יותר, הוא יסבול יותר להחליף אותה:</p>
+<ol>
+<li>Hash values (קל לשנות - שינוי בבייט אחד).</li>
+<li>IP addresses (קל - שוכרים VPS חדש).</li>
+<li>Domain names (עולה קצת יותר).</li>
+<li>Network/Host artifacts (יצרן artifact אחר, אבל צריך לכתוב קוד).</li>
+<li>Tools (צריך להחליף או לפתח כלי חדש).</li>
+<li><b>TTPs</b> (הכי קשה - שינוי דרך העבודה עצמה).</li>
+</ol>
+
+<p><b>שאלות ראיון טיפוסיות על ATT&amp;CK ומענה:</b></p>
+<ul>
+<li><b>מה ההבדל בין ATT&amp;CK ל-Cyber Kill Chain?</b> Kill Chain של Lockheed Martin היא מודל ליניארי של שבעה שלבים ברמה גבוהה שתוכנן בעיקר להגנה פרימטרית. ATT&amp;CK היא מטריצה מפורטת של 14 טקטיקות × מאות טכניקות, מבוססת על תצפיות אמיתיות, ומתמקדת גם במה שקורה אחרי החדירה - שם Kill Chain חלשה. הן משלימות: Kill Chain לשפה גבוהה מול הנהלה, ATT&amp;CK לעבודה מעשית של SOC/Threat Hunting.</li>
+<li><b>איך תשתמש ב-ATT&amp;CK ביום הראשון ב-SOC?</b> אבין את התיוג של ההתראות (איזו טכניקה הופעלה), אשתמש בעמודת ה-Mitigations ו-Detection של הטכניקה כדי להחליט מה לחפש הלאה (אם רואים T1059.001 PowerShell - לבדוק Script Block Logging), ואתעד את החקירה לפי מספרי הטכניקות כדי שכל חוקר הבא יבין את הקונטקסט. בנוסף אסתכל ב-Navigator איזו קבוצת תקיפה ידועה משתמשת באותה טכניקה, כדי לחזות את הצעדים הבאים שלה.</li>
+<li><b>מה זה TTP ולמה זה חשוב יותר מ-IOCs?</b> TTP = Tactics, Techniques, Procedures - התנהגות של תוקף שקשה לו לשנות (למשל "משתמש ב-DCSync לחילוץ Hashes"), בניגוד ל-IOC (IP, Hash, Domain) שתוקף משנה בקלות בין מתקפה למתקפה. הגנה המבוססת על TTPs מחזיקה לאורך זמן; הגנה על IOCs בלבד מתיישנת בתוך שעות.</li>
+<li><b>תאר תקיפה טיפוסית לפי ATT&amp;CK מקצה לקצה.</b> דוגמה: Reconnaissance (OSINT ב-LinkedIn על עובדי IT) → Initial Access (Spearphishing Attachment) → Execution (PowerShell מהמאקרו) → Persistence (Registry Run Key) → Credential Access (LSASS dump + Mimikatz) → Discovery (bloodhound ב-AD) → Lateral Movement (Pass-the-Hash ל-DC) → Collection (SharePoint document scrape) → Exfiltration (HTTPS לדומיין תוקף) → Impact (Ransomware - LockBit). לכל צעד מספר ATT&amp;CK ספציפי.</li>
+<li><b>מה תעשה אם ההנהלה שואלת "האם אנחנו מכוסים מול APT29?"</b> הייתי נכנס ל-Navigator, טוען את שכבת APT29 (רשימת הטכניקות שהם נצפו בהן), ובמקביל טוען את שכבת הארגון (מה יש לנו כיסוי זיהוי/הגנה). עושה layer diff ומייצר דוח: X אחוז כיסוי, פערים ספציפיים בטקטיקות Y ו-Z, ותוכנית עבודה לכיסוי הפערים לפי עדיפות השפעה.</li>
+</ul></div></div><div class="box ml"><div class="box-title">ארגז כלים אזרחיים למיפוי, זיהוי ותקיפה (מסודר לפי טקטיקת ATT&amp;CK)</div><div><p><b>הערה חשובה לפני:</b> כל הכלים ברשימה הם dual-use - משמשים גם במתגוננים (Red Team פנימי, פורנזיקה, pen-testing מבוקר) וגם בתוקפים. הפעלה של כל כלי אקטיבי (סריקה, Fuzzing, brute force, exploitation) מחייבת <b>אישור בכתב של בעל הנכס</b> (Rules of Engagement - ROE), אחרת זו עבירה פלילית לפי חוק המחשבים 1995. הרשימה נועדה להכרה מקצועית לראיונות ולעבודה במסגרת מורשית בלבד.</p>
+
+<p><b>Reconnaissance (טקטיקה 1) - מיפוי פסיבי של הארגון מבחוץ, בלי לגעת בו:</b></p>
+<table class="meta-table"><thead><tr><th>כלי</th><th>מה הוא עושה</th><th>רישיון/מחיר</th></tr></thead><tbody>
+<tr><td><b>Maltego</b> (maltego.com)</td><td>פלטפורמת ויזואליזציה של OSINT. גרף של ישויות (person, domain, IP, email) וקשרים ביניהן. יש Transforms שמחברים לעשרות מקורות (Shodan, VirusTotal, HIBP, LinkedIn). האפליקציה המועדפת של analysts.</td><td>Community Edition חינם (מוגבל ל-12 ישויות ב-transform), Classic/XL/Case File בתשלום.</td></tr>
+<tr><td><b>SpiderFoot</b> (spiderfoot.net)</td><td>Automation של 200+ מקורות OSINT. מכניסים domain/IP/email ומקבלים דוח מלא. Self-hosted או SaaS (SpiderFoot HX).</td><td>Open Source, HX בתשלום.</td></tr>
+<tr><td><b>Recon-ng</b></td><td>Framework CLI ב-Python. דומה למבנה של Metasploit אבל רק recon פסיבי. Modules מאורגנים לפי קטגוריה.</td><td>Open Source (GitHub: lanmaster53/recon-ng).</td></tr>
+<tr><td><b>theHarvester</b></td><td>CLI קלאסי. אוסף emails, subdomains, hosts, employee names ממנועי חיפוש, Shodan, Hunter, LinkedIn.</td><td>Open Source.</td></tr>
+<tr><td><b>Shodan</b> (shodan.io)</td><td>"Google ל-IoT" - אינדקס של כל הדברים החשופים לאינטרנט. סינון לפי <code>org:"Bezeq Israel"</code>, <code>country:IL port:3389</code>, <code>product:"VMware vCenter"</code>.</td><td>Free חלקי, Membership שנתי כ-50 דולר, Enterprise יותר.</td></tr>
+<tr><td><b>Censys</b> (censys.io)</td><td>דומה ל-Shodan עם דגש על tls certificates ו-scan data. יש free tier, Enterprise.</td><td>Free limited.</td></tr>
+<tr><td><b>Amass</b> (owasp.org/amass)</td><td>OWASP framework ל-subdomain enumeration (פסיבי+אקטיבי). משלב 55+ מקורות.</td><td>Open Source.</td></tr>
+<tr><td><b>Subfinder</b></td><td>CLI מהיר של ProjectDiscovery, passive subdomain enumeration.</td><td>Open Source.</td></tr>
+<tr><td><b>crt.sh, Censys Certificates</b></td><td>חיפוש ב-Certificate Transparency Logs - גילוי subdomains דרך תעודות SSL שהונפקו.</td><td>Free.</td></tr>
+<tr><td><b>Sherlock</b></td><td>בדיקת נוכחות של username ב-400+ רשתות חברתיות.</td><td>Open Source.</td></tr>
+<tr><td><b>GHunt</b></td><td>חילוץ מידע מחשבון Google (profile, GAIA ID, reviews, calendar).</td><td>Open Source.</td></tr>
+<tr><td><b>Have I Been Pwned (HIBP)</b></td><td>בדיקה אם email/password הופיעו בדליפות.</td><td>Free (יש API בתשלום).</td></tr>
+<tr><td><b>Hunter.io</b></td><td>חיפוש כתובות email של ארגון לפי פורמט.</td><td>Free limited.</td></tr>
+<tr><td><b>LinkedIn Sales Navigator</b></td><td>חיפוש מתקדם של עובדים לפי חברה, תפקיד, אזור. מקור מרכזי לפישינג ממוקד.</td><td>Paid (SI 60-130 דולר לחודש).</td></tr>
+<tr><td><b>Google Dorks, Wayback Machine</b></td><td>שאילתות ממוקדות (<code>site:example.com filetype:pdf confidential</code>), היסטוריית אתרים.</td><td>Free.</td></tr>
+</tbody></table>
+
+<p><b>Active Discovery (טקטיקה 9 + איתור במקום Reconnaissance) - סריקה אקטיבית, דורש אישור:</b></p>
+<table class="meta-table"><thead><tr><th>כלי</th><th>מה הוא עושה</th><th>רישיון</th></tr></thead><tbody>
+<tr><td><b>Nmap</b> (nmap.org)</td><td>סורק הפורטים הסטנדרטי. גילוי host, service detection (-sV), OS fingerprinting (-O), NSE scripts (vuln/auth/discovery).</td><td>Open Source.</td></tr>
+<tr><td><b>Masscan</b></td><td>סריקה בקצב גבוה מאוד (מיליון חבילות לשנייה) של פורטים. משלים ל-Nmap כשסורקים subnet גדול.</td><td>Open Source.</td></tr>
+<tr><td><b>Zmap</b></td><td>Internet-wide scanning (כל IPv4 בדקות). משמש למחקר אקדמי.</td><td>Open Source.</td></tr>
+<tr><td><b>Rustscan</b></td><td>wrapper מהיר ל-Nmap, מריץ תחילה סריקה בקצב גבוה ואז nmap deep על הפתוחים.</td><td>Open Source.</td></tr>
+<tr><td><b>Angry IP Scanner / SoftPerfect / Advanced IP Scanner</b></td><td>סורקי LAN GUI לווינדוס. פשוטים, לא רק פתיחת פורט אלא גם hostname, MAC, יצרן.</td><td>Free/Shareware.</td></tr>
+<tr><td><b>Nuclei</b> (projectdiscovery.io)</td><td>Template-based vulnerability scanner. אלפי templates (CVE, misconfigs) בפורמט YAML.</td><td>Open Source.</td></tr>
+</tbody></table>
+
+<p><b>Credential Access + Discovery + Lateral Movement (טקטיקות 8, 9, 10) - עבודה פנימית ב-Active Directory ובמערכות Windows:</b></p>
+<table class="meta-table"><thead><tr><th>כלי</th><th>מה הוא עושה</th><th>רישיון</th></tr></thead><tbody>
+<tr><td><b>BloodHound / SharpHound</b> (bloodhoundenterprise.io)</td><td>איסוף כל יחסי ה-AD (groups, ACLs, sessions, trusts) ויצירת graph של "מי יכול להגיע ל-Domain Admin דרך איזו שרשרת". הכלי המרכזי לפריצה פנימית וגם לדיפנסיב (gap analysis).</td><td>Community Free, Enterprise בתשלום.</td></tr>
+<tr><td><b>PingCastle</b> (pingcastle.com)</td><td>סקירה דיפנסיבית של AD, מחולל דוח ציון סיכון מהיר (בדקות). כלי מצוין לצד ה-Blue Team.</td><td>Free for one-time audit.</td></tr>
+<tr><td><b>Impacket</b> (Core Security)</td><td>אוסף Python scripts לפרוטוקולי רשת Windows: smbexec, wmiexec, secretsdump, ntlmrelayx, GetUserSPNs, psexec.</td><td>Open Source.</td></tr>
+<tr><td><b>Mimikatz</b></td><td>Benjamin Delpy. חילוץ credentials מ-LSASS, DCSync, Golden Ticket, Pass-the-Hash. הכלי האייקוני של post-exploitation.</td><td>Open Source.</td></tr>
+<tr><td><b>Rubeus</b></td><td>C# tool ל-Kerberos abuse: Kerberoasting, AS-REP roasting, S4U, Ticket forgery.</td><td>Open Source (GhostPack).</td></tr>
+<tr><td><b>Responder</b></td><td>LLMNR/NBT-NS/MDNS poisoner. אוסף NTLMv2 hashes מרשת פנימית.</td><td>Open Source.</td></tr>
+<tr><td><b>PowerSploit, PowerView, Nishang</b></td><td>PowerShell modules לrecon וpost-exploitation ב-AD.</td><td>Open Source.</td></tr>
+<tr><td><b>Certipy / Certify</b></td><td>פגיעויות ESC1-ESC15 ב-AD CS. חילוץ תעודות ו-impersonation.</td><td>Open Source.</td></tr>
+<tr><td><b>Kerbrute</b></td><td>enumerate + password spray מול Kerberos PreAuth. מהיר ובלתי מרעיש יחסית.</td><td>Open Source.</td></tr>
+</tbody></table>
+
+<p><b>Password Attacks (טקטיקה 8) - כבר לאחר שיש hashes או לצורך brute force:</b></p>
+<table class="meta-table"><thead><tr><th>כלי</th><th>מה הוא עושה</th><th>רישיון</th></tr></thead><tbody>
+<tr><td><b>Hashcat</b></td><td>GPU-accelerated password cracking. תומך במאות פורמטים (NTLM, Kerberos, bcrypt, WPA2). מהיר ביותר.</td><td>Open Source.</td></tr>
+<tr><td><b>John the Ripper (JtR)</b></td><td>CPU-based cracker עם heuristics חזקים. "Jumbo" version תומך בעוד פורמטים.</td><td>Open Source.</td></tr>
+<tr><td><b>Hydra / Medusa</b></td><td>Network brute force מול שירותים (SSH, RDP, HTTP forms, FTP, SMB).</td><td>Open Source.</td></tr>
+<tr><td><b>CrackMapExec (CME) / NetExec</b></td><td>Swiss Army knife לעבודה מול Windows networks: enumeration, spray, lateral movement במכה אחת.</td><td>Open Source.</td></tr>
+</tbody></table>
+
+<p><b>Exploitation + Initial Access (טקטיקות 3, 4) - frameworks להרצה של payloads:</b></p>
+<table class="meta-table"><thead><tr><th>כלי</th><th>מה הוא עושה</th><th>רישיון</th></tr></thead><tbody>
+<tr><td><b>Metasploit Framework (MSF)</b></td><td>הפלטפורמה הקלאסית. 2000+ exploits, 1000+ payloads, 500+ auxiliary modules. msfconsole/msfvenom/meterpreter.</td><td>Open Source (Community), Pro בתשלום.</td></tr>
+<tr><td><b>Cobalt Strike</b></td><td>C2 framework מסחרי, סטנדרט תעשייה ב-Red Teams. Beacon payload עם Malleable C2 profiles. גם משמש לרעה (crackים דלפו).</td><td>Commercial - ~5900 דולר לשנה למשתמש.</td></tr>
+<tr><td><b>Sliver</b></td><td>C2 framework open source מודרני, Go-based. חלופה פתוחה ל-Cobalt Strike.</td><td>Open Source (BishopFox).</td></tr>
+<tr><td><b>Havoc, Mythic, Empire</b></td><td>C2 frameworks נוספים (Havoc מודרני יפה; Mythic מודולרי; Empire ישן אך קלאסי).</td><td>Open Source.</td></tr>
+<tr><td><b>SearchSploit (Exploit-DB)</b></td><td>בסיס נתונים מקומי של exploits לפי CVE/שם מוצר.</td><td>Open Source.</td></tr>
+</tbody></table>
+
+<p><b>Web Application Testing (טקטיקה 3 + 4):</b></p>
+<table class="meta-table"><thead><tr><th>כלי</th><th>מה הוא עושה</th><th>רישיון</th></tr></thead><tbody>
+<tr><td><b>Burp Suite</b> (PortSwigger)</td><td>Intercepting proxy + web vulnerability scanner. הכלי הראשי לבדיקת אפליקציות web. גם רשום בCertifications של PortSwigger (BSCP).</td><td>Community Free (ללא scanner), Pro ~450 דולר לשנה.</td></tr>
+<tr><td><b>OWASP ZAP</b></td><td>החלופה הפתוחה ל-Burp. פחות ליטוש אבל פתוח ולחלוטין חופשי.</td><td>Open Source.</td></tr>
+<tr><td><b>sqlmap</b></td><td>האוטומציה הסטנדרטית ל-SQL injection. מזהה ומנצל.</td><td>Open Source.</td></tr>
+<tr><td><b>Nikto</b></td><td>Web server scanner קלאסי. מוצא קבצים ידועים, גירסאות, misconfigurations.</td><td>Open Source.</td></tr>
+<tr><td><b>Gobuster / FFuF / Dirsearch</b></td><td>Directory and file brute forcing. גילוי endpoints חבויים.</td><td>Open Source.</td></tr>
+<tr><td><b>WPScan</b></td><td>סורק ייעודי ל-WordPress - plugins, themes, users, vulnerabilities.</td><td>Open Source.</td></tr>
+</tbody></table>
+
+<p><b>Traffic Analysis (טקטיקות 9, 11, 13):</b></p>
+<table class="meta-table"><thead><tr><th>כלי</th><th>מה הוא עושה</th><th>רישיון</th></tr></thead><tbody>
+<tr><td><b>Wireshark / tshark</b></td><td>הסטנדרט לניתוח חבילות. GUI + CLI. יודע מאות פרוטוקולים.</td><td>Open Source.</td></tr>
+<tr><td><b>tcpdump</b></td><td>לכידת חבילות ב-CLI (Unix/Linux). משמש גם לשליפת pcap לניתוח ב-Wireshark.</td><td>Open Source.</td></tr>
+<tr><td><b>Zeek (לשעבר Bro)</b></td><td>Network security monitor - מפיק לוגים מובנים לפי פרוטוקול ולא רק raw packets.</td><td>Open Source.</td></tr>
+<tr><td><b>Suricata / Snort</b></td><td>IDS/IPS open source. מריץ rules מול תעבורה בזמן אמת.</td><td>Open Source.</td></tr>
+<tr><td><b>mitmproxy</b></td><td>Intercepting proxy עם focus על TLS. CLI נוח.</td><td>Open Source.</td></tr>
+</tbody></table>
+
+<p><b>Vulnerability Scanners (טקטיקה 1 + הגנה):</b></p>
+<table class="meta-table"><thead><tr><th>כלי</th><th>מה הוא עושה</th><th>רישיון</th></tr></thead><tbody>
+<tr><td><b>Nessus</b> (Tenable)</td><td>Vulnerability scanner מסחרי מוביל. דוחות מפורטים, אינטגרציות, תמיכה.</td><td>Essentials Free (עד 16 IPs), Professional ~3390 דולר לשנה.</td></tr>
+<tr><td><b>OpenVAS / Greenbone</b></td><td>החלופה הפתוחה ל-Nessus. דורש הגדרה אך פתוח.</td><td>Open Source (Community), Enterprise בתשלום.</td></tr>
+<tr><td><b>Qualys VMDR</b></td><td>SaaS enterprise. מתקין agent, סריקות שוטפות.</td><td>Commercial.</td></tr>
+<tr><td><b>Rapid7 InsightVM / Nexpose</b></td><td>vuln management מסחרי, שולב עם Metasploit.</td><td>Commercial.</td></tr>
+<tr><td><b>Lynis</b></td><td>Host hardening audit ל-Unix/Linux. בודק קונפיגורציות מקומיות.</td><td>Open Source.</td></tr>
+</tbody></table>
+
+<p><b>Operating distros שארוזים מראש עם כל הכלים:</b> <b>Kali Linux</b> (Offensive Security - מכיל 600+ כלים), <b>Parrot OS</b> (חלופה קלה יותר), <b>BlackArch</b> (על Arch Linux, 2800+ כלים). לניתוח פורנזי: <b>SIFT Workstation</b> (SANS), <b>REMnux</b> (malware analysis), <b>CAINE</b> (DFIR).</p>
+
+<p><b>SIEM / XDR / DFIR commercial side:</b> Splunk, Elastic Security, Microsoft Sentinel, Microsoft Defender XDR, CrowdStrike Falcon, SentinelOne, Carbon Black, Securonix, Devo. אלה כלי ההגנה והחקירה שיושבים אחרי כל הכלים התוקפיים.</p>
+</div></div><div class="box ml"><div class="box-title">תוכנית חקירה לדוגמה - איך עובדים לפי MITRE ATT&amp;CK עם הכלים</div><div><p><b>תרחיש:</b> הזמינו אותך כיועץ Red Team לחברת ישראלית בינונית (300 עובדים, רוב ב-Office 365, יש Domain On-Prem עם Trust ל-Entra ID). הוסכם ב-ROE: 6 שעות OSINT בלבד (ללא סריקות), ואחר כך 3 ימים של סריקה פנימית מרשת mitigating (laptop שחיברו לך לרשת האורחים). היעד: להגיע ל-Domain Admin ולהוכיח access ל-share של CFO. דוח צריך להיות ממופה ל-ATT&amp;CK.</p>
+
+<h4>יום 0 - Reconnaissance (טקטיקה 1), OSINT בלבד:</h4>
+<ol>
+<li><b>Maltego + Shodan:</b> הפעל Maltego, הכנס domain ראשי של הלקוח (<code>example-il.com</code>). הפעל transforms של Shodan → רשימת IPs חשופים. כל IP שחושף RDP/SMB/SQL/Elasticsearch - סמן בגרף.</li>
+<li><b>theHarvester + Hunter.io:</b> <code>theHarvester -d example-il.com -b all</code>. אוסף emails, מוצא פורמט (לרוב <code>firstname.lastname@</code>). מצליב עם Hunter.io.</li>
+<li><b>LinkedIn Sales Navigator:</b> חיפוש עובדים בחברה, סינון לפי תפקידי IT/Security. מכין רשימה ל-Spearphishing (בשלב התקיפה בפועל).</li>
+<li><b>crt.sh + Amass + Subfinder:</b> <code>amass enum -passive -d example-il.com</code>. גילוי subdomains (<code>vpn.</code>, <code>mail.</code>, <code>portal.</code>, <code>dev.</code>). כל subdomain חדש → חוזר ל-Shodan לבדוק.</li>
+<li><b>GHunt:</b> עבור email של מנהל IT - מוציא GAIA ID, reviews שהשאיר (יכול לרמוז על טכנולוגיות ששמרו עליהן), תמונות.</li>
+<li><b>HIBP + Dehashed:</b> מצליב רשימת emails מול דליפות ידועות. אם email של עובד נמצא בדליפה, יש סיסמה (hash ולפעמים plaintext) ל-password spraying.</li>
+<li><b>SpiderFoot:</b> ריצת אוטומציה כללית על הדומיין כדי לוודא שלא פספסתי מקור.</li>
+</ol>
+<p><b>תוצר יום 0:</b> דוח Recon עם: רשימת assets חשופים, רשימת employees + emails + role, רשימת subdomains, סיסמאות שדלפו. ממופה ל-ATT&amp;CK T1591 (Gather Victim Org Info), T1589 (Gather Victim Identity Info), T1596 (Search Open Technical Databases).</p>
+
+<h4>יום 1 - Initial Access (טקטיקה 3) - הגעתי למשרד עם laptop:</h4>
+<ol>
+<li><b>Nmap + Masscan:</b> סריקה ראשונית של ה-subnet שחיברו אותי אליו (Guest WiFi). <code>masscan 10.100.0.0/16 -p1-65535 --rate 100000</code> ראשונית, אח"כ <code>nmap -sV -sC -p&lt;ports&gt; -oA guest_scan 10.100.0.0/24</code> לפירוט.</li>
+<li><b>Responder:</b> הפעלה פסיבית ב-Guest WiFi. אם יש misconfiguration ו-corp devices עולים גם לרשת האורחים, אני אשמע LLMNR/NBT-NS requests ואוסף NTLMv2 hashes - T1557 (Adversary-in-the-Middle).</li>
+<li><b>Angry IP Scanner / SoftPerfect:</b> סריקה מהירה למפות מי על הרשת, יצרני כרטיסים (OUI), hostnames.</li>
+<li><b>Nuclei:</b> אם מצאתי web portals פנימיים, <code>nuclei -u http://10.100.1.50 -t cves/</code> - סריקה אוטומטית ל-CVE ידועים.</li>
+<li>אם מצאתי VPN portal (FortiGate/Palo/Cisco) חשוף - מחפש ב-SearchSploit CVE רלוונטי. דוגמה: FortiOS CVE-2024-23113 (Pre-auth RCE) - בודק אם גירסה פגיעה.</li>
+</ol>
+<p><b>תוצר יום 1:</b> נקודת access ראשונה. T1190 (Exploit Public-Facing App), T1133 (External Remote Services), T1078 (Valid Accounts) - אם הצליח ה-Spray.</p>
+
+<h4>יום 2 - Discovery + Credential Access + Lateral Movement (טקטיקות 7, 8, 9, 10):</h4>
+<ol>
+<li><b>SharpHound (BloodHound Collector):</b> אם יש session ב-Domain-joined machine, <code>SharpHound.exe -c All</code> - אוסף כל AD relationships. העברה חזרה ל-BloodHound GUI במכונת ה-attacker ושליפת shortest path ל-Domain Admins.</li>
+<li><b>Rubeus Kerberoasting:</b> <code>Rubeus.exe kerberoast /outfile:hashes.txt</code>. מבקש service tickets ל-SPNs ומחלץ hashes. חזרה למחשב הביתי, Hashcat mode 13100 עם wordlist + rules.</li>
+<li><b>Impacket secretsdump:</b> אם הגענו ל-admin מקומי על workstation, <code>secretsdump.py -sam SAM -system SYSTEM LOCAL</code> - מוציא local accounts + cached credentials.</li>
+<li><b>Certipy ESC1-ESC8:</b> בדיקת פגיעויות AD CS. <code>certipy find -u user@corp -p pass -dc-ip 10.100.1.10 -vulnerable</code>. אם יש ESC1, הנפקת תעודה בשם Domain Admin.</li>
+<li><b>Mimikatz / pypykatz:</b> על כל מכונה שהגענו אליה עם admin מקומי - <code>sekurlsa::logonpasswords</code>. מוציא ה-credentials של משתמשים מחוברים מ-LSASS.</li>
+<li><b>NetExec (CrackMapExec):</b> לעשות spray עם hash/plaintext על רחב ה-Domain. <code>nxc smb 10.100.0.0/16 -u admin -H &lt;NTLM&gt; --local-auth</code>. מזהה בהרחבה לאן יש lateral movement.</li>
+</ol>
+<p><b>תוצר יום 2:</b> hashes/plaintext של Domain Admin או equivalent. T1003 (OS Credential Dumping), T1558 (Steal/Forge Kerberos Tickets), T1068 (Exploitation for PrivEsc), T1021 (Remote Services), T1098 (Account Manipulation).</p>
+
+<h4>יום 3 - Objective + Reporting (טקטיקה 11 + הדוח):</h4>
+<ol>
+<li>עם credentials של Domain Admin, <code>psexec.py CORP/admin@dc01</code>, מריץ pass-the-hash ל-DC. מתחבר ל-file share של CFO: <code>\\fs01\Finance$</code>.</li>
+<li>איסוף proof-of-impact: צילום מסך של רשימת הקבצים בתיקייה, hash של קובץ רגיש (לא מעתיק את התוכן אלא אם ROE מתיר במפורש).</li>
+<li>איסוף טיימסטמפים מכל פעולה - חובה לדוח.</li>
+<li><b>MITRE ATT&amp;CK Navigator layer:</b> יצירת layer JSON עם כל הטכניקות שהשתמשתי בהן בצבע לפי success/detection. העלאת ה-layer ללקוח.</li>
+<li><b>דוח סופי:</b> executive summary (1 עמוד), attack path נרטיב עם screenshots, רשימת ממצאים עם CVSS, המלצות לתיקון לפי Mitigation של כל טכניקת ATT&amp;CK, ונספח הוכחות.</li>
+</ol>
+
+<p><b>המפתח להצלחה - שימוש ב-ATT&amp;CK כעמוד שדרה:</b> כל ממצא בדוח מופה למספר טכניקה. לדוגמה: "Finding #3: Kerberoasting succeeded on 12 SPN accounts (T1558.003). Impact: 4 service accounts cracked within 2 hours. Mitigation: Long passwords (25+ char) with gMSA where possible, monitor Event 4769 for abnormal service ticket requests (Mitigation M1027, M1041, M1017)."</p>
+
+<p><b>גרסה דיפנסיבית של אותה תוכנית:</b> אם אתה ב-Blue Team ורוצה להגן, קח את אותה רשימת טכניקות - ולכל אחת בדוק ב-Navigator איזה detection rule יש לך ב-SIEM (Sigma, Splunk SPL, KQL ל-Sentinel/Defender). טכניקות ללא כיסוי זיהוי = עדיפות גבוהה לפיתוח rule או לשינוי קונפיגורציה. זה בדיוק מה ש-Navigator layer diff נותן.</p>
 </div></div><div class="box ml"><div class="box-title">שגיאות שחוזרות</div><div><p>הרשימה שלמטה מתעדת שגיאות שיטתיות שנפוצות בתרגילי מיפוי. הן אינן קשורות לידע טכני אלא לסדר עבודה.</p>
 
 <ol>
