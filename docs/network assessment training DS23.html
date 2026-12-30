@@ -205,21 +205,20 @@ footer.bottomnav {
 .dot.passed { background: var(--accent-light); color: var(--accent); }
 
 /* AI guide entries */
-/* Inline code - isolate LTR fragments from surrounding RTL Hebrew flow */
+/* Inline code - isolate LTR fragments from surrounding RTL Hebrew flow,
+   subtle styling so Hebrew sentences stay readable */
 code {
   direction: ltr;
   unicode-bidi: isolate;
   background: #F3F4F6;
-  color: #B91C1C;
-  padding: 1px 6px;
-  border-radius: 3px;
+  color: #374151;
+  padding: 0 4px;
+  border-radius: 2px;
   font-family: Consolas, "Courier New", monospace;
-  font-size: 0.92em;
-  white-space: nowrap;
-  display: inline-block;
-  vertical-align: baseline;
+  font-size: 0.88em;
+  white-space: normal;
+  word-break: normal;
   line-height: 1.4;
-  margin: 0 2px;
 }
 .code-block code, pre code { white-space: pre; display: block; background: transparent; color: inherit; padding: 0; margin: 0; }
 /* Dark mode support */
@@ -1711,7 +1710,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <div class="drawer-body"><ul><li><details open=""><summary>תיאוריה - מתודולוגיה, זיהוי, סלולר, פיזי/לוגי, OSINT, תשתית</summary><ul><li><a data-idx="0" href="#s0">כל הפרק התיאורטי בעמוד אחד <span style="color:#9CA3AF;font-size:11px">All theory on one page</span></a></li></ul></details></li><li><details open=""><summary>תרגיל מרכזי - קבוצת בזק מנקודת מבט OSINT (6-8 שעות)</summary><ul><li><a data-idx="1" href="#s1">התרגיל המרכזי - קבוצת בזק OSINT <span style="color:#9CA3AF;font-size:11px">Central exercise - Bezeq OSINT</span></a></li></ul></details></li><li><details open=""><summary>פתרון מלא לתרגיל - דוגמה ממולאת (חברת TelOrion)</summary><ul><li><a data-idx="2" href="#s2">פתרון מלא - 9 תוצרים לדוגמה <span style="color:#9CA3AF;font-size:11px">Full worked solution - 9 deliverables</span></a></li></ul></details></li><li><details open=""><summary>תרגולים משלימים - MC, מקרי בוחן, ראיון</summary><ul><li><a data-idx="3" href="#s3">תרגול מסכם - MC, מקרי בוחן, ראיון <span style="color:#9CA3AF;font-size:11px">Practice - MC, cases, interview</span></a></li></ul></details></li><li><details open=""><summary>ארגז כלים אזרחיים + תוכנית חקירה לפי MITRE</summary><ul><li><a data-idx="4" href="#s4">ארגז כלים + תוכנית חקירה לדוגמה <span style="color:#9CA3AF;font-size:11px">Tools + example investigation</span></a></li></ul></details></li></ul></div>
 </aside>
 <main class="slides-area" id="slidesArea">
-<section class="slide" data-idx="0" data-layer="0" id="s0"><div class="layer-context"><span class="layer-name">תיאוריה - מתודולוגיה, זיהוי, סלולר, פיזי/לוגי, OSINT, תשתית</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>כל הפרק התיאורטי בעמוד אחד</h2><span class="en-name">All theory on one page</span></div><div class="box ml"><div class="box-title">הקדמה והגדרה</div><div><p>הפרק הזה נועד להעניק לך שפה מקצועית, שיטת עבודה וכלים להתמודדות עם תרגילי מיפוי שלא ראית קודם. בסיום הקריאה תוכל לבנות דו"ח מסודר גם בלי להכיר כל מוצר או פרוטוקול בפרטים. העקרונות מבוססים על מתודולוגיות מקובלות: MITRE ATT&amp;CK למיפוי טכניקות תקיפה, PTES (Penetration Testing Execution Standard) למבנה הערכת אבטחה, NIST SP 800-30 להערכת סיכונים, ו-OSSTMM לבדיקת תשתיות.</p>
+<section class="slide" data-idx="0" data-layer="0" id="s0"><div class="layer-context"><span class="layer-name">תיאוריה - מתודולוגיה, זיהוי, סלולר, פיזי/לוגי, OSINT, תשתית</span> · ערך 1 מתוך 1</div><div class="box ml"><div class="box-title">הקדמה והגדרה</div><div><p>הפרק הזה נועד להעניק לך שפה מקצועית, שיטת עבודה וכלים להתמודדות עם תרגילי מיפוי שלא ראית קודם. בסיום הקריאה תוכל לבנות דו"ח מסודר גם בלי להכיר כל מוצר או פרוטוקול בפרטים. העקרונות מבוססים על מתודולוגיות מקובלות: MITRE ATT&amp;CK למיפוי טכניקות תקיפה, PTES (Penetration Testing Execution Standard) למבנה הערכת אבטחה, NIST SP 800-30 להערכת סיכונים, ו-OSSTMM לבדיקת תשתיות.</p>
 
 <h3>מהו תרגיל מיפוי - הגדרה</h3>
 <p>תרגיל מיפוי (Network Mapping Exercise) הוא משימה שבה נתונים לך מספר מקורות מידע על ארגון, ואתה נדרש להרכיב מהם תמונה טכנית של הארגון, לזהות סיכונים ולהציע בקרות הגנה. הארגון יכול להיות תאגיד רגיל, מפעיל תקשורת (טלקום), ספק תשתית ענן, מוסד פיננסי או גוף ממשלתי. המטרה היא כפולה - להראות ששליטת בפרטים הטכניים, ושאתה יודע לסנתז אותם לתובנות הנדרשות למקבל ההחלטות.</p>
@@ -1728,169 +1727,6 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <li><b>תכנית תיקון (Remediation Plan)</b> - פעולות לפי עדיפות וזמן.</li>
 <li><b>סיכום מנהלים (Executive Summary)</b> - עמוד אחד לגורם לא טכני.</li>
 </ol>
-</div></div><div class="box ml"><div class="box-title">מילון קיצורים - כל הקיצורים שמופיעים בפרק מוסברים במקום אחד</div><div>
-<p><b>מדוע מילון כאן:</b> ההדרכה כולה מלאה בקיצורים (ATT&amp;CK, DCSync, GPO, SIEM, LDAP, SASE וכו\'). במקום לחפש כל הסבר באמצע הקריאה - כל קיצור קריטי מוסבר כאן בטבלה אחת. המילון מסודר לפי קטגוריה.</p>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">מתודולוגיות ומסגרות עבודה</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>MITRE ATT&amp;CK</b></td><td>Adversarial Tactics, Techniques &amp; Common Knowledge. מסגרת ידע חינמית של MITRE המתעדת 14 טקטיקות (Reconnaissance...Impact) ומאות טכניקות שתוקפים משתמשים בהן בפועל.</td></tr>
-<tr><td><b>Cyber Kill Chain</b></td><td>מסגרת של Lockheed Martin 2011: 7 שלבים ליניאריים של תקיפה (Recon → Weaponization → Delivery → Exploitation → Installation → C2 → Actions on Objectives).</td></tr>
-<tr><td><b>PTES</b></td><td>Penetration Testing Execution Standard - תקן בינלאומי למבנה של בדיקת חדירה (7 פאזות).</td></tr>
-<tr><td><b>NIST SP 800-30</b></td><td>תקן של NIST (National Institute of Standards and Technology, ארה"ב) להערכת סיכוני אבטחת מידע. הבסיס לרוב ה-risk assessment frameworks.</td></tr>
-<tr><td><b>OSSTMM</b></td><td>Open Source Security Testing Methodology Manual - מתודולוגיה פתוחה לבדיקות אבטחה פיזיות, אנושיות ולוגיות.</td></tr>
-<tr><td><b>OWASP</b></td><td>Open Web Application Security Project - ארגון שמפרסם סטנדרטים (OWASP Top 10, ASVS, Testing Guide).</td></tr>
-<tr><td><b>CIS</b></td><td>Center for Internet Security - מפרסם Benchmarks (hardening guides) למערכות הפעלה וענן.</td></tr>
-</tbody></table></details>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">ציוני פגיעויות וחומרה</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>CVE</b></td><td>Common Vulnerabilities and Exposures - מספור בינלאומי אחיד לפגיעויות (למשל <code>CVE-2024-23113</code>). מנוהל על ידי MITRE.</td></tr>
-<tr><td><b>CVSS</b></td><td>Common Vulnerability Scoring System - שיטה לדירוג חומרת CVE מ-0 עד 10. 0-3.9 Low, 4-6.9 Medium, 7-8.9 High, 9-10 Critical.</td></tr>
-<tr><td><b>EPSS</b></td><td>Exploit Prediction Scoring System - הסתברות (0-1) שהפגיעות תנוצל ב-30 הימים הקרובים. משלים ל-CVSS.</td></tr>
-<tr><td><b>KEV</b></td><td>Known Exploited Vulnerabilities - קטלוג של CISA לפגיעויות שידוע שמנוצלות בפועל.</td></tr>
-</tbody></table></details>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">הגנה, זיהוי, ו-SOC</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>SOC</b></td><td>Security Operations Center - צוות וטכנולוגיות שמנטרים את הארגון בזמן אמת 24/7 ומגיבים לאירועי אבטחה.</td></tr>
-<tr><td><b>CSIRT / CERT</b></td><td>Computer Security Incident Response Team / Computer Emergency Response Team - צוות תגובה לאירועי סייבר. CERT גם ישות לאומית (למשל CERT-IL).</td></tr>
-<tr><td><b>SIEM</b></td><td>Security Information and Event Management - מערכת שאוספת לוגים מכל הארגון ומריצה כללי זיהוי (Splunk, QRadar, Sentinel, Elastic).</td></tr>
-<tr><td><b>SOAR</b></td><td>Security Orchestration, Automation and Response - כלי שמאוטמט תגובה לאירועים (playbooks).</td></tr>
-<tr><td><b>EDR</b></td><td>Endpoint Detection and Response - סוכן על כל תחנת עבודה/שרת שמנטר התנהגות ומגיב (CrowdStrike, Defender, SentinelOne).</td></tr>
-<tr><td><b>XDR</b></td><td>Extended Detection and Response - EDR שהורחב גם לרשת, זהויות, ענן.</td></tr>
-<tr><td><b>MDR</b></td><td>Managed Detection and Response - שירות חיצוני שמנהל לך EDR + 24/7 SOC.</td></tr>
-<tr><td><b>NDR</b></td><td>Network Detection and Response - ניטור התנהגות ברשת (ExtraHop, Darktrace, Vectra).</td></tr>
-<tr><td><b>UEBA</b></td><td>User and Entity Behavior Analytics - ML שמזהה חריגות בהתנהגות משתמשים/מכונות.</td></tr>
-<tr><td><b>DFIR</b></td><td>Digital Forensics and Incident Response - חקירת ראיות דיגיטליות ותגובה לאירועים.</td></tr>
-<tr><td><b>WAF</b></td><td>Web Application Firewall - חומת-אש בשכבת-אפליקציה (Cloudflare, Akamai, AWS WAF, F5).</td></tr>
-<tr><td><b>IDS / IPS</b></td><td>Intrusion Detection/Prevention System - זיהוי (passive) או חסימה (active) של פעולות חשודות ברשת.</td></tr>
-<tr><td><b>HIDS / NIDS</b></td><td>Host-based / Network-based IDS.</td></tr>
-<tr><td><b>DLP</b></td><td>Data Loss Prevention - מערכת שחוסמת העברה לא מורשית של מידע רגיש.</td></tr>
-</tbody></table></details>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">ארכיטקטורת רשת ואבטחה מודרנית</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>LAN / WAN</b></td><td>Local / Wide Area Network - רשת מקומית (משרד) / רחבה (בין סניפים).</td></tr>
-<tr><td><b>VLAN</b></td><td>Virtual LAN - חלוקה לוגית של switch פיזי לכמה רשתות מבודדות (לפי tag ב-header).</td></tr>
-<tr><td><b>VRF</b></td><td>Virtual Routing and Forwarding - וריאציה של routing tables על אותו router פיזי (MPLS משתמש בזה).</td></tr>
-<tr><td><b>DMZ</b></td><td>Demilitarized Zone - אזור רשת מבודד לשרתים שחשופים לאינטרנט (web, mail).</td></tr>
-<tr><td><b>VPN</b></td><td>Virtual Private Network - חיבור מוצפן בין נקודות ברשת לא-אמינה (IPsec, SSL-VPN, WireGuard).</td></tr>
-<tr><td><b>NAT / PAT</b></td><td>Network / Port Address Translation - תרגום כתובות פנימיות ליחידה חיצונית.</td></tr>
-<tr><td><b>SASE</b></td><td>Secure Access Service Edge - מודל שמאחד SD-WAN + אבטחה בענן (Zscaler, Cato, Netskope).</td></tr>
-<tr><td><b>ZTNA</b></td><td>Zero Trust Network Access - גישה לפי זהות+קונטקסט, לא לפי IP. "Trust nobody, verify everything".</td></tr>
-<tr><td><b>SD-WAN</b></td><td>Software-Defined WAN - WAN מנוהל תוכנה עם הפניית traffic דינמית.</td></tr>
-<tr><td><b>CASB</b></td><td>Cloud Access Security Broker - gatekeeper בין user ל-SaaS (visibility, DLP, UEBA).</td></tr>
-<tr><td><b>SWG</b></td><td>Secure Web Gateway - proxy מאובטח ל-traffic אינטרנט יוצא.</td></tr>
-<tr><td><b>CSPM</b></td><td>Cloud Security Posture Management - ניטור misconfigurations בענן.</td></tr>
-<tr><td><b>CNAPP</b></td><td>Cloud Native Application Protection Platform - אבטחה מקיפה ל-cloud-native apps.</td></tr>
-</tbody></table></details>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">זהות ואימות (Identity &amp; Access)</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>IAM</b></td><td>Identity and Access Management - ניהול זהויות והרשאות (Okta, Azure AD, AWS IAM).</td></tr>
-<tr><td><b>PAM</b></td><td>Privileged Access Management - שמירה וניהול של credentials פריבילגיים (CyberArk, Delinea).</td></tr>
-<tr><td><b>SSO</b></td><td>Single Sign-On - התחברות אחת לכל המערכות.</td></tr>
-<tr><td><b>MFA / 2FA</b></td><td>Multi-Factor Authentication - אימות ביותר מגורם אחד (סיסמה + SMS/app/FIDO2).</td></tr>
-<tr><td><b>FIDO2 / WebAuthn</b></td><td>תקן לאימות ללא סיסמה עם מפתח חומרה (YubiKey) או ביומטריה.</td></tr>
-<tr><td><b>SAML</b></td><td>Security Assertion Markup Language - פרוטוקול XML ל-SSO לאפליקציות ארגוניות.</td></tr>
-<tr><td><b>OAuth 2.0</b></td><td>פרוטוקול authorization (לא authentication!) לגישת צד שלישי למשאבים (Login with Google).</td></tr>
-<tr><td><b>OIDC</b></td><td>OpenID Connect - שכבת authentication מעל OAuth 2.0.</td></tr>
-<tr><td><b>JWT</b></td><td>JSON Web Token - פורמט token מוצפן/חתום לזיהוי משתמש בין שירותים.</td></tr>
-<tr><td><b>RBAC / ABAC</b></td><td>Role / Attribute Based Access Control - הרשאה לפי תפקיד או לפי תכונה.</td></tr>
-<tr><td><b>SCIM</b></td><td>System for Cross-domain Identity Management - פרוטוקול לסנכרון זהויות בין מערכות.</td></tr>
-</tbody></table></details>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">Active Directory (AD)</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>AD</b></td><td>Active Directory - שירות הספריה המרכזי של Microsoft (ראה בלוק AD בהמשך לפרטים).</td></tr>
-<tr><td><b>DC</b></td><td>Domain Controller - השרת שמחזיק את AD ומבצע אימות. יעד עליון של כל תוקף.</td></tr>
-<tr><td><b>OU</b></td><td>Organizational Unit - תת-תיקיה בתוך דומיין לקיבוץ לוגי (מחלקה, מיקום).</td></tr>
-<tr><td><b>GPO</b></td><td>Group Policy Object - תצורה מרוכזת ש-DC דוחף לכל המחשבים.</td></tr>
-<tr><td><b>SPN</b></td><td>Service Principal Name - מזהה ייחודי של שירות ב-AD (למשל <code>MSSQLSvc/sql01:1433</code>).</td></tr>
-<tr><td><b>Kerberos</b></td><td>פרוטוקול אימות מבוסס כרטיסים - ראה פרק AD.</td></tr>
-<tr><td><b>TGT</b></td><td>Ticket Granting Ticket - "תעודת זהות יומית" שה-DC נותן למשתמש בהתחברות.</td></tr>
-<tr><td><b>TGS</b></td><td>Ticket Granting Service / Service Ticket - כרטיס לשירות ספציפי.</td></tr>
-<tr><td><b>krbtgt</b></td><td>החשבון המערכתי שהסיסמה שלו מצפינה את כל ה-TGTs. אם נגנב = Golden Ticket.</td></tr>
-<tr><td><b>LSASS</b></td><td>Local Security Authority Subsystem Service - תהליך של Windows שמנהל אימותים ומאחסן hashes/tickets בזיכרון.</td></tr>
-<tr><td><b>NTDS.dit</b></td><td>הקובץ שמכיל את מאגר הנתונים של AD (כל המשתמשים + hashes שלהם).</td></tr>
-<tr><td><b>SAM</b></td><td>Security Account Manager - מאגר local accounts של כל מחשב Windows.</td></tr>
-<tr><td><b>NTLM</b></td><td>NT LAN Manager - פרוטוקול אימות ישן של Microsoft, עדיין קיים כגיבוי ל-Kerberos.</td></tr>
-<tr><td><b>LDAP / LDAPS</b></td><td>Lightweight Directory Access Protocol (פורט 389/636) - פרוטוקול שאילתות ל-AD.</td></tr>
-<tr><td><b>SMB</b></td><td>Server Message Block (פורט 445) - פרוטוקול שיתוף קבצים של Windows.</td></tr>
-<tr><td><b>RPC</b></td><td>Remote Procedure Call - קריאת פונקציה מרחוק (בסיס להרבה שירותי Windows).</td></tr>
-<tr><td><b>AD CS</b></td><td>Active Directory Certificate Services - רכיב של AD שמנפיק תעודות דיגיטליות.</td></tr>
-<tr><td><b>ESC1-ESC15</b></td><td>15 סוגי misconfigurations ב-AD CS (מופו ב-"Certified Pre-Owned" paper 2021) שמאפשרים למשתמש רגיל להתחזות ל-Domain Admin.</td></tr>
-<tr><td><b>DCSync</b></td><td>תקיפה: התחזות ל-DC + בקשת replication כדי לקבל את כל ה-hashes של הדומיין.</td></tr>
-<tr><td><b>MS-DRSR</b></td><td>Directory Replication Service Remote Protocol - הפרוטוקול שבאמצעותו DCs מסנכרנים ביניהם (וגם מה ש-DCSync מנצל).</td></tr>
-<tr><td><b>FQDN</b></td><td>Fully Qualified Domain Name - שם מלא כולל דומיין (<code>dc01.corp.example.com</code>).</td></tr>
-</tbody></table></details>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">פרוטוקולי רשת</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>HTTP / HTTPS</b></td><td>HyperText Transfer Protocol (Secure) - פורט 80/443. פרוטוקול web בסיסי.</td></tr>
-<tr><td><b>TLS / SSL</b></td><td>Transport Layer Security (ממשיך SSL) - פרוטוקול הצפנה ל-HTTPS, SMTP, LDAPS וכו\'.</td></tr>
-<tr><td><b>SSH</b></td><td>Secure Shell (פורט 22) - התחברות מרוחקת מוצפנת ל-Linux/Unix.</td></tr>
-<tr><td><b>RDP</b></td><td>Remote Desktop Protocol (פורט 3389) - התחברות מרוחקת ל-Windows GUI.</td></tr>
-<tr><td><b>DNS</b></td><td>Domain Name System (פורט 53) - תרגום שמות (google.com) לכתובות IP.</td></tr>
-<tr><td><b>DHCP</b></td><td>Dynamic Host Configuration Protocol - שרת שמחלק כתובות IP אוטומטית ברשת.</td></tr>
-<tr><td><b>ARP</b></td><td>Address Resolution Protocol - תרגום מ-IP ל-MAC (L2).</td></tr>
-<tr><td><b>SMTP / POP3 / IMAP</b></td><td>פרוטוקולי מייל - SMTP לשליחה (25/587), POP3/IMAP לקבלה (110/143 או TLS).</td></tr>
-<tr><td><b>FTP / SFTP</b></td><td>File Transfer Protocol (20/21) / Secure FTP over SSH (22).</td></tr>
-<tr><td><b>BGP</b></td><td>Border Gateway Protocol - פרוטוקול routing בין ASNs (האינטרנט מתבסס עליו).</td></tr>
-<tr><td><b>OSPF / IS-IS</b></td><td>Open Shortest Path First / Intermediate System - IGPs לרשת פנימית.</td></tr>
-<tr><td><b>MPLS</b></td><td>Multi-Protocol Label Switching - טכנולוגיית transport ברשתות carrier.</td></tr>
-<tr><td><b>ASN</b></td><td>Autonomous System Number - מזהה ייחודי של רשת ב-BGP (בזק = AS9116).</td></tr>
-<tr><td><b>ICMP</b></td><td>Internet Control Message Protocol - ping ו-traceroute משתמשים בזה.</td></tr>
-<tr><td><b>SNMP</b></td><td>Simple Network Management Protocol (161/162) - ניטור וניהול של ציוד רשת.</td></tr>
-<tr><td><b>WiFi: WPA2/WPA3/WEP</b></td><td>Wi-Fi Protected Access versions. WEP ישן ונשבר, WPA2 סטנדרט, WPA3 חדש וחזק יותר.</td></tr>
-</tbody></table></details>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">PKI, הצפנה והאשינג</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>PKI</b></td><td>Public Key Infrastructure - תשתית לניהול תעודות דיגיטליות.</td></tr>
-<tr><td><b>CA</b></td><td>Certificate Authority - גוף שמנפיק תעודות (DigiCert, Let\'s Encrypt, גם AD CS פנימי).</td></tr>
-<tr><td><b>CSR</b></td><td>Certificate Signing Request - בקשה ל-CA לחתימת תעודה.</td></tr>
-<tr><td><b>CRL</b></td><td>Certificate Revocation List - רשימת תעודות שבוטלו.</td></tr>
-<tr><td><b>OCSP</b></td><td>Online Certificate Status Protocol - בדיקה בזמן אמת אם תעודה בוטלה.</td></tr>
-<tr><td><b>CN / SAN</b></td><td>Common Name / Subject Alternative Name - שדות בתעודה שמציינים לאיזה domain היא מיועדת.</td></tr>
-<tr><td><b>MD4 / MD5 / SHA</b></td><td>אלגוריתמי hashing. MD4/MD5 שבורים. SHA-1 שבור חלקית. SHA-256/SHA-3 חזקים.</td></tr>
-<tr><td><b>AES</b></td><td>Advanced Encryption Standard - האלגוריתם הסטנדרטי להצפנה סימטרית (128/256 bits).</td></tr>
-<tr><td><b>RC4</b></td><td>אלגוריתם סימטרי ישן, שבור, לא בשימוש בהצפנה חדשה (עדיין משמש ב-Kerberos legacy).</td></tr>
-<tr><td><b>RSA / ECDSA / Ed25519</b></td><td>אלגוריתמי הצפנה אסימטריים (public-private key).</td></tr>
-<tr><td><b>HMAC</b></td><td>Hash-based Message Authentication Code - חותמת שמוכיחה גם תוכן וגם מקור.</td></tr>
-<tr><td><b>HSM</b></td><td>Hardware Security Module - מכשיר חומרה לשמירת מפתחות הצפנה (יקר אבל מאובטח).</td></tr>
-</tbody></table></details>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-level);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">Threat Intelligence ותקיפה</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>APT</b></td><td>Advanced Persistent Threat - קבוצות תקיפה מתוחכמות וממומנות מדינתית (APT28, APT29, Lazarus).</td></tr>
-<tr><td><b>TTP</b></td><td>Tactics, Techniques and Procedures - ההתנהגות של תוקף ברמות ההיררכיה של ATT&amp;CK.</td></tr>
-<tr><td><b>IOC</b></td><td>Indicator of Compromise - ערך קונקרטי (IP, hash, domain) המעיד על תקיפה.</td></tr>
-<tr><td><b>IOA</b></td><td>Indicator of Attack - אינדיקטור התנהגותי (לא ערך קונקרטי).</td></tr>
-<tr><td><b>STIX / TAXII</b></td><td>Structured Threat Information Expression / Trusted Automated Exchange - סטנדרטים לשיתוף threat intel בין ארגונים.</td></tr>
-<tr><td><b>MISP</b></td><td>Malware Information Sharing Platform - פלטפורמה open source ל-threat intel sharing.</td></tr>
-<tr><td><b>OSINT</b></td><td>Open Source Intelligence - איסוף מידע ממקורות פתוחים.</td></tr>
-<tr><td><b>C2</b></td><td>Command and Control - ערוץ התקשורת של התוקף עם ה-malware ביעד.</td></tr>
-<tr><td><b>RAT</b></td><td>Remote Access Trojan - סוג malware שנותן שליטה מלאה לתוקף.</td></tr>
-<tr><td><b>ROE</b></td><td>Rules of Engagement - הסכם כתוב בין Red Team לארגון, מגדיר מה מותר ומה לא.</td></tr>
-<tr><td><b>NDA</b></td><td>Non-Disclosure Agreement - הסכם סודיות.</td></tr>
-<tr><td><b>SAST / DAST / IAST</b></td><td>Static / Dynamic / Interactive Application Security Testing - שיטות לבדיקת קוד.</td></tr>
-<tr><td><b>SCA</b></td><td>Software Composition Analysis - ניתוח ספריות צד שלישי (Snyk, Checkmarx SCA).</td></tr>
-<tr><td><b>SBOM</b></td><td>Software Bill of Materials - רשימה מלאה של רכיבים ב-software.</td></tr>
-</tbody></table></details>
-
-<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">רגולציה וציות (Compliance)</summary>
-<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
-<tr><td><b>GDPR</b></td><td>General Data Protection Regulation - רגולציית פרטיות של האיחוד האירופי (2018).</td></tr>
-<tr><td><b>ISO 27001</b></td><td>תקן בינלאומי למערכת ניהול אבטחת מידע (ISMS).</td></tr>
-<tr><td><b>PCI DSS</b></td><td>Payment Card Industry Data Security Standard - חובה לכל מי שמעבד נתוני אשראי.</td></tr>
-<tr><td><b>SOC 2</b></td><td>תקן ביקורת של AICPA לבדיקת controls של ספקי שירות.</td></tr>
-<tr><td><b>HIPAA</b></td><td>Health Insurance Portability and Accountability Act - רגולציה אמריקאית לנתוני בריאות.</td></tr>
-<tr><td><b>חוק הגנת הפרטיות</b></td><td>החוק הישראלי, מקביל ל-GDPR (תיקון 13 אושר 2024, נכנס לתוקף 2025).</td></tr>
-<tr><td><b>CISA</b></td><td>Cybersecurity and Infrastructure Security Agency - סוכנות הסייבר של ארה"ב.</td></tr>
-<tr><td><b>CERT-IL</b></td><td>הצוות הלאומי לתגובה לאירועי סייבר בישראל (מערך הסייבר הלאומי).</td></tr>
-</tbody></table></details>
-
 </div></div><div class="box ml"><div class="box-title">העקרונות המרכזיים</div><div><p>העקרונות מסודרים לפי שלבי העבודה - מהרגע שקיבלת את החומר ועד שהדו"ח מוגש.</p>
 
 <h3>שלב א - הכנה (15 דקות ראשונות)</h3>
@@ -1966,7 +1802,13 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <tr><td>Password audit</td><td><b>DSInternals</b></td><td>בדיקה אם hashes מ-NTDS.dit מופיעים בדליפות ידועות.</td></tr>
 </tbody>
 </table>
-</div></div><div class="box ml"><div class="box-title">Active Directory - מה זה, איך בנוי, ואיך מתחברים</div><div>
+</div></div><div style="background:#F0F9FF;border-right:4px solid #0D4D7A;padding:14px 18px;margin:16px 0;border-radius:6px;">
+<p><b>הסבר מורחב על BGP (Border Gateway Protocol) - פרוטוקול הניתוב של האינטרנט.</b></p>
+<p>האינטרנט לא מנוהל על ידי ישות אחת - הוא אוסף של <b>Autonomous Systems (AS)</b> שמחוברים ביניהם. כל AS הוא רשת שמנוהלת על ידי ארגון אחד (ספק אינטרנט, חברת ענן, בנק גדול) ויש לה מספר ייחודי (ASN - למשל בזק = AS9116, Google = AS15169, Cloudflare = AS13335). BGP הוא הפרוטוקול שבאמצעותו ה-ASים "מדברים" ביניהם ואומרים אחד לשני "אני יודע להגיע אל רשת X ביעילות של Y hops".</p>
+<p><b>איך זה עובד בפועל:</b> כשאתה פותח <code>google.com</code> מהבית, הבקשה שלך יוצאת מספק האינטרנט שלך (אולי AS1680) לכיוון AS של Tier-1 (Level3 / Cogent) ואז ל-AS של Google. ב-BGP, כל AS מודיע לשכניו "אני מכיר את טווח ה-IPs של Google, אפשר דרכי ב-N hops". כל router מחשב את המסלול הקצר.</p>
+<p><b>למה זה חשוב למיפוי:</b> (1) ברישומי RIR (RIPE, ARIN) אפשר לראות את כל טווחי ה-IP של כל AS = את כל נכסי האינטרנט של ארגון. חיפוש <code>AS9116</code> ב-bgp.he.net נותן את כל הרשתות של בזק. (2) BGP hijacks - תוקף שמשדר "אני AS אחר" ומסיט תעבורה. קרה ב-2008 ל-YouTube (פקיסטן). (3) יציבות - נפילת Tier-1 → חלקים של האינטרנט "נעלמים" עד BGP convergence.</p>
+<p><b>כלים לחקירת BGP:</b> <code>bgp.he.net</code> (Hurricane Electric - חינם, מצוין), <code>bgp.tools</code>, <code>RIPEstat</code>. בטרמינל: <code>whois AS9116</code>, <code>mtr google.com</code>.</p>
+</div><div class="box ml"><div class="box-title">Active Directory - מה זה, איך בנוי, ואיך מתחברים</div><div>
 <p><b>אנלוגיה לפתיחה.</b> חשוב על ארגון גדול עם 500 עובדים, 15 מחלקות, חדרים מסווגים ומערכות ממוחשבות. איך יודעים מי העובד הזה שעומד בכניסה? איזה חדר הוא מורשה להיכנס? מה הסיסמה שלו למערכת השכר? הכל מרוכז במקום אחד - מרכז ניהול של הארגון. בעולם המחשוב של Microsoft, המרכז הזה נקרא <b>Active Directory (ספריה פעילה)</b>, ובקיצור <b>AD</b>.</p>
 
 <p><b>מה זה AD בשפה פשוטה.</b> מערכת של Microsoft שמנהלת מרכזית את כל הזהויות והמשאבים ברשת ארגונית Windows: משתמשים (שמות, סיסמאות, חברות בקבוצות), מחשבים (איזה PC שייך לאיזה עובד), הרשאות (מי יכול להיכנס לאיזה שרת), מדיניות (סיסמה חייבת להיות באורך 12 תווים, חומת-אש מופעלת), מדפסות, כספות קבצים, ועוד. כשעובד מקליד שם משתמש וסיסמה בבוקר - הוא בעצם מתקשר עם AD שאומר "כן, זה אתה, אתה בקבוצת כספים, יש לך גישה לשרת X".</p>
@@ -2092,153 +1934,106 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 
 <p><b>פרוטוקול Kerberos:</b> שם של פרוטוקול האימות המתואר למעלה (Kerberos v5). השם לקוח מהכלב ראש-שלוש של השאול במיתולוגיה היוונית - כי בפרוטוקול יש שלושה צדדים: המשתמש, ה-DC, והשירות. פותח ב-MIT בשנות ה-80 (פרויקט אתנה, 1979), גרסה 5 פורסמה בספטמבר 1993 (RFC 1510, לאחר מכן RFC 4120), והגרסה הפעילה היום היא 5.1.3. גרסה 4 הוצאה משימוש.</p>
 
-<h4 style="margin-top:16px;">פרטים טכניים נוספים שחייב להכיר (נדרש לראיון מתקדם)</h4>
 
-<p><b>KDC - Key Distribution Center.</b> בפרוטוקול Kerberos התקני, ה-DC נקרא KDC ("מרכז הפצת מפתחות"). ה-KDC מורכב משלושה חלקים לוגיים שלרוב רצים על אותה מכונה פיזית:</p>
-<ul>
-<li><b>Database</b> - מסד הנתונים המוצפן במפתח מאסטר, מכיל את כל ה-principals (משתמשים, שרתים, שירותים), המפתחות שלהם, מספרי גרסה, ומאפיינים. ב-Microsoft AD זה קובץ <code>NTDS.dit</code>.</li>
-<li><b>AS (Authentication Server)</b> - הנקודה הראשונה שהלקוח פונה אליה. רק ב-AS המשתמש "מקליד סיסמה". ה-AS הוא זה שמנפיק את ה-TGT.</li>
-<li><b>TGS (Ticket Granting Service / Server)</b> - שרת נפרד (לוגית) שמנפיק טיקטי שירות ללקוחות שהציגו TGT תקף.</li>
-</ul>
-<p>לכן ההודעות בפרוטוקול מופרדות: <b>AS-REQ / AS-REP</b> מדברים עם ה-AS; <b>TGS-REQ / TGS-REP</b> מדברים עם ה-TGS. ה-Microsoft Domain Controller מאחד את שני התפקידים.</p>
+</div></div><div class="box ml"><div class="box-title">תקיפות נפוצות - הסבר בעברית פשוטה (ממשיך את ההסבר של MITM)</div><div>
+<p><b>לפני הרשימה - תזכורת ל-MITM שראינו קודם:</b> MITM (Man-in-the-Middle, "האדם באמצע") הוא שם כללי לכל תקיפה שבה התוקף יושב בין שני צדדים שחושבים שהם מתקשרים ישירות. חלק מהתקיפות למטה הן תתי-סוגים של MITM.</p>
 
-<p><b>Authenticator - למה TGT לבדו לא מספיק.</b> אם לקוח היה שולח רק את ה-TGT לשרת כדי להוכיח זהות, תוקף שתפס את ה-TGT בעבר היה יכול להציג אותו שוב (replay attack). לכן בכל בקשה שהלקוח שולח ל-TGS או לשירות, הוא מצרף <b>Authenticator</b> - חותמת זמן נוכחית + שם המשתמש, מוצפנים ב-<b>מפתח השיחה</b> (session key) שהונפק יחד עם ה-TGT. השרת מפענח את ה-Authenticator עם מפתח השיחה ובודק: (א) שהזמן טרי (פער עד 5 דקות משעון השרת), (ב) ששם המשתמש תואם לזה שבטיקט. רק אם שניהם תקינים, הגישה מאושרת.</p>
+<h4>משפחת התקיפות על Kerberos (אימות ב-AD)</h4>
+<p><b>Kerberoasting ("דייג סיסמאות שירותים").</b> משתמש רגיל בדומיין מבקש מה-DC כרטיסי כניסה לכל חשבונות השירות שמוגדרים ב-AD. הכרטיסים מוצפנים בסיסמאות של אותם חשבונות השירות. התוקף לוקח את ה"ערימה" הביתה, ומנסה לפענח כל הצפנה offline (במחשב שלו, בלי לפנות שוב לרשת) - אם סיסמה חלשה, הוא יגלה אותה בשעות. <b>הגנה:</b> סיסמאות באורך 25+ תווים אקראיים לחשבונות שירות; gMSA (מסתובבות אוטומטית); AES-only.</p>
 
-<p><b>Mutual Authentication - אימות הדדי אופציונלי.</b> ב-Kerberos יש אפשרות שהשרת יוכיח גם הוא זהות ללקוח (למנוע rogue servers). בשלב 9 של הפרוטוקול, השרת מחזיר ללקוח את חותם הזמן שקיבל, מוצפן במפתח השיחה. אם הלקוח מצליח לפענח ולקבל את אותו חותם זמן שהוא שלח - סימן שהשרת באמת מכיר את המפתח ולא תוקף שמתחזה. ב-SMB ו-LDAP זה המצב הדיפולטיבי בארגונים מודרניים.</p>
+<p><b>AS-REP Roasting ("וריאציה זולה של Kerberoasting").</b> יש משתמשים שהוגדרו עם דגל "לא דורש pre-authentication". תוקף שואל על משתמש כזה, ה-DC מחזיר תשובה מוצפנת בסיסמת המשתמש - והתוקף יכול לפענח offline בלי שום הרשאה או כרטיס מראש. <b>הגנה:</b> להסיר את הדגל מכל חשבון שלא באמת צריך.</p>
 
-<p><b>Replay Cache - מה נוסף בגרסה 5.</b> גם עם Authenticator עם חותמת זמן, תוקף יכול לשלוח את אותה בקשה פעמיים בתוך חלון הזמן של 5 דקות. גרסה 5 הוסיפה את ה-<b>Replay Cache</b> בכל שרת - מטמון של Authenticators שראו לאחרונה. אם מגיע Authenticator זהה פעמיים, השני נדחה. ב-Microsoft זה מתוחזק על ידי ה-LSA.</p>
+<p><b>Golden Ticket ("כרטיס זהב מזויף").</b> התוקף השיג את הסיסמה (hash) של חשבון מיוחד בשם krbtgt (חשבון מערכתי שהסיסמה שלו משמשת כ"חותמת גומי" לכל כרטיס שה-DC מנפיק). מי שמחזיק את הסיסמה הזו יכול לייצר בעצמו כרטיסים לכל משתמש, לכל קבוצה (כולל Domain Admins), עם זמן תפוגה שרוצה. שליטה מלאה בדומיין. <b>הגנה:</b> להחליף את סיסמת krbtgt פעמיים בשנה.</p>
 
-<p><b>Credential Cache - איפה נשמרים הטיקטים בלקוח.</b> לאחר שהלקוח קיבל TGT ו-TGSs, הוא שומר אותם ב-"מטמון הרשאות":</p>
-<ul>
-<li>ב-<b>Linux (MIT Kerberos)</b> - קובץ במערכת הקבצים (<code>/tmp/krb5cc_UID</code> לרוב), אפשר לראות עם <code>klist</code>.</li>
-<li>ב-<b>Windows (Microsoft AD)</b> - בזיכרון של LSASS בלבד (כברירת מחדל). אפשר לראות עם <code>klist</code> מה-cmd. תוקף שגונב את זיכרון LSASS מקבל את ה-TGT (ראה Pass-the-Ticket).</li>
-<li>ב-<b>macOS</b> - API Credential Cache.</li>
-</ul>
+<p><b>Silver Ticket ("כרטיס כסף").</b> גרסה מצומצמת של Golden Ticket - במקום לזייף TGT, התוקף מזייף TGS (כרטיס לשירות מסוים). הכרטיס נבדק רק בשרת עצמו ולא עובר דרך ה-DC - אין עקבות בלוגי ה-DC. <b>הגנה:</b> ניטור אירועי התחברות על כל שרת, לא רק על DC.</p>
 
-<p><b>Delegation - האצלת סמכויות (יתרון מרכזי של Kerberos).</b> תרחיש שכיח: עובד מתחבר לאתר web (IIS), והאתר צריך לגשת בשם העובד למסד נתונים SQL פנימי. ב-NTLM זה לא אפשרי - האתר לא מכיר את הסיסמה של העובד. ב-Kerberos יש שלוש רמות של delegation:</p>
-<ul>
-<li><b>Unconstrained Delegation</b> - השרת מקבל את ה-TGT של הלקוח במלואו ויכול לייצג אותו לכל שירות. מסוכן - אם השרת נפרץ, התוקף אוסף TGTs של כל מי שמתחבר. כדאי להימנע.</li>
-<li><b>Constrained Delegation (S4U2Proxy)</b> - השרת מוגבל לייצג את הלקוח רק מול שירותים ספציפיים שרשומים מראש ב-AD. בטוח יותר.</li>
-<li><b>Resource-Based Constrained Delegation (RBCD)</b> - השרת היעד (לא השרת המתווך) מגדיר מי יכול להתחזות אליו. הגמיש והבטוח ביותר - מומלץ.</li>
-</ul>
+<h4>משפחת גניבת credentials ותנועה הצידה</h4>
+<p><b>Pass-the-Hash (PtH, "מעבר עם הגיבוב במקום הסיסמה").</b> במיקרוסופט, hash של סיסמה שקול לסיסמה עצמה לצורך אימות NTLM - אפשר להתחבר לשרת עם ה-hash בלבד, בלי לדעת את הסיסמה המקורית. איך תוקף מגיע ל-hash? פרץ למחשב אחד, הוציא מהזיכרון (מהתהליך LSASS) את ה-hashes של כל מי שהתחבר בעבר. עכשיו יכול להתחבר לכל שרת שאותם משתמשים מורשים אליו. <b>הגנה:</b> LAPS (סיסמה אקראית ייחודית לכל מחשב); Tiered Admin Model.</p>
 
-<p><b>אלגוריתמי ההצפנה הנתמכים ב-Kerberos (Encryption Types, etypes).</b> הפרוטוקול הוא "מסגרת" שתומכת בכמה אלגוריתמים:</p>
-<table class="meta-table" style="margin-top:6px;"><thead><tr><th style="width:150px;">אלגוריתם</th><th>סטטוס</th><th>הערות אבטחה</th></tr></thead><tbody>
-<tr><td><b>DES-CBC-MD5 / DES-CBC-CRC</b></td><td>deprecated</td><td>מפתח 56-bit - נשבר בשעות. Microsoft ביטלו ב-Windows 7+.</td></tr>
-<tr><td><b>RC4-HMAC (etype 23)</b></td><td>legacy אבל קיים</td><td>משתמשים ב-NT hash כמפתח - פגיע ל-<b>Kerberoasting</b> (פיצוח offline מהיר ב-hashcat mode 13100).</td></tr>
-<tr><td><b>AES128-CTS-HMAC-SHA1-96 (etype 17)</b></td><td>נתמך, מודרני</td><td>ברירת מחדל ב-Windows Server 2008+.</td></tr>
-<tr><td><b>AES256-CTS-HMAC-SHA1-96 (etype 18)</b></td><td>המועדף היום</td><td>הכי חזק הנפוץ. Kerberoasting של AES256 מעשי רק מול סיסמאות חלשות מאוד.</td></tr>
-<tr><td><b>AES128/256-CTS-HMAC-SHA384 (etype 19/20)</b></td><td>RFC 8009, חדש</td><td>Microsoft תומכים מ-Windows Server 2025.</td></tr>
-</tbody></table>
-<p>המלצת הגנה: ב-GPO להגדיר <code>Network security: Configure encryption types allowed for Kerberos</code> כך שרק AES יתקבל (<code>AES128 + AES256 + Future</code>, בלי RC4 ובלי DES). זה מונע Kerberoasting של RC4 וחושף תוקפים שמנסים \"downgrade attack\".</p>
+<p><b>Pass-the-Ticket (PtT, "מעבר עם כרטיס גנוב").</b> וריאציה של PtH. במקום לגנוב hash, התוקף גונב כרטיס Kerberos חי (TGT או TGS) מהזיכרון. את הכרטיס הוא מזריק לsession שלו ו-Windows חושב שהוא המשתמש המקורי. <b>הגנה:</b> Credential Guard; קבוצת Protected Users.</p>
 
-<p><b>PKINIT - התחברות עם תעודה דיגיטלית (ללא סיסמה).</b> הרחבה של Kerberos (RFC 4556) שמאפשרת למשתמש להתחבר עם Smart Card או FIDO2 במקום סיסמה. ה-AS-REQ מוצפן באמצעות המפתח הציבורי של ה-KDC (X.509), ה-KDC מפענח במפתח הפרטי שלו. אחרי שהוא מאמת את התעודה, הוא מנפיק TGT רגיל. PKINIT הוא גם הנתיב של ESC1-ESC15 של AD CS - תוקף שהצליח להנפיק תעודה בשם Domain Admin משתמש ב-PKINIT כדי לקבל TGT עבורו.</p>
+<p><b>DCSync ("התחזות ל-DC לקבלת כל הסיסמאות").</b> פרוטוקול חוקי במיקרוסופט מאפשר ל-DC אחד לסנכרן מאגר מ-DC אחר. תוקף עם הרשאת "Replicate Directory Changes" יכול להתחזות ל-DC ולבקש העתק של כל ה-hashes בדומיין - כולל krbtgt. אין צורך לפרוץ פיזית ל-DC. <b>הגנה:</b> ההרשאה רק ל-DCs עצמם; ניטור תעבורת MS-DRSR חריגה.</p>
 
-<p><b>יתרונות של Kerberos על פני NTLM (לפי הערך בוויקיפדיה).</b> (1) הסיסמאות לא עוברות ברשת - גם לא כ-hash, אלא כהוכחת ידע מוצפנת. (2) הצפנה חזקה יותר (AES מול MD4). (3) תמיכה באימות הדדי. (4) תמיכה ב-Delegation. (5) ביצועים טובים יותר - אין צורך לפנות ל-KDC בכל חיבור חדש, רק פעם אחת ליום ל-TGT ואז פעם אחת לכל שירות חדש. (6) לא פגיע ל-NTLM Relay attacks שגוף הפרוטוקול מאפשר.</p>
+<h4>משפחת MITM ו-NTLM Relay</h4>
+<p><b>LLMNR/NBT-NS Poisoning (באמצעות Responder, סוג של MITM).</b> כשמחשב Windows לא מוצא שירות ב-DNS, הוא שואל "מישהו מכיר?" בשידור ברשת. תוקף עם Responder עונה "כן, אני השירות!". הקורבן התמים שולח את הסיסמה (או ה-hash) לתוקף. <b>הגנה:</b> להשבית LLMNR + NetBIOS-NS בכל הארגון דרך GPO.</p>
 
-<p><b>חסרונות ומגבלות שחייב להכיר.</b></p>
-<ul>
-<li><b>Single Point of Failure</b> - אם ה-KDC קורס, שום משתמש לא יכול להתחבר. לכן מפעילים לפחות 2-3 KDCs ליתירות.</li>
-<li><b>Clock Skew</b> - כל הצדדים חייבים שעונים מסונכרנים (פער עד 5 דקות). ברשת ארגונית חייבים NTP מרכזי. סנכרון שעון מאובטח הוא בעיה קריפטוגרפית בפני עצמה.</li>
-<li><b>Offline Password Guessing</b> - אם תוקף תפס TGT (למשל דרך AS-REP Roasting של משתמש בלי pre-auth), הוא יכול לנחש את הסיסמה offline.</li>
-<li><b>מפתחות בזיכרון</b> - ה-KDC מחזיק את כל מפתחות המשתמשים בזיכרון. פריצה פיזית ל-KDC = שליטה בכל הדומיין.</li>
-<li><b>תלות ב-DNS</b> - Kerberos מסתמך על FQDN (שמות מלאים). אם DNS misconfigured או זמנית לא עובד, האימות נכשל.</li>
-</ul>
+<p><b>NTLM Relay ("העברת אימות של מישהו אחר").</b> תוקף גורם לעובד "לפנות" לשרת זדוני שלו (מייל עם לינק לתמונה). העובד שולח אימות NTLM לתוקף. התוקף מעביר את אותו אימות בזמן אמת הלאה לשרת אמיתי אחר (DC/SMB), כאילו הוא המשתמש המקורי. ה-DC מאמת והתוקף משתמש בחיבור. <b>הגנה:</b> LDAP Signing + Channel Binding; SMB Signing; השבתת NTLM כשאפשר.</p>
 
-<p><b>מימושים נפוצים של Kerberos מלבד Microsoft AD:</b></p>
-<ul>
-<li><b>MIT Kerberos</b> - ההטמעה הרשמית, הבסיס לרוב ההפצות (Red Hat, Ubuntu). בשימוש ב-Hadoop, Oracle DB.</li>
-<li><b>Heimdal</b> - הטמעה חלופית שפותחה בשוודיה (KTH), רישיון BSD. בשימוש ב-Samba.</li>
-<li><b>Shishi</b> - הטמעה חינמית תחת GPL של GNU.</li>
-<li><b>Apple Open Directory</b> - משתמש ב-Heimdal.</li>
-<li><b>FreeIPA / Red Hat Identity Management</b> - מלבד AD, הפתרון הפתוח המקביל לארגוני Linux (משתמש ב-MIT Kerberos).</li>
-</ul>
+<h4>משפחת misconfigurations של AD</h4>
+<p><b>AD CS ESC1-ESC15 ("Certified Pre-Owned").</b> AD CS הוא רכיב של AD שמנפיק תעודות דיגיטליות. 15 תצורות שגויות נפוצות שמאפשרות למשתמש רגיל לבקש תעודה בשם מישהו אחר (למשל Domain Admin), ואז להתחבר איתה. <b>הגנה:</b> Certipy עם -vulnerable; ביטול EnrolleeSuppliesSubject; Manager Approval.</p>
 
-<h4 style="margin-top:18px;">המושגים שחייבים להכיר - עם הסבר מלא</h4>
-<ul>
-<li><b>krbtgt</b> - חשבון מערכתי מיוחד שנוצר אוטומטית בכל דומיין על ידי Microsoft. השם מגיע מצירוף "Kerberos Ticket Granting Ticket". הסיסמה (המפתח) שלו משמשת ל"חותמת רשמית" של ה-DC - כל TGT בדומיין מוצפן איתה. אם תוקף משיג את הסיסמה הזו, הוא יכול לזייף TGTs בעצמו (ראה בהמשך "Golden Ticket"). המלצת Microsoft: להחליף את הסיסמה פעמיים בשנה.</li>
-<li><b>SPN (Service Principal Name, "שם ייחודי של שירות")</b> - מזהה טקסטואלי שמתאר שירות ברשת. דוגמה: <code>MSSQLSvc/sql01.corp.local:1433</code> מזהה שירות SQL Server שרץ על sql01 בפורט 1433. כשמבקשים כרטיס לשירות, מבקשים אותו לפי ה-SPN. חשבונות שירות שרשומים כ-SPN פגיעים לתקיפת Kerberoasting (ראה בטבלה).</li>
-<li><b>NTLM (NT LAN Manager)</b> - פרוטוקול אימות ישן של Microsoft מלפני Kerberos. עדיין קיים כגיבוי: אם הלקוח פונה למחשב לפי IP (לא לפי שם), אם Kerberos לא זמין, אם חלק מהמכונות ב-Workgroup ולא ב-Domain. גם כאן הסיסמה לא נשלחת ברשת - אלא "תשובה מוצפנת" מבוססת אתגר-מענה. עם זאת, <b>ה-hash של הסיסמה שקול לסיסמה לצרכי NTLM</b> - אין צורך לפענח, מספיק להחזיק את ה-hash (זו הבסיס לתקיפת Pass-the-Hash).</li>
-<li><b>LDAP (Lightweight Directory Access Protocol, "פרוטוקול גישה קלה לספריה")</b> - הפרוטוקול שבו שואלים שאילתות על AD. "מי בקבוצת Admins?", "מה המייל של ג'ון?", "אילו מחשבים בדומיין רץ עליהם Windows 7?" - כולן שאילתות LDAP. פורט 389 (רגיל), 636 (LDAPS - מוצפן ב-TLS). כלים כמו BloodHound ו-PowerView משתמשים ב-LDAP לאסוף את כל מאגר הנתונים של AD.</li>
-<li><b>GPO (Group Policy Object, "אובייקט מדיניות קבוצתית")</b> - כלי של Microsoft לניהול מרוכז של הגדרות על כל המחשבים. המנהל מגדיר ב-DC: "כל המחשבים במחלקת כספים חייבים חומת-אש מופעלת, סיסמאות באורך 14, הקפאת מסך אחרי 5 דקות, התקנה של תוכנה X" - וה-DC דוחף את זה אוטומטית לכל המחשבים הרלוונטיים. ה-GPOs נשמרים ב-SYSVOL (תיקייה משותפת על כל DC). היסטוריה מפורסמת: עד 2014 הייתה פגיעות ש-admins שמרו סיסמאות בתוך קובץ <code>Groups.xml</code> של GPO, וכל משתמש בדומיין יכול היה לקרוא אותן (MS14-025).</li>
-<li><b>Trust (יחסי אמון)</b> - הסכם אמון בין שני דומיינים או בין שני forests. דוגמה: חברה A רכשה חברה B. במקום לאחד את ה-AD, הם מגדירים Trust - עובדי B יכולים להתחבר למערכות של A עם ה-credentials המקוריים שלהם. אם ה-Trust הוגדר ברישול, הוא חור אבטחה (תוקף שפרץ לדומיין פחות מוגן יכול לקפוץ לדומיין המוגן).</li>
-<li><b>LSASS (Local Security Authority Subsystem Service)</b> - תהליך של Windows (<code>lsass.exe</code>) שמנהל את כל האימותים במחשב. בתוך הזיכרון שלו מאוחסנים ה-hashes של הסיסמאות של משתמשים מחוברים, וגם הכרטיסים של Kerberos (TGT, TGS). <b>הכלי Mimikatz</b> (המפורסם ביותר של הענף) יודע לקרוא את הזיכרון של LSASS ולחלץ משם את כל האוצרות הללו.</li>
-</ul>
-</div></div><div class="box ml"><div class="box-title">תקיפות על Active Directory - מה כל אחת ומה ההגנה (בעברית פשוטה)</div><div>
-<p><b>לפני הטבלה - שני מושגים שמופיעים בהקשר של התקיפות:</b></p>
-<ul>
-<li><b>Hash (טביעת אצבע קריפטוגרפית)</b> - חישוב מתמטי שהופך את הסיסמה למחרוזת באורך קבוע. מהסיסמה אפשר לייצר hash, אבל מהhash קשה מאוד לחזור לסיסמה (אלא אם הסיסמה חלשה - אז מנחשים הרבה סיסמאות, מחשבים hash לכל ניחוש, ובודקים אם זה מתאים). פעולה זו של ניחוש-וחישוב נקראת <b>cracking</b> או "פיצוח offline". "offline" כי היא מתבצעת במחשב של התוקף, בלי לפנות שוב לרשת של היעד - ולכן לא ניתן לזהות אותה.</li>
-<li><b>MITM (Man-in-the-Middle, "האדם באמצע")</b> - שם כללי לכל תקיפה שבה התוקף יושב בין שני צדדים שחושבים שהם מתקשרים ישירות. דוגמה: במקום שג'ון ידבר ישירות עם השרת, הודעותיו עוברות דרך מחשב התוקף, שיכול לקרוא, לשנות או להעביר הלאה. שני הצדדים לא יודעים שהוא שם. תקיפות ARP spoofing, LLMNR poisoning, DNS hijacking, ו-LDAP Relay (בטבלה) הן סוגים של MITM.</li>
-</ul>
+<p><b>Unconstrained Delegation ("האצלת סמכויות ללא הגבלה").</b> שרת עם ההגדרה הזו אוסף אוטומטית TGTs של כל משתמש שמתחבר אליו. פריצה לשרת כזה = איסוף כרטיסים של admins. <b>הגנה:</b> להמיר ל-Constrained Delegation או RBCD; חברי DAs ב-Protected Users.</p>
 
-<table class="meta-table"><thead><tr><th>תקיפה (ו-ATT&amp;CK ID)</th><th>מה קורה בעברית פשוטה</th><th>הגנה</th></tr></thead><tbody>
-<tr><td><b>Kerberoasting</b><br>(T1558.003)</td><td>"דייג של סיסמאות שירותים". זוכרים ש-TGS (כרטיס לשירות מסוים) מוצפן בסיסמה של חשבון השירות? התוקף, כמשתמש רגיל, מבקש מה-DC כרטיסי TGS <b>לכל חשבונות השירות בדומיין</b> בבת אחת. הוא מקבל ערימה של TGSs. את ההצפנה הוא מנסה לפענח offline במחשב שלו (ניחוש סיסמה, חישוב hash, בדיקה אם מפענח - ושוב, לאלפי ניחושים בשנייה). אם חשבון שירות הוגדר עם סיסמה חלשה - התוקף מגלה אותה בשעות ספורות וקיבל שם משתמש וסיסמה אמיתיים.</td><td>סיסמאות ממש ארוכות (25+ תווים אקראיים) לחשבונות שירות; gMSA (Group Managed Service Accounts - חשבונות שהסיסמה שלהם מסתובבת אוטומטית); רק AES encryption (לא RC4 הישן).</td></tr>
-<tr><td><b>AS-REP Roasting</b><br>(T1558.004)</td><td>יש משתמשים שהוגדרו עם דגל מיוחד "לא דורש pre-authentication" (לרוב כי יישום ישן דרש את זה). כשהם שולחים AS-REQ, ה-DC מחזיר להם AS-REP שחלק ממנו מוצפן בסיסמת המשתמש. התוקף יכול לבקש AS-REP בשם משתמש כזה בלי להוכיח כלום, לקבל את התשובה המוצפנת, ולנסות לפענח offline.</td><td>להסיר את הדגל "do not require preauth" מכל חשבון; מעקב אחר שינויים ב-UserAccountControl.</td></tr>
-<tr><td><b>Golden Ticket</b><br>(T1558.001)</td><td>"זיוף של חותמת הגומי". זוכרים ש-krbtgt זה החשבון המערכתי שהסיסמה שלו מצפינה את כל ה-TGTs בדומיין? אם תוקף הצליח להשיג את ה-hash של הסיסמה הזו (לרוב דרך DCSync, ראה למטה), הוא יכול <b>ליצור TGTs בעצמו</b> - עם כל שם משתמש שירצה, בכל קבוצת הרשאה (כולל Domain Admins), בכל תוקף (עד 10 שנים). זה כמו לשחק את תפקיד ה-DC במקביל - בלי שאף אחד יידע שהוא לא הסמכות האמיתית.</td><td>החלפת סיסמת krbtgt פעמיים בשנה (כל 6 חודשים, פעמיים ברצף כדי לנקות את זיכרון החפיפה). מעקב אחרי TGTs חריגים (תוקף של יותר מ-10 שעות; קבוצות שלא תואמות למשתמש).</td></tr>
-<tr><td><b>Silver Ticket</b></td><td>"זיוף כרטיס לשרת ספציפי". במקום לזייף TGT כללי (שדורש את hash של krbtgt), התוקף מזייף רק TGS לשרת מסוים (דורש את ה-hash של חשבון המחשב של אותו שרת). היתרון לתוקף: הבקשה <b>לא עוברת דרך DC</b> - ולכן לא נשארות ראיות בלוגי ה-DC. ראיות קיימות רק בשרת עצמו.</td><td>לנטר אירועי כניסה חריגים בכל שרת (לא רק ב-DC); AES-only; החלפת סיסמאות machine account פעמיים בחודש.</td></tr>
-<tr><td><b>DCSync</b><br>(T1003.006)</td><td>"להתחזות ל-DC כדי לקבל את הסיסמאות של כולם". בתוך AD יש פרוטוקול חוקי בשם MS-DRSR שמאפשר ל-DCs לסנכרן ביניהם את המאגר (replication - "שכפול"). אם תוקף השיג משתמש שיש לו הרשאת "Replicate Directory Changes" (יכולה להיות מוענקת לא במכוון), הוא יכול להתחזות ל-DC ולבקש מ-DC אחר להעביר אליו את כל ה-hashes של כל המשתמשים בדומיין - <b>כולל krbtgt</b>. אין צורך להיכנס פיזית ל-DC. הכלי: Mimikatz עם הפקודה <code>lsadump::dcsync</code>, או <code>secretsdump.py</code> של Impacket.</td><td>להגביל את הרשאת Replicate Directory Changes רק ל-DCs עצמם; מעקב אחר תעבורת MS-DRSR שמקורה לא מ-DC מוכר.</td></tr>
-<tr><td><b>Pass-the-Hash (PtH)</b><br>(T1550.002)</td><td>"להתחבר עם טביעת הסיסמה במקום הסיסמה". במיקרוסופט, לצרכי NTLM, ה-hash של הסיסמה שקול לסיסמה עצמה - אפשר להתחבר לשרת עם ה-hash בלבד, בלי לדעת את הסיסמה המקורית. איך תוקף מקבל hash? פרץ למחשב אחד (ולו כמשתמש מקומי), הוציא מ-LSASS את ה-hashes של כל מי שהתחבר למחשב הזה בעבר. עכשיו הוא יכול להתחבר לשרתים אחרים שאותם משתמשים מורשים אליהם - מבלי לפרוץ שוב סיסמה.</td><td>LAPS (Local Administrator Password Solution - סיסמה אקראית ייחודית לכל מחשב, שמסתובבת אוטומטית); Tiered Admin Model (אדמין של Tier 0 לא מתחבר לתחנות קצה של Tier 2); SMB Signing.</td></tr>
-<tr><td><b>Pass-the-Ticket (PtT)</b><br>(T1550.003)</td><td>"להתחבר עם כרטיס גנוב". דומה ל-PtH אבל במקום לגנוב hash, התוקף גונב <b>כרטיס Kerberos חי</b> (TGT או TGS) מתוך הזיכרון של LSASS. את הכרטיס הוא מזריק ל-session שלו, וכעת ל-Windows זה נראה כאילו הוא המשתמש המקורי. הכלי: Mimikatz עם <code>sekurlsa::pth</code> או <code>kerberos::ptt</code>.</td><td>Credential Guard של Windows (מבודד את LSASS בתוך תת-מערכת וירטואלית כך שגם תוקף עם הרשאות admin לא יכול לקרוא ממנו); קבוצת Protected Users (לחבריה לא נשמרים כרטיסים/hashes בזיכרון המחשב); תוקף TGT קצר.</td></tr>
-<tr><td><b>AD CS ESC1-ESC15</b><br>(Certified Pre-Owned)</td><td>AD CS (Active Directory Certificate Services) הוא רכיב של AD שמנפיק תעודות דיגיטליות (לחיבור ל-VPN, חתימה על מיילים, אימות דו-כיווני). בחברת SpecterOps גילו ב-2021 שהוא לרוב מוגדר עם תצורות שגויות - סימנו אותן ESC1 עד ESC15. דוגמה ל-ESC1: template תעודה שמאפשר למשתמש רגיל "לבקש תעודה בשם מישהו אחר". התוקף מבקש תעודה בשם Domain Admin, מקבל אותה, ומתחבר איתה כ-Domain Admin.</td><td>לרוץ את הכלי Certipy עם <code>-vulnerable</code>; לבטל את ההגדרה EnrolleeSuppliesSubject; לדרוש Manager Approval לפני הנפקת תעודות; לנטר אירועי הנפקת תעודה (Event 4886-4889).</td></tr>
-<tr><td><b>Unconstrained Delegation</b></td><td>"שרת שאוסף כרטיסים של כולם". יש הגדרה ב-AD בשם "Unconstrained Delegation" - שרת שהוגדר כך, אוסף אוטומטית את ה-TGT של <b>כל מי שמתחבר אליו</b> (למשל עובד שרוצה להדפיס). אם תוקף פורץ לשרת כזה, הוא מחכה עד שמישהו חשוב (למשל Domain Admin) מתחבר, ואז קיבל את ה-TGT שלו = הפך לאותו משתמש. יש אפילו טריק (print spooler bug) שכופה על DC להתחבר לשרת כזה ולמסור את ה-TGT שלו.</td><td>להמיר הכל ל-Constrained Delegation (האצלת סמכויות מוגבלת לשירותים ספציפיים בלבד) או Resource-Based Constrained Delegation; להכניס את חברי Domain Admins ל-Protected Users.</td></tr>
-<tr><td><b>DNSAdmins to SYSTEM</b></td><td>בקבוצת DNSAdmins לרוב יש אנשים שמנהלים DNS בארגון - נשמע תפקיד תמים. אבל שירות ה-DNS של Windows רץ על ה-DC עם הרשאת SYSTEM (ההרשאה הגבוהה ביותר), וחבר ב-DNSAdmins יכול לבקש מהשירות הזה לטעון <code>DLL</code> חיצוני (קובץ קוד). אם ה-DLL מזיק - הקוד שלו רץ על ה-DC כ-SYSTEM = שליטה מלאה ב-DC.</td><td>הסרת רוב החברים מ-DNSAdmins; אם חייבים - jump host מבוקר עם PAM (Privileged Access Management).</td></tr>
-<tr><td><b>LDAP Relay</b> (סוג של MITM)</td><td>"להעביר אימות של מישהו אחר ל-DC". תוקף ברשת פנימית תופס בקשת אימות NTLM (למשל עובד שניגש לשרת מזוייף של התוקף), ובזמן אמת מעביר אותה הלאה ל-DC דרך LDAP - כאילו היא הגיעה מהעובד עצמו. ה-DC מאמת, והתוקף משתמש בחיבור המאומת הזה כדי לכתוב למאגר (למשל להוסיף את עצמו לקבוצת Admins).</td><td>הפעלת LDAP Signing + Channel Binding על LDAPS (MS16-101); השבתת NTLM לגמרי במקומות שאפשר; חסימת NTLM הורדה (NTLM relay) ב-SMB.</td></tr>
-</tbody></table>
+<p><b>DNSAdmins to SYSTEM ("DNS אדמין הופך ל-root").</b> חבר ב-DNSAdmins יכול לבקש משירות ה-DNS לטעון DLL חיצוני. השירות רץ עם SYSTEM על DC - הקוד של ה-DLL רץ עם הרשאות מלאות. <b>הגנה:</b> להסיר את רוב החברים מ-DNSAdmins.</p>
 
-<h4 style="margin-top:18px;">הפרט החשוב של Golden Ticket + DCSync - תרשים</h4>
-<svg viewBox="0 0 740 320" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;border:1px solid #E5E7EB;border-radius:8px;background:#FFFFFF;display:block;margin:12px auto;">
-<defs><marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#111827"/></marker></defs>
-<text x="370" y="25" font-size="14" font-weight="bold" text-anchor="middle" fill="#991B1B">Golden Ticket - זיוף כרטיס הכניסה הראשי</text>
-<rect x="40" y="55" width="200" height="60" fill="#DCFCE7" stroke="#166534" rx="6"/>
-<text x="140" y="80" font-size="13" text-anchor="middle" font-weight="bold">מצב תקין</text>
-<text x="140" y="98" font-size="11" text-anchor="middle">ה-DC מנפיק TGT</text>
-<text x="140" y="112" font-size="11" text-anchor="middle">מוצפן בסיסמת krbtgt</text>
-<line x1="140" y1="115" x2="140" y2="155" stroke="#166534" stroke-width="2" marker-end="url(#arG)"/>
-<text x="150" y="140" font-size="10">TGT חתום</text>
-<rect x="40" y="160" width="200" height="50" fill="#EFF6FF" stroke="#1E40AF" rx="6"/>
-<text x="140" y="180" font-size="11" text-anchor="middle" font-weight="bold">משתמש מורשה</text>
-<text x="140" y="196" font-size="11" text-anchor="middle">מתחבר רגיל, בהתאם להרשאות</text>
-<rect x="500" y="55" width="200" height="60" fill="#FEE2E2" stroke="#991B1B" rx="6"/>
-<text x="600" y="80" font-size="13" text-anchor="middle" font-weight="bold" fill="#991B1B">מצב תקוף</text>
-<text x="600" y="98" font-size="11" text-anchor="middle">תוקף השיג את ה-hash של krbtgt</text>
-<text x="600" y="112" font-size="11" text-anchor="middle">(לרוב דרך DCSync)</text>
-<line x1="600" y1="115" x2="600" y2="155" stroke="#991B1B" stroke-width="2" marker-end="url(#arG)"/>
-<text x="610" y="140" font-size="10">מזייף TGT</text>
-<rect x="500" y="160" width="200" height="90" fill="#FEE2E2" stroke="#991B1B" rx="6"/>
-<text x="600" y="180" font-size="11" text-anchor="middle" font-weight="bold" fill="#991B1B">תוקף יוצר TGT בעצמו</text>
-<text x="600" y="198" font-size="10" text-anchor="middle">עם כל שם משתמש שירצה</text>
-<text x="600" y="212" font-size="10" text-anchor="middle">עם חברות בקבוצת Domain Admins</text>
-<text x="600" y="226" font-size="10" text-anchor="middle">בתוקף ל-10 שנים</text>
-<text x="600" y="242" font-size="10" text-anchor="middle" font-weight="bold">= שליטה מוחלטת בדומיין</text>
-<rect x="260" y="60" width="220" height="80" fill="#FFF7ED" stroke="#92400E" rx="6"/>
-<text x="370" y="80" font-size="12" text-anchor="middle" font-weight="bold">krbtgt</text>
-<text x="370" y="96" font-size="10" text-anchor="middle">חשבון מערכתי שהסיסמה שלו</text>
-<text x="370" y="110" font-size="10" text-anchor="middle">מצפינה את כל ה-TGTs בדומיין</text>
-<text x="370" y="128" font-size="10" text-anchor="middle" font-weight="bold" fill="#991B1B">אם סיסמתו נגנבת = משחק נגמר</text>
-<rect x="40" y="270" width="660" height="40" fill="#FEF3C7" stroke="#92400E" rx="6"/>
-<text x="370" y="288" font-size="11" text-anchor="middle" font-weight="bold" fill="#78350F">הגנה: החלפת סיסמת krbtgt פעמיים בשנה (כך גם hash ישן שתוקף גנב כבר לא תקף)</text>
-<text x="370" y="303" font-size="10" text-anchor="middle" fill="#78350F">+ הגבלת הרשאת Replicate Directory Changes רק ל-DCs עצמם (מונע את ה-DCSync מלכתחילה)</text>
-</svg>
+<h4>תקיפות כלליות נוספות</h4>
+<p><b>Phishing / Spear-Phishing ("דיוג / דיוג ממוקד").</b> מייל (או SMS, WhatsApp) שנראה לגיטימי אבל מהתוקף. Phishing רגיל = להמונים ("עדכן סיסמה ב-PayPal"). Spear-Phishing = ממוקד לאדם מסוים עם מידע אישי מ-LinkedIn ("שלום דני, זאב מהחשבות ממתין לאישור על הקובץ המצורף"). <b>הגנה:</b> אימון עובדים; חסימת מקרוס מהאינטרנט; MFA בכל מקום.</p>
 
-<h4 style="margin-top:18px;">כלי סקירה של AD - עם הסבר מה כל אחד עושה</h4>
-<ul>
-<li><b>BloodHound + SharpHound</b> - שני חלקים של אותה מערכת. <b>SharpHound</b> הוא ה"אוסף מידע" - תוכנית (<code>.exe</code> או <code>.ps1</code>) שמריצים על מחשב בתוך הדומיין. היא פונה ל-DC דרך LDAP ואוספת את כל המשתמשים, קבוצות, הרשאות, חברויות, חבילות-אמון, sessions פעילים. <b>BloodHound</b> הוא ה"מנתח" - מערכת גרפית שלוקחת את הנתונים ובונה גרף של "מי יכול להגיע למי". השאילתה המרכזית: <b>מהו המסלול הקצר ביותר ממשתמש רגיל כלשהו ועד Domain Admin?</b> אם המסלול קצר (3-4 שלבים בלבד), יש בעיית אבטחה חמורה. BloodHound הוא הכלי המרכזי של כל Red Team שעובד נגד AD, ובמקביל גם של Blue Teams שמנסים לסגור פערים.</li>
-<li><b>PingCastle</b> - כלי סקירה דיפנסיבי. תוך דקות בודדות נותן דוח "ציון בריאות" לדומיין (מ-0 ל-100, הגבוה = מסוכן יותר), עם רשימת תיקונים מסודרת לפי חומרה. חינמי לשימוש חד-פעמי בארגון. מצוין כבדיקה שנתית.</li>
-<li><b>Mimikatz</b> - הכלי המפורסם ביותר של העולם הזה, נכתב על ידי Benjamin Delpy (צרפתי) כפרויקט מחקרי בשנת 2007. יודע הכל: לקרוא מ-LSASS את ה-hashes וה-tickets של משתמשים מחוברים, לבצע Pass-the-Hash, לזייף Golden Ticket, להריץ DCSync, ועוד. אנטי-וירוסים מזהים אותו - תוקפים מריצים גרסאות מעובדות או מטענים את הזיכרון שלו ישירות (reflective loading).</li>
-<li><b>Rubeus</b> - כלי ב-C# שמתמחה ב-Kerberos. יודע: Kerberoasting (לאסוף TGSs לפיצוח), AS-REP Roasting, Pass-the-Ticket (להזריק כרטיס), S4U abuse. חלק מפרויקט GhostPack של SpecterOps.</li>
-<li><b>Impacket</b> - אוסף של סקריפטים ב-Python ליצירת בקשות Windows מ-Linux/Mac. דוגמאות: <code>secretsdump.py</code> (מריץ DCSync מרחוק), <code>GetUserSPNs.py</code> (Kerberoasting), <code>smbexec.py</code> ו-<code>wmiexec.py</code> (הרצת פקודה מרחוק בלי להתקין כלום על היעד), <code>ntlmrelayx.py</code> (NTLM relay attacks).</li>
-<li><b>Certipy</b> - כלי ב-Python לבדיקת AD CS. פקודה בסיסית: <code>certipy find -u user@corp -p pass -dc-ip 10.10.1.10 -vulnerable</code>. הוא רץ, בודק את כל ה-templates בדומיין, ומחזיר רשימה של פגיעויות ESC אם יש.</li>
-<li><b>PowerView, ADExplorer, ldapsearch</b> - כלי enumeration פשוטים יותר. PowerView - PowerShell cmdlets ל-<code>Get-NetUser</code>, <code>Get-NetGroup</code>, <code>Find-LocalAdminAccess</code>. ADExplorer (Sysinternals) - עיון חי בעץ של AD עם snapshot שאפשר לפתוח offline. ldapsearch - CLI על Linux לשאילתות LDAP סטנדרטיות.</li>
-</ul>
+<p><b>Supply Chain Attack ("תקיפת שרשרת האספקה").</b> התוקף פורץ לספק של הארגון (או לספרייה שהארגון משתמש בה) במקום לארגון עצמו. ב-SolarWinds 2020, 18,000 ארגונים הורידו עדכון חתום ומאומת שהכיל backdoor. <b>הגנה:</b> SBOM (רשימת רכיבים); ניטור עדכונים חתומים אך חדשים.</p>
+
+<p><b>Zero-Day Exploit ("פגיעות אפס-יום").</b> פגיעות שאין לה עדיין תיקון זמין - "אפס ימים" עברו מאז שהיצרן נודע עליה. תוקף שמוצא כזאת (או קונה ב-brokers בעשרות אלפי דולרים) יכול לפרוץ לכל מערכת שמריצה את התוכנה הפגיעה. <b>הגנה:</b> defense in depth - לא לסמוך על patching לבד; EDR; הפרדת רשתות של מערכות ישנות.</p>
+
+<p><b>Password Spray ("ריסוס סיסמה").</b> במקום לנסות אלפי סיסמאות על חשבון אחד (brute force - נחסם), התוקף מנסה סיסמה אחת סבירה (<code>Winter2025!</code>) על אלפי חשבונות. כל חשבון רואה רק ניסיון כושל אחד, לא מספיק להפעיל נעילה. 5 מתוך 5000 עובדים בסיסמה הזו = 5 חשבונות נפרצו. <b>הגנה:</b> MFA; ניטור גלובלי של כשלונות התחברות.</p>
+
+<p><b>Credential Stuffing ("דחיסת credentials דלופים").</b> התוקף משיג רשימות של שם משתמש + סיסמה שדלפו מאתרים אחרים (LinkedIn 2016, Adobe) - זמינות ב-Dehashed, HIBP. מנסה אותן על אתרים ארגוניים. אם עובד השתמש באותה סיסמה בכמה מקומות, התוקף נכנס. <b>הגנה:</b> MFA; בדיקה של סיסמאות חדשות מול HIBP API.</p>
+
+<p><b>Living off the Land (LotL, "חיים מהארץ").</b> במקום להתקין malware חדש (שאנטי-וירוס עלול לזהות), התוקף משתמש בכלים לגיטימיים של Windows שכבר מותקנים: <code>powershell.exe</code>, <code>certutil</code>, <code>bitsadmin</code>, <code>regsvr32</code>, <code>mshta</code>. למשל <code>certutil -urlcache -split -f URL FILE</code> מוריד קובץ מהאינטרנט - בלי צורך להתקין curl. <b>הגנה:</b> AppLocker / WDAC; Script Block Logging; EDR עם alerts על שימוש אבנורמלי בכלים אלה.</p>
+
+<p><b>Ransomware ("תוכנת כופר").</b> malware שמצפין את כל הקבצים של הארגון עם מפתח שרק התוקף מחזיק, ודורש תשלום (ב-Bitcoin) לפענוח. בגרסה החדשה ("double extortion") התוקף גם מוציא מידע החוצה ומאיים לפרסם אם לא ישולם. משפחות: LockBit, ALPHV/BlackCat, Akira, Royal. <b>הגנה:</b> גיבויים immutable (לא ניתנים למחיקה); תוכנית תגובה לאירוע; EDR; segmentation פנימית.</p>
+</div></div><div>
+<p><b>לפני הרשימה - תזכורת ל-MITM שראינו קודם:</b> MITM (Man-in-the-Middle, "האדם באמצע") הוא שם כללי לכל תקיפה שבה התוקף יושב בין שני צדדים שחושבים שהם מתקשרים ישירות. חלק מהתקיפות למטה הן תתי-סוגים של MITM.</p>
+
+<h4>משפחת התקיפות על Kerberos (אימות ב-AD)</h4>
+<p><b>Kerberoasting ("דייג סיסמאות שירותים").</b> משתמש רגיל בדומיין מבקש מה-DC כרטיסי כניסה לכל חשבונות השירות שמוגדרים ב-AD. הכרטיסים מוצפנים בסיסמאות של אותם חשבונות השירות. התוקף לוקח את ה"ערימה" הביתה, ומנסה לפענח כל הצפנה offline (במחשב שלו, בלי לפנות שוב לרשת) - אם סיסמה חלשה, הוא יגלה אותה בשעות. <b>הגנה:</b> סיסמאות באורך 25+ תווים אקראיים לחשבונות שירות; gMSA (מסתובבות אוטומטית); AES-only.</p>
+
+<p><b>AS-REP Roasting ("וריאציה זולה של Kerberoasting").</b> יש משתמשים שהוגדרו עם דגל "לא דורש pre-authentication". תוקף שואל על משתמש כזה, ה-DC מחזיר תשובה מוצפנת בסיסמת המשתמש - והתוקף יכול לפענח offline בלי שום הרשאה או כרטיס מראש. <b>הגנה:</b> להסיר את הדגל מכל חשבון שלא באמת צריך.</p>
+
+<p><b>Golden Ticket ("כרטיס זהב מזויף").</b> התוקף השיג את הסיסמה (hash) של חשבון מיוחד בשם krbtgt (חשבון מערכתי שהסיסמה שלו משמשת כ"חותמת גומי" לכל כרטיס שה-DC מנפיק). מי שמחזיק את הסיסמה הזו יכול לייצר בעצמו כרטיסים לכל משתמש, לכל קבוצה (כולל Domain Admins), עם זמן תפוגה שרוצה. שליטה מלאה בדומיין. <b>הגנה:</b> להחליף את סיסמת krbtgt פעמיים בשנה.</p>
+
+<p><b>Silver Ticket ("כרטיס כסף").</b> גרסה מצומצמת של Golden Ticket - במקום לזייף TGT, התוקף מזייף TGS (כרטיס לשירות מסוים). הכרטיס נבדק רק בשרת עצמו ולא עובר דרך ה-DC - אין עקבות בלוגי ה-DC. <b>הגנה:</b> ניטור אירועי התחברות על כל שרת, לא רק על DC.</p>
+
+<h4>משפחת גניבת credentials ותנועה הצידה</h4>
+<p><b>Pass-the-Hash (PtH, "מעבר עם הגיבוב במקום הסיסמה").</b> במיקרוסופט, hash של סיסמה שקול לסיסמה עצמה לצורך אימות NTLM - אפשר להתחבר לשרת עם ה-hash בלבד, בלי לדעת את הסיסמה המקורית. איך תוקף מגיע ל-hash? פרץ למחשב אחד, הוציא מהזיכרון (מהתהליך LSASS) את ה-hashes של כל מי שהתחבר בעבר. עכשיו יכול להתחבר לכל שרת שאותם משתמשים מורשים אליו. <b>הגנה:</b> LAPS (סיסמה אקראית ייחודית לכל מחשב); Tiered Admin Model.</p>
+
+<p><b>Pass-the-Ticket (PtT, "מעבר עם כרטיס גנוב").</b> וריאציה של PtH. במקום לגנוב hash, התוקף גונב כרטיס Kerberos חי (TGT או TGS) מהזיכרון. את הכרטיס הוא מזריק לsession שלו ו-Windows חושב שהוא המשתמש המקורי. <b>הגנה:</b> Credential Guard; קבוצת Protected Users.</p>
+
+<p><b>DCSync ("התחזות ל-DC לקבלת כל הסיסמאות").</b> פרוטוקול חוקי במיקרוסופט מאפשר ל-DC אחד לסנכרן מאגר מ-DC אחר. תוקף עם הרשאת "Replicate Directory Changes" יכול להתחזות ל-DC ולבקש העתק של כל ה-hashes בדומיין - כולל krbtgt. אין צורך לפרוץ פיזית ל-DC. <b>הגנה:</b> ההרשאה רק ל-DCs עצמם; ניטור תעבורת MS-DRSR חריגה.</p>
+
+<h4>משפחת MITM ו-NTLM Relay</h4>
+<p><b>LLMNR/NBT-NS Poisoning (באמצעות Responder, סוג של MITM).</b> כשמחשב Windows לא מוצא שירות ב-DNS, הוא שואל "מישהו מכיר?" בשידור ברשת. תוקף עם Responder עונה "כן, אני השירות!". הקורבן התמים שולח את הסיסמה (או ה-hash) לתוקף. <b>הגנה:</b> להשבית LLMNR + NetBIOS-NS בכל הארגון דרך GPO.</p>
+
+<p><b>NTLM Relay ("העברת אימות של מישהו אחר").</b> תוקף גורם לעובד "לפנות" לשרת זדוני שלו (מייל עם לינק לתמונה). העובד שולח אימות NTLM לתוקף. התוקף מעביר את אותו אימות בזמן אמת הלאה לשרת אמיתי אחר (DC/SMB), כאילו הוא המשתמש המקורי. ה-DC מאמת והתוקף משתמש בחיבור. <b>הגנה:</b> LDAP Signing + Channel Binding; SMB Signing; השבתת NTLM כשאפשר.</p>
+
+<h4>משפחת misconfigurations של AD</h4>
+<p><b>AD CS ESC1-ESC15 ("Certified Pre-Owned").</b> AD CS הוא רכיב של AD שמנפיק תעודות דיגיטליות. 15 תצורות שגויות נפוצות שמאפשרות למשתמש רגיל לבקש תעודה בשם מישהו אחר (למשל Domain Admin), ואז להתחבר איתה. <b>הגנה:</b> Certipy עם -vulnerable; ביטול EnrolleeSuppliesSubject; Manager Approval.</p>
+
+<p><b>Unconstrained Delegation ("האצלת סמכויות ללא הגבלה").</b> שרת עם ההגדרה הזו אוסף אוטומטית TGTs של כל משתמש שמתחבר אליו. פריצה לשרת כזה = איסוף כרטיסים של admins. <b>הגנה:</b> להמיר ל-Constrained Delegation או RBCD; חברי DAs ב-Protected Users.</p>
+
+<p><b>DNSAdmins to SYSTEM ("DNS אדמין הופך ל-root").</b> חבר ב-DNSAdmins יכול לבקש משירות ה-DNS לטעון DLL חיצוני. השירות רץ עם SYSTEM על DC - הקוד של ה-DLL רץ עם הרשאות מלאות. <b>הגנה:</b> להסיר את רוב החברים מ-DNSAdmins.</p>
+
+<h4>תקיפות כלליות נוספות</h4>
+<p><b>Phishing / Spear-Phishing ("דיוג / דיוג ממוקד").</b> מייל (או SMS, WhatsApp) שנראה לגיטימי אבל מהתוקף. Phishing רגיל = להמונים ("עדכן סיסמה ב-PayPal"). Spear-Phishing = ממוקד לאדם מסוים עם מידע אישי מ-LinkedIn ("שלום דני, זאב מהחשבות ממתין לאישור על הקובץ המצורף"). <b>הגנה:</b> אימון עובדים; חסימת מקרוס מהאינטרנט; MFA בכל מקום.</p>
+
+<p><b>Supply Chain Attack ("תקיפת שרשרת האספקה").</b> התוקף פורץ לספק של הארגון (או לספרייה שהארגון משתמש בה) במקום לארגון עצמו. ב-SolarWinds 2020, 18,000 ארגונים הורידו עדכון חתום ומאומת שהכיל backdoor. <b>הגנה:</b> SBOM (רשימת רכיבים); ניטור עדכונים חתומים אך חדשים.</p>
+
+<p><b>Zero-Day Exploit ("פגיעות אפס-יום").</b> פגיעות שאין לה עדיין תיקון זמין - "אפס ימים" עברו מאז שהיצרן נודע עליה. תוקף שמוצא כזאת (או קונה ב-brokers בעשרות אלפי דולרים) יכול לפרוץ לכל מערכת שמריצה את התוכנה הפגיעה. <b>הגנה:</b> defense in depth - לא לסמוך על patching לבד; EDR; הפרדת רשתות של מערכות ישנות.</p>
+
+<p><b>Password Spray ("ריסוס סיסמה").</b> במקום לנסות אלפי סיסמאות על חשבון אחד (brute force - נחסם), התוקף מנסה סיסמה אחת סבירה (<code>Winter2025!</code>) על אלפי חשבונות. כל חשבון רואה רק ניסיון כושל אחד, לא מספיק להפעיל נעילה. 5 מתוך 5000 עובדים בסיסמה הזו = 5 חשבונות נפרצו. <b>הגנה:</b> MFA; ניטור גלובלי של כשלונות התחברות.</p>
+
+<p><b>Credential Stuffing ("דחיסת credentials דלופים").</b> התוקף משיג רשימות של שם משתמש + סיסמה שדלפו מאתרים אחרים (LinkedIn 2016, Adobe) - זמינות ב-Dehashed, HIBP. מנסה אותן על אתרים ארגוניים. אם עובד השתמש באותה סיסמה בכמה מקומות, התוקף נכנס. <b>הגנה:</b> MFA; בדיקה של סיסמאות חדשות מול HIBP API.</p>
+
+<p><b>Living off the Land (LotL, "חיים מהארץ").</b> במקום להתקין malware חדש (שאנטי-וירוס עלול לזהות), התוקף משתמש בכלים לגיטימיים של Windows שכבר מותקנים: <code>powershell.exe</code>, <code>certutil</code>, <code>bitsadmin</code>, <code>regsvr32</code>, <code>mshta</code>. למשל <code>certutil -urlcache -split -f URL FILE</code> מוריד קובץ מהאינטרנט - בלי צורך להתקין curl. <b>הגנה:</b> AppLocker / WDAC; Script Block Logging; EDR עם alerts על שימוש אבנורמלי בכלים אלה.</p>
+
+<p><b>Ransomware ("תוכנת כופר").</b> malware שמצפין את כל הקבצים של הארגון עם מפתח שרק התוקף מחזיק, ודורש תשלום (ב-Bitcoin) לפענוח. בגרסה החדשה ("double extortion") התוקף גם מוציא מידע החוצה ומאיים לפרסם אם לא ישולם. משפחות: LockBit, ALPHV/BlackCat, Akira, Royal. <b>הגנה:</b> גיבויים immutable (לא ניתנים למחיקה); תוכנית תגובה לאירוע; EDR; segmentation פנימית.</p>
 </div></div><div class="box ml"><div class="box-title">טופולוגיות רשת - מה כל סוג אומר למיפוי</div><div><p><b>לפני שאתה מתחיל למפות ארגון, זהה את הטופולוגיה הדומיננטית.</b> היא קובעת איפה הדבר הקריטי נמצא, איך תעבורה זורמת, ומה נקודות הכשל והתקיפה. אלה 6 הטופולוגיות שחייבים להבחין בראיון:</p>
 <table class="meta-table"><thead><tr><th>טופולוגיה</th><th>מבנה</th><th>איפה פוגשים</th><th>מה זה אומר למיפוי ולהגנה</th></tr></thead><tbody>
-<tr><td><b>Star</b> (כוכב)</td><td>כל המכשירים מחוברים למרכיב מרכזי אחד (switch/hub/AP).</td><td>LAN קלאסי, WiFi, רשת משרד בינונית.</td><td>המרכיב המרכזי הוא single point of failure וגם single point of visibility - שם שמים port mirroring/SPAN לכל התעבורה. פגיעה בו = נפילת כל הרשת.</td></tr>
-<tr><td><b>Mesh (Full/Partial)</b></td><td>כל צומת מחובר לכל אחר (full) או לחלק (partial).</td><td>WAN cores, SD-WAN בין סניפים, WiFi mesh ביתי, רשתות IoT (Zigbee/Thread).</td><td>חייב CDP/LLDP או OSPF/ISIS LSDB כדי להוציא את המפה - ARP alone לא מספיק. עמידה גבוהה בכשל אחד אבל config complexity גבוהה. תוקף שמצליח בצומת אחד - יכול לנוע בכל כיוון.</td></tr>
-<tr><td><b>Ring</b> (טבעת)</td><td>צמתים בלולאה; כל צומת מחובר לשני שכנים.</td><td>Metro Ethernet ERP, SONET/SDH, MPLS rings, רשתות תעשייתיות.</td><td>שבירה בקישור אחד גורמת ל-convergence event (ERP/RSTP/G.8032). בזמן המיפוי - חפש BPDU/G.8032 messages בחבילות. נקודת תקיפה: הזרקת BPDU מזויפות תגרום ל-reconvergence חוזר ונשנה (DoS).</td></tr>
-<tr><td><b>Bus</b> (אפיק)</td><td>backbone יחיד שכולם מתחברים אליו.</td><td>Ethernet ישן (10BASE2/5) - נדיר היום. עדיין נפוץ: CAN bus ברכב, Modbus/ProfiBus ב-OT.</td><td>אם רואים Bus בארגון IT מודרני - דגל אדום (legacy). ב-OT רגיל ואף רצוי. התעבורה נגישה לכולם פיזית - אין סגמנטציה.</td></tr>
-<tr><td><b>Tree / Hierarchical</b></td><td>שלוש שכבות: Core → Distribution → Access. דוגמת Cisco 3-tier.</td><td>רוב הארגונים המוסדיים (בנקים, אוניברסיטאות, גופי ממשלה).</td><td>המיפוי נשען על זיהוי השכבה: broadcast domain = switch גישה; VLAN routing = distribution; BGP/OSPF backbone = core. דגל אדום: Admin workstation שמחובר ישירות ל-core.</td></tr>
-<tr><td><b>Hub-and-Spoke</b></td><td>סניפים (spokes) מחוברים למרכז יחיד (hub). אין קישור ישיר בין סניפים.</td><td>MPLS enterprise WAN, DMVPN, SD-WAN קלאסי, VPN רב-סניפי.</td><td>Hub = נקודת תקיפה עליונה (שליטה בו = שליטה בכל תנועת הסניפים). Traffic patterns מסגירים את הטופולוגיה: כל flow בין שני סניפים עובר דרך ה-hub. פגיעה ב-hub = ניתוק כל הסניפים.</td></tr>
-<tr><td><b>Spine-Leaf (Clos)</b></td><td>כל leaf switch מחובר לכל spine switch. אין קישור leaf-leaf ישיר.</td><td>Data Center מודרני, Cloud fabric, VXLAN/EVPN deployments.</td><td>כל host מכל host במרחק 2 hops קבועים. ECMP מאזן תעבורה בכל ה-spines. השפעה אבטחתית: east-west traffic פנימי מאסיבי - חייב micro-segmentation (NSX, Cisco ACI, Calico ל-K8s). תוקף שהגיע ל-leaf אחד - lateral movement מהיר מאוד.</td></tr>
+<tr><td><svg width="40" height="40" viewBox="0 0 40 40" style="vertical-align:middle;margin-left:6px;display:inline-block;flex-shrink:0;"><circle cx="20" cy="20" r="4" fill="#0D4D7A"/><circle cx="20" cy="4" r="3" fill="#60A5FA"/><circle cx="35" cy="14" r="3" fill="#60A5FA"/><circle cx="30" cy="34" r="3" fill="#60A5FA"/><circle cx="10" cy="34" r="3" fill="#60A5FA"/><circle cx="5" cy="14" r="3" fill="#60A5FA"/><line x1="20" y1="20" x2="20" y2="4" stroke="#4B5563"/><line x1="20" y1="20" x2="35" y2="14" stroke="#4B5563"/><line x1="20" y1="20" x2="30" y2="34" stroke="#4B5563"/><line x1="20" y1="20" x2="10" y2="34" stroke="#4B5563"/><line x1="20" y1="20" x2="5" y2="14" stroke="#4B5563"/></svg><b>Star</b> (כוכב)</td><td>כל המכשירים מחוברים למרכיב מרכזי אחד (switch/hub/AP).</td><td>LAN קלאסי, WiFi, רשת משרד בינונית.</td><td>המרכיב המרכזי הוא single point of failure וגם single point of visibility - שם שמים port mirroring/SPAN לכל התעבורה. פגיעה בו = נפילת כל הרשת.</td></tr>
+<tr><td><svg width="40" height="40" viewBox="0 0 40 40" style="vertical-align:middle;margin-left:6px;display:inline-block;flex-shrink:0;"><line x1="8" y1="8" x2="32" y2="8" stroke="#4B5563"/><line x1="8" y1="8" x2="8" y2="32" stroke="#4B5563"/><line x1="8" y1="8" x2="32" y2="32" stroke="#4B5563"/><line x1="32" y1="8" x2="8" y2="32" stroke="#4B5563"/><line x1="32" y1="8" x2="32" y2="32" stroke="#4B5563"/><line x1="8" y1="32" x2="32" y2="32" stroke="#4B5563"/><circle cx="8" cy="8" r="3" fill="#60A5FA"/><circle cx="32" cy="8" r="3" fill="#60A5FA"/><circle cx="8" cy="32" r="3" fill="#60A5FA"/><circle cx="32" cy="32" r="3" fill="#60A5FA"/></svg><b>Mesh (Full/Partial)</b></td><td>כל צומת מחובר לכל אחר (full) או לחלק (partial).</td><td>WAN cores, SD-WAN בין סניפים, WiFi mesh ביתי, רשתות IoT (Zigbee/Thread).</td><td>חייב CDP/LLDP או OSPF/ISIS LSDB כדי להוציא את המפה - ARP alone לא מספיק. עמידה גבוהה בכשל אחד אבל config complexity גבוהה. תוקף שמצליח בצומת אחד - יכול לנוע בכל כיוון.</td></tr>
+<tr><td><svg width="40" height="40" viewBox="0 0 40 40" style="vertical-align:middle;margin-left:6px;display:inline-block;flex-shrink:0;"><line x1="20" y1="4" x2="34" y2="12" stroke="#4B5563"/><line x1="34" y1="12" x2="34" y2="28" stroke="#4B5563"/><line x1="34" y1="28" x2="20" y2="36" stroke="#4B5563"/><line x1="20" y1="36" x2="6" y2="28" stroke="#4B5563"/><line x1="6" y1="28" x2="6" y2="12" stroke="#4B5563"/><line x1="6" y1="12" x2="20" y2="4" stroke="#4B5563"/><circle cx="20" cy="4" r="3" fill="#60A5FA"/><circle cx="34" cy="12" r="3" fill="#60A5FA"/><circle cx="34" cy="28" r="3" fill="#60A5FA"/><circle cx="20" cy="36" r="3" fill="#60A5FA"/><circle cx="6" cy="28" r="3" fill="#60A5FA"/><circle cx="6" cy="12" r="3" fill="#60A5FA"/></svg><b>Ring</b> (טבעת)</td><td>צמתים בלולאה; כל צומת מחובר לשני שכנים.</td><td>Metro Ethernet ERP, SONET/SDH, MPLS rings, רשתות תעשייתיות.</td><td>שבירה בקישור אחד גורמת ל-convergence event (ERP/RSTP/G.8032). בזמן המיפוי - חפש BPDU/G.8032 messages בחבילות. נקודת תקיפה: הזרקת BPDU מזויפות תגרום ל-reconvergence חוזר ונשנה (DoS).</td></tr>
+<tr><td><svg width="40" height="40" viewBox="0 0 40 40" style="vertical-align:middle;margin-left:6px;display:inline-block;flex-shrink:0;"><line x1="2" y1="20" x2="38" y2="20" stroke="#0D4D7A" stroke-width="2"/><line x1="8" y1="20" x2="8" y2="30" stroke="#4B5563"/><line x1="16" y1="20" x2="16" y2="10" stroke="#4B5563"/><line x1="24" y1="20" x2="24" y2="30" stroke="#4B5563"/><line x1="32" y1="20" x2="32" y2="10" stroke="#4B5563"/><circle cx="8" cy="30" r="3" fill="#60A5FA"/><circle cx="16" cy="10" r="3" fill="#60A5FA"/><circle cx="24" cy="30" r="3" fill="#60A5FA"/><circle cx="32" cy="10" r="3" fill="#60A5FA"/></svg><b>Bus</b> (אפיק)</td><td>backbone יחיד שכולם מתחברים אליו.</td><td>Ethernet ישן (10BASE2/5) - נדיר היום. עדיין נפוץ: CAN bus ברכב, Modbus/ProfiBus ב-OT.</td><td>אם רואים Bus בארגון IT מודרני - דגל אדום (legacy). ב-OT רגיל ואף רצוי. התעבורה נגישה לכולם פיזית - אין סגמנטציה.</td></tr>
+<tr><td><svg width="40" height="40" viewBox="0 0 40 40" style="vertical-align:middle;margin-left:6px;display:inline-block;flex-shrink:0;"><line x1="20" y1="4" x2="8" y2="18" stroke="#4B5563"/><line x1="20" y1="4" x2="32" y2="18" stroke="#4B5563"/><line x1="8" y1="18" x2="4" y2="34" stroke="#4B5563"/><line x1="8" y1="18" x2="12" y2="34" stroke="#4B5563"/><line x1="32" y1="18" x2="28" y2="34" stroke="#4B5563"/><line x1="32" y1="18" x2="36" y2="34" stroke="#4B5563"/><circle cx="20" cy="4" r="3" fill="#0D4D7A"/><circle cx="8" cy="18" r="3" fill="#60A5FA"/><circle cx="32" cy="18" r="3" fill="#60A5FA"/><circle cx="4" cy="34" r="2.5" fill="#4ADE80"/><circle cx="12" cy="34" r="2.5" fill="#4ADE80"/><circle cx="28" cy="34" r="2.5" fill="#4ADE80"/><circle cx="36" cy="34" r="2.5" fill="#4ADE80"/></svg><b>Tree / Hierarchical</b></td><td>שלוש שכבות: Core → Distribution → Access. דוגמת Cisco 3-tier.</td><td>רוב הארגונים המוסדיים (בנקים, אוניברסיטאות, גופי ממשלה).</td><td>המיפוי נשען על זיהוי השכבה: broadcast domain = switch גישה; VLAN routing = distribution; BGP/OSPF backbone = core. דגל אדום: Admin workstation שמחובר ישירות ל-core.</td></tr>
+<tr><td><svg width="40" height="40" viewBox="0 0 40 40" style="vertical-align:middle;margin-left:6px;display:inline-block;flex-shrink:0;"><line x1="20" y1="20" x2="20" y2="4" stroke="#4B5563"/><line x1="20" y1="20" x2="35" y2="20" stroke="#4B5563"/><line x1="20" y1="20" x2="20" y2="36" stroke="#4B5563"/><line x1="20" y1="20" x2="5" y2="20" stroke="#4B5563"/><circle cx="20" cy="4" r="3" fill="#60A5FA"/><circle cx="35" cy="20" r="3" fill="#60A5FA"/><circle cx="20" cy="36" r="3" fill="#60A5FA"/><circle cx="5" cy="20" r="3" fill="#60A5FA"/><rect x="17" y="17" width="6" height="6" fill="#0D4D7A"/></svg><b>Hub-and-Spoke</b></td><td>סניפים (spokes) מחוברים למרכז יחיד (hub). אין קישור ישיר בין סניפים.</td><td>MPLS enterprise WAN, DMVPN, SD-WAN קלאסי, VPN רב-סניפי.</td><td>Hub = נקודת תקיפה עליונה (שליטה בו = שליטה בכל תנועת הסניפים). Traffic patterns מסגירים את הטופולוגיה: כל flow בין שני סניפים עובר דרך ה-hub. פגיעה ב-hub = ניתוק כל הסניפים.</td></tr>
+<tr><td><svg width="40" height="40" viewBox="0 0 40 40" style="vertical-align:middle;margin-left:6px;display:inline-block;flex-shrink:0;"><line x1="11" y1="11" x2="6" y2="28" stroke="#9CA3AF"/><line x1="11" y1="11" x2="17" y2="28" stroke="#9CA3AF"/><line x1="11" y1="11" x2="28" y2="28" stroke="#9CA3AF"/><line x1="11" y1="11" x2="35" y2="28" stroke="#9CA3AF"/><line x1="29" y1="11" x2="6" y2="28" stroke="#9CA3AF"/><line x1="29" y1="11" x2="17" y2="28" stroke="#9CA3AF"/><line x1="29" y1="11" x2="28" y2="28" stroke="#9CA3AF"/><line x1="29" y1="11" x2="35" y2="28" stroke="#9CA3AF"/><rect x="7" y="6" width="8" height="5" fill="#0D4D7A"/><rect x="25" y="6" width="8" height="5" fill="#0D4D7A"/><rect x="3" y="28" width="6" height="5" fill="#60A5FA"/><rect x="14" y="28" width="6" height="5" fill="#60A5FA"/><rect x="25" y="28" width="6" height="5" fill="#60A5FA"/><rect x="32" y="28" width="6" height="5" fill="#60A5FA"/></svg><b>Spine-Leaf (Clos)</b></td><td>כל leaf switch מחובר לכל spine switch. אין קישור leaf-leaf ישיר.</td><td>Data Center מודרני, Cloud fabric, VXLAN/EVPN deployments.</td><td>כל host מכל host במרחק 2 hops קבועים. ECMP מאזן תעבורה בכל ה-spines. השפעה אבטחתית: east-west traffic פנימי מאסיבי - חייב micro-segmentation (NSX, Cisco ACI, Calico ל-K8s). תוקף שהגיע ל-leaf אחד - lateral movement מהיר מאוד.</td></tr>
 </tbody></table>
 <p><b>פרוטוקולי גילוי טופולוגיה שאתה משתמש בהם במיפוי:</b> <b>CDP</b> (Cisco proprietary, port 2000), <b>LLDP</b> (IEEE 802.1AB - תקן פתוח, בד"כ מופעל), <b>SNMP walk</b> (<code>snmpwalk -v2c -c public &lt;switch&gt;</code> על LLDP-MIB / BRIDGE-MIB מחזיר שכנים), <b>OSPF/ISIS LSDB dump</b> (מראה את כל הטופולוגיה הפנימית של Area/Level), <b>BGP peering tables</b> (מראה טופולוגיה בין-אסית), <b>Spanning Tree topology</b> (<code>show spanning-tree</code> מראה root bridge ומסלולים). שילוב של LLDP + CDP + SNMP מאפשר לבנות דיאגרמה אוטומטית ב-SolarWinds NPM, PRTG, LibreNMS או Draw.io ידנית.</p>
 <p><b>בכל תרגיל מיפוי - שאל 4 שאלות:</b> (1) מה הטופולוגיה הפיזית (איך הכבלים/סיבים/תדרים מחוברים)? (2) מה הטופולוגיה הלוגית (VLANs, VRFs, Overlays)? (3) איפה ה-SPOF (single points of failure)? (4) איפה המקומות שאם תוקף יגיע אליהם - הוא רואה/שולט בהכי הרבה? סעיף 4 הוא עיקר הערך לדו"ח אבטחה.</p>
@@ -2310,99 +2105,45 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <li><b>TTPs</b> (הכי קשה - שינוי דרך העבודה עצמה).</li>
 </ol>
 
-<p><b>שאלות ראיון טיפוסיות על ATT&amp;CK ומענה:</b></p>
-<ul>
-<li><b>מה ההבדל בין ATT&amp;CK ל-Cyber Kill Chain?</b> Kill Chain של Lockheed Martin היא מודל ליניארי של שבעה שלבים ברמה גבוהה שתוכנן בעיקר להגנה פרימטרית. ATT&amp;CK היא מטריצה מפורטת של 14 טקטיקות × מאות טכניקות, מבוססת על תצפיות אמיתיות, ומתמקדת גם במה שקורה אחרי החדירה - שם Kill Chain חלשה. הן משלימות: Kill Chain לשפה גבוהה מול הנהלה, ATT&amp;CK לעבודה מעשית של SOC/Threat Hunting.</li>
-<li><b>איך תשתמש ב-ATT&amp;CK ביום הראשון ב-SOC?</b> אבין את התיוג של ההתראות (איזו טכניקה הופעלה), אשתמש בעמודת ה-Mitigations ו-Detection של הטכניקה כדי להחליט מה לחפש הלאה (אם רואים T1059.001 PowerShell - לבדוק Script Block Logging), ואתעד את החקירה לפי מספרי הטכניקות כדי שכל חוקר הבא יבין את הקונטקסט. בנוסף אסתכל ב-Navigator איזו קבוצת תקיפה ידועה משתמשת באותה טכניקה, כדי לחזות את הצעדים הבאים שלה.</li>
-<li><b>מה זה TTP ולמה זה חשוב יותר מ-IOCs?</b> TTP = Tactics, Techniques, Procedures - התנהגות של תוקף שקשה לו לשנות (למשל "משתמש ב-DCSync לחילוץ Hashes"), בניגוד ל-IOC (IP, Hash, Domain) שתוקף משנה בקלות בין מתקפה למתקפה. הגנה המבוססת על TTPs מחזיקה לאורך זמן; הגנה על IOCs בלבד מתיישנת בתוך שעות.</li>
-<li><b>תאר תקיפה טיפוסית לפי ATT&amp;CK מקצה לקצה.</b> דוגמה: Reconnaissance (OSINT ב-LinkedIn על עובדי IT) → Initial Access (Spearphishing Attachment) → Execution (PowerShell מהמאקרו) → Persistence (Registry Run Key) → Credential Access (LSASS dump + Mimikatz) → Discovery (bloodhound ב-AD) → Lateral Movement (Pass-the-Hash ל-DC) → Collection (SharePoint document scrape) → Exfiltration (HTTPS לדומיין תוקף) → Impact (Ransomware - LockBit). לכל צעד מספר ATT&amp;CK ספציפי.</li>
-<li><b>מה תעשה אם ההנהלה שואלת "האם אנחנו מכוסים מול APT29?"</b> הייתי נכנס ל-Navigator, טוען את שכבת APT29 (רשימת הטכניקות שהם נצפו בהן), ובמקביל טוען את שכבת הארגון (מה יש לנו כיסוי זיהוי/הגנה). עושה layer diff ומייצר דוח: X אחוז כיסוי, פערים ספציפיים בטקטיקות Y ו-Z, ותוכנית עבודה לכיסוי הפערים לפי עדיפות השפעה.</li>
-</ul></div></div><div class="box ml"><div class="box-title">שגיאות שחוזרות</div><div><p>הרשימה שלמטה מתעדת שגיאות שיטתיות שנפוצות בתרגילי מיפוי. הן אינן קשורות לידע טכני אלא לסדר עבודה.</p>
+</div></div><div class="box ml"><div class="box-title">תשע תבניות עבודה - 9 התוצרים הנדרשים בכל דוח</div><div>
+<p>בכל תרגיל של penetration test / network assessment מצפים ממך לייצר 9 תוצרים (deliverables). העתק את התבניות האלה לפני שאתה מתחיל, ומלא אותן תוך כדי העבודה. כל תוצר בונה על הקודם.</p>
 
-<ol>
-<li><b>לקרוא הכל לפני לכתוב כלום.</b> מוביל לשכחה של 70% מהפרטים. פתרון - פתח גיליון בדקה הראשונה.</li>
+<h4 style="color:var(--accent);margin-top:14px;">1. Asset Inventory - רשימת נכסים</h4>
+<p>טבלה של כל המערכות שגילית ב-scope: שרתים, תחנות עבודה, התקני רשת, אפליקציות, מסדי נתונים.</p>
+<p><b>עמודות:</b> hostname | IP | MAC + OUI | OS + version | Services + ports | Owner/Department | Criticality | Notes.</p>
 
-<li><b>להתעסק בפרט לפני שיש תמונה כללית.</b> דקה על CVE מסוים לא חשובה אם לא זיהית שהשרת לא בשימוש. פתרון - עבור על כל מקור ברמה גבוהה לפני שנכנסים לעומק.</li>
+<h4 style="color:var(--accent);margin-top:14px;">2. Traffic Map - מפת תעבורה</h4>
+<p>מי מדבר עם מי. מתבסס על PCAP analysis, NetFlow, firewall logs. מגלה את ה-east-west traffic הפנימי + egress לאינטרנט.</p>
+<p><b>עמודות:</b> Source IP + Port | Destination IP + Port | Protocol | Volume | Direction | Expected? | Risk.</p>
 
-<li><b>להניח ידע שאין לקורא.</b> דו"ח שמשתמש בראשי תיבות בלי הסבר נחשב ככשל בתקשורת. פתרון - הגדר כל מונח בפעם הראשונה (SPN - Service Principal Name, שם של שירות הרשום ב-AD).</li>
+<h4 style="color:var(--accent);margin-top:14px;">3. Access Map - מפת הרשאות</h4>
+<p>מי מורשה לגשת למה. מתבסס על Active Directory (BloodHound), file share ACLs, application roles.</p>
+<p><b>עמודות:</b> User/Group | Resource | Access Level (R/W/Admin) | Granted Via (direct/group/nested) | Last Used | Business Justification.</p>
 
-<li><b>לרשום ממצאים בלי לדרג חומרה.</b> מי שקורא דו"ח של 40 ממצאים ללא דירוג יתעלם מכולם. פתרון - חובה דירוג (קריטי / גבוה / בינוני / נמוך) עם הצדקה בקצרה.</li>
+<h4 style="color:var(--accent);margin-top:14px;">4. Network Diagram - דיאגרמת רשת</h4>
+<p>תרשים ויזואלי של הטופולוגיה. כולל: VLANs, DMZs, firewalls, routers, cloud connections, trust boundaries. כלים: Draw.io, Lucidchart, Visio.</p>
+<p><b>חובה לסמן:</b> security zones, choke points, SPOFs (Single Points of Failure), גבולות אמון, חיבורי חוץ.</p>
 
-<li><b>להעריך סיכון לפי קושי טכני במקום לפי השפעה עסקית.</b> CVE עם ציון 9.8 אבל על שרת ללא גישת אינטרנט ובלי נתונים רגישים - בפועל הוא סיכון בינוני. פתרון - שאל תמיד מה ההשפעה אם הממצא יתממש.</li>
+<h4 style="color:var(--accent);margin-top:14px;">5. Findings - ממצאים</h4>
+<p>רשימה של כל הבעיות שמצאת. כל ממצא כולל: תיאור, ראיה, השפעה פוטנציאלית, CVSS score, המלצת תיקון, ATT&amp;CK technique ID.</p>
+<p><b>עמודות:</b> ID | Severity (Critical/High/Medium/Low) | Title | Affected Asset | Description | Evidence (screenshot/log) | CVSS | ATT&amp;CK | Recommendation.</p>
 
-<li><b>להמליץ המלצות גנריות.</b> "יש לחזק סיסמאות" נחשב ללא מועיל. פתרון - המלצה חייבת להיות ספציפית ("כפה אורך מינימום 14 תווים דרך GPO Default Domain Policy, item X.Y").</li>
+<h4 style="color:var(--accent);margin-top:14px;">6. Risk Matrix - מטריצת סיכונים</h4>
+<p>כל ממצא ממופה על מטריצת 5x5 של Likelihood (סבירות) × Impact (השפעה). ממצאים ב-high×high הם קריטיים = פעולה מיידית. ממצאים ב-low×low הם מידע בלבד.</p>
+<p><b>פורמט:</b> heatmap ויזואלי + טבלה שמחברת כל ממצא לציון ולעדיפות תיקון.</p>
 
-<li><b>לא להתייחס לממצא שלא ברור.</b> שתיקה על נושא גורמת לקורא להניח שבדקת ולא מצאת. פתרון - רשום "מידע חסר - נדרש גישה ל-Z כדי לאמת".</li>
+<h4 style="color:var(--accent);margin-top:14px;">7. Attack Paths - נתיבי תקיפה</h4>
+<p>לפחות שרשרת אחת מקצה-לקצה: איך תוקף חיצוני ללא credentials יכול להגיע לנכס הקריטי הכי חשוב. כל צעד ממופה ל-MITRE ATT&amp;CK technique.</p>
+<p><b>פורמט:</b> תרשים graph + נרטיב "סיפור": "התוקף יתחיל ב-X, ינצל Y, יזוז הצידה ל-Z, בסוף יגיע ל-crown jewel W".</p>
 
-<li><b>לפרט יותר מדי בסיכום מנהלים.</b> מנהל קורא 5 משפטים, לא 2 עמודים. פתרון - סיכום מנהלים מוגבל ל-7 שורות. הפרטים נשמרים לנספחים.</li>
+<h4 style="color:var(--accent);margin-top:14px;">8. Remediation Plan - תוכנית תיקון</h4>
+<p>רשימת פעולות לתיקון הממצאים, מסודרת לפי עדיפות וזמן.</p>
+<p><b>עמודות:</b> Finding ID | Action Required | Owner (מי אחראי) | Target Date | Status (Not Started/In Progress/Done) | Effort (hours) | Cost estimate.</p>
+<p>סיווג זמן: <b>Critical</b> - תוך 72 שעות; <b>High</b> - שבועיים; <b>Medium</b> - חודש; <b>Low</b> - רבעון.</p>
 
-<li><b>לא לתעד זמנים ומקורות.</b> "ראיתי בדוח" לא מספיק. פתרון - כל ממצא מפנה למקור הספציפי (קובץ, שורה, timestamp).</li>
-
-<li><b>להישאר על הכיסא עד הסיום במקום לקום כל שעה.</b> ראש עייף פוסל תובנות. פתרון - הפסקה של 5 דקות כל שעה.</li>
-</ol>
-</div></div><div class="box ml"><div class="box-title">ארבע תבניות עבודה</div><div><p>התבניות הבאות מתאימות למרבית התרגילים. העתק אותן לפני שאתה מתחיל, ומלא תוך כדי עבודה.</p>
-
-<h3>תבנית 1 - אינוונטר נכסים (Asset Inventory)</h3>
-<p>גיליון מרכזי שכל רכיב ברשת מופיע בו בשורה אחת. העמודות:</p>
-<table class="data-tbl">
-<thead><tr><th>עמודה</th><th>תוכן</th><th>דוגמה</th></tr></thead>
-<tbody>
-<tr><td>#</td><td>מספר סידורי</td><td>1</td></tr>
-<tr><td>Hostname</td><td>שם המכשיר</td><td>dc01.acme.local</td></tr>
-<tr><td>IP</td><td>כתובת IP (אם רלוונטי)</td><td>10.10.1.10</td></tr>
-<tr><td>MAC</td><td>כתובת MAC</td><td>00:50:56:A1:B2:10</td></tr>
-<tr><td>OUI vendor</td><td>יצרן לפי OUI</td><td>VMware</td></tr>
-<tr><td>OS</td><td>מערכת הפעלה + גרסה</td><td>Windows Server 2019</td></tr>
-<tr><td>Role</td><td>תפקיד ברשת</td><td>Domain Controller</td></tr>
-<tr><td>Zone</td><td>VLAN או APN או אזור אמון</td><td>VLAN 1 - Infra</td></tr>
-<tr><td>Owner</td><td>מחלקה אחראית</td><td>IT Core</td></tr>
-<tr><td>Criticality</td><td>קריטיות עסקית</td><td>Critical</td></tr>
-<tr><td>Source(s)</td><td>המקורות שתועד בהם</td><td>nmap, DHCP, DNS</td></tr>
-<tr><td>Notes</td><td>הערות חופשיות</td><td>No tls.ja4 support</td></tr>
-</tbody>
-</table>
-
-<h3>תבנית 2 - מטריצת סיכונים (Risk Matrix)</h3>
-<p>מטריצה 4×4 של סבירות (Likelihood) מול השפעה (Impact). סבירות גבוהה + השפעה גבוהה = קריטי. השתמש בה לדירוג כל ממצא.</p>
-<table class="data-tbl">
-<thead><tr><th>סבירות / השפעה</th><th>נמוכה</th><th>בינונית</th><th>גבוהה</th><th>קריטית</th></tr></thead>
-<tbody>
-<tr><th>נמוכה</th><td>נמוך</td><td>נמוך</td><td>בינוני</td><td>גבוה</td></tr>
-<tr><th>בינונית</th><td>נמוך</td><td>בינוני</td><td>גבוה</td><td>קריטי</td></tr>
-<tr><th>גבוהה</th><td>בינוני</td><td>גבוה</td><td>קריטי</td><td>קריטי</td></tr>
-<tr><th>ודאית</th><td>גבוה</td><td>גבוה</td><td>קריטי</td><td>קריטי</td></tr>
-</tbody>
-</table>
-
-<h3>תבנית 3 - שורת ממצא בדו"ח</h3>
-<p>לכל ממצא, הקפד על המבנה הזה:</p>
-<table class="data-tbl">
-<thead><tr><th>שדה</th><th>תוכן</th></tr></thead>
-<tbody>
-<tr><th>Finding ID</th><td>F-001</td></tr>
-<tr><th>Title</th><td>תיאור קצר (שורה)</td></tr>
-<tr><th>Severity</th><td>Critical / High / Medium / Low</td></tr>
-<tr><th>Confidence</th><td>Confirmed / Likely / Requires validation</td></tr>
-<tr><th>Source</th><td>מאיזה קובץ/שורה/לוג זה בא</td></tr>
-<tr><th>Description</th><td>הסבר טכני מלא + למה זה סיכון</td></tr>
-<tr><th>Impact</th><td>מה קורה אם ינוצל</td></tr>
-<tr><th>Likelihood</th><td>סבירות ניצול</td></tr>
-<tr><th>Remediation</th><td>פעולה מעשית לתיקון</td></tr>
-<tr><th>Effort</th><td>שעות עבודה משוערות</td></tr>
-<tr><th>Owner</th><td>מי אחראי לתיקון</td></tr>
-<tr><th>Deadline</th><td>תאריך יעד</td></tr>
-</tbody>
-</table>
-
-<h3>תבנית 4 - סיכום מנהלים</h3>
-<p>פסקה אחת של 5-7 שורות שעונה על:</p>
-<ol>
-<li>איזה סוג סיכון זוהה (תמצית ב-2 מילים).</li>
-<li>היקף הסיכון (כמה נכסים, כמה משתמשים).</li>
-<li>שלוש פעולות דחופות (לא יותר).</li>
-<li>משמעות עסקית של אי-פעולה.</li>
-<li>זמן להתחלת הטיפול (היום, שבוע).</li>
-</ol>
+<h4 style="color:var(--accent);margin-top:14px;">9. Executive Summary - סיכום מנהלים</h4>
+<p>עמוד אחד לגורם לא טכני (CEO, Board, CFO). חייב: (1) מה הערכנו + תאריכים. (2) 3-5 ממצאים קריטיים ביותר במילים פשוטות. (3) הסיכון העסקי + המשפטי אם לא יטופלו. (4) 3-5 פעולות מיידיות מומלצות. (5) עלות משוערת + זמן.</p>
+<p><b>חוק ברזל:</b> אם המנכ"ל לא יכול לקרוא את העמוד בחצי דקה ולהבין את התמונה - הדוח נכשל.</p>
 </div></div><div class="box ml"><div class="box-title">שלוש שכבות של זיהוי</div><div><p>פרק זה עונה על השאלה הפרקטית ביותר במבחני מיון של ארכיטקטי רשת: <b>איך בוחנים capture של תעבורה או תיאור רשת ומזהים בדיוק מה יש בפנים</b>. ברמה הראשונה - איזה מכשירים ואילו מערכות הפעלה. ברמה השנייה - אילו אנשים משתמשים בהם וכיצד הם מזוהים. ברמה השלישית - אילו רכיבי רשת תומכים את המערכת (routers, firewalls, load balancers, DNS, WAF). כל סעיף מבוסס על מידע מעשי שרואים ב-pcap, ב-headers, או במענה של שירות פומבי - בלי צורך להיכנס לתוך הארגון.</p>
 <p>המידע מאורגן בטבלאות כדי שתוכל לעבור עליו במהירות ולזהות דפוסים. ליד כל שדה טכני יש הסבר של <b>מה זה אומר במציאות</b> - איזה מכשיר, איזה ספק, איזה רכיב. חלק ניכר מהדברים הם deterministic (חותמת ברורה); חלק הם probabilistic (סימן חזק שלא תמיד נכון). ליד כל שורה מצויין מהו המעמד שלה.</p></div></div><div class="box ml"><div class="box-title">17 חתימות fingerprinting מעשיות</div><div><p><b>שכבה 1 - זיהוי מכשירים ומערכות הפעלה.</b> האבחנה היא בין fingerprinting <b>פסיבי</b> (רק מסתכל על תעבורה שהמכשיר שולח מרצונו - אין בקשה יזומה) לבין fingerprinting <b>אקטיבי</b> (שולחים probes ומסיקים מהתשובה).</p>
 
@@ -2509,276 +2250,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <li>TTL של תגובות שנראות קורלטיביות עם זה - הפסקולט נגמר 3 hops מהCloudflare PoP.</li>
 <li>Response header <code>X-Powered-By: ASP.NET</code> - האפליקציה היא IIS/ASP.NET מאחורי כל זה.</li>
 </ul>
-<p>מסקנה: ארכיטקטורה של Cloudflare (edge) ← F5 BIG-IP (internal LB) ← IIS pool. כעת אתה יודע מה יש בטופולוגיה הלוגית של הארגון בלי לגעת במערכות שלהם.</p></div></div><div class="box ml"><div class="box-title">המחסנית מקצה לקצה</div><div><p>פרק זה בונה את הידע הטכני הדרוש כדי להתמודד עם שאלת מבחן על רשת סלולר ישראלית - בעיקר מנקודת מבט של Security Architect או Network Architect שצריך להסביר אילו רכיבים יש, איך האיתות עובד, ומה הפגיעויות הטיפוסיות. הדוגמה המרכזית היא <b>סלקום (Cellcom Israel Ltd)</b>, שמניותיה נסחרות בבורסה בת"א ובנאסד"ק (TASE: CEL, NYSE: CEL), אבל אותם עקרונות חלים גם על פרטנר, HOT Mobile, הוט אינטרנשיונל ועל כל מפעיל טלקום בעולם.</p>
-<p>המחסנית בנויה שכבה-על-שכבה: Radio Access Network (RAN) → Transmission (backhaul) → Core → Interconnect. כל דור (2G/3G/4G/5G) שינה את הרכיבים אבל שמר על הארכיטקטורה הכללית. ישראל בפועל רצה בדורות 4G LTE + 5G NSA + 5G SA, עם 2G/3G שבהמשך הדרגתי לכיבוי (sunset).</p>
-<p><b>הגדרות משפטיות חשובות:</b> רשת סלולר ציבורית מוגדרת ב<b>חוק התקשורת (בזק ושידורים) התשמ"ב-1982</b>, הרישיון של מפעיל הוא מסמך פומבי (נמצא באתר משרד התקשורת). ההאזנה לתעבורת המנויים אסורה לפי <b>חוק האזנת סתר 1979</b>, למעט במסגרת Lawful Interception עם צו שופט לפי <b>חוק סדר הדין הפלילי</b>.</p></div></div><div class="box ml"><div class="box-title">קבוצת סלקום - רקע תאגידי פומבי</div><div><p><b>סלקום ישראל בע"מ</b> הוקמה ב-1994, זוכת הזיכיון השני בישראל לאחר פלאפון. הנהלתה בפתח תקווה. מידע תאגידי פומבי:</p>
-
-<table class="data-tbl">
-<thead><tr><th>פרט</th><th>מידע פומבי</th><th>מקור</th></tr></thead>
-<tbody>
-<tr><td>שם רשמי</td><td>סלקום ישראל בע"מ / Cellcom Israel Ltd</td><td>רשם החברות</td></tr>
-<tr><td>בעלי מניות עיקריים</td><td>דיסקונט השקעות בבעלות קבוצת אי.די.בי. אחזקה. מניות סחירות ב-TASE ו-NYSE.</td><td>דוחות שנתיים, רשות ני"ע</td></tr>
-<tr><td>קטגוריות שירות</td><td>סלולר (3G/4G/5G), תקשורת פנים ארצית, אינטרנט ביתי (סיב/כבלים), קווי ISP, ענן ושירותי IT לעסקים</td><td>אתר החברה, תעריפון פומבי</td></tr>
-<tr><td>היקף תשתית ציבורי</td><td>~2,200 אתרי שידור ברחבי הארץ (לפי הפרסומים של משרד התקשורת), כיסוי כמעט מלא של האוכלוסייה</td><td>דוח תחרות ב-TLC של משרד התקשורת</td></tr>
-<tr><td>ASN ציבורי עיקרי</td><td><b>AS1680</b> (Cellcom) - נבדק ב-bgp.tools, ו-<b>AS12500</b> (Netvision - חברת בת לשירותי אינטרנט בעבר). לסלקום יש גם ASNs של הישויות התאגידיות הנוספות.</td><td>bgp.tools, PeeringDB, Hurricane Electric BGP</td></tr>
-<tr><td>IMSI MCC+MNC ישראל</td><td>MCC=425 (ישראל). MNC של סלקום: <b>02</b>. של פרטנר: 01. של פלאפון: 03. של HOT Mobile: 05. של Golan Telecom: 08. של WeCom: 14.</td><td>ITU-T E.212 Mobile Network Codes</td></tr>
-<tr><td>APN ציבורי</td><td>APNs של סלקום לגישת אינטרנט: <code>internetg</code> ו-<code>sphone</code>. ל-IMS/VoLTE: <code>ims</code>. ל-m2m/IoT: <code>iotapn</code>.</td><td>פורומי משתמשים (נבדק)</td></tr>
-<tr><td>רצועות ספקטרום (ישראל)</td><td>700 MHz (band 28), 850 MHz (band 5), 1800 MHz (band 3), 2100 MHz (band 1), 2600 MHz (band 7), 3500 MHz (n78 ל-5G). ההקצאה הסופית פורסמה במכרז משרד התקשורת.</td><td>תקנות משרד התקשורת 2020-2022</td></tr>
-<tr><td>Peering פומבי</td><td>Cellcom מחוברת ל-IsraelDix (IXP ראשי). peering עם AS174 (Cogent), AS3356 (Lumen), AS2914 (NTT), AS6762 (Telecom Italia Sparkle), Google (AS15169), Microsoft (AS8075).</td><td>PeeringDB, bgp.tools</td></tr>
-</tbody>
-</table>
-
-<p><b>איך עובד מנוי סלקום מהרגע שהטלפון שלך דולק:</b> הטלפון מזהה אנטנה של סלקום (לפי MCC=425+MNC=02 ששודרים ב-broadcast); נרשם לרשת (Attach); מקבל IP דרך P-GW/UPF ל-APN <code>internetg</code>; יוצא לאינטרנט דרך ה-AS1680 של סלקום. שיחה יוצאת ל-VoLTE עוברת דרך IMS (ל-APN ims) ולכל שיחה ל-מספר אחר במפעיל אחר עוברת דרך IPX או ישירות peering בין המפעילים.</p></div></div><div class="box ml"><div class="box-title">12 מזהים שחייבים להכיר</div><div><p><b>מזהים סלולריים - מה חותם את המנוי, המכשיר והשיחה.</b> הבנת המזהים חיונית גם לChip-level security וגם לLawful Interception, וגם למחקר של קורלציות חיצוניות.</p>
-
-<table class="data-tbl">
-<thead><tr><th>מזהה</th><th>אורך ומבנה</th><th>איפה נשמר</th><th>שימוש ופגיעויות</th></tr></thead>
-<tbody>
-<tr><td><b>IMSI</b> (International Mobile Subscriber Identity)</td><td>15 ספרות: MCC(3)+MNC(2-3)+MSIN(10). דוגמה: <code>425020123456789</code> = ישראל+סלקום+מנוי.</td><td>SIM card, HSS/HLR של המפעיל.</td><td>משמש ל-attach ול-authentication. גלוי ב-2G/3G בטקסט ברור על ה-air interface - פגיע ל-IMSI Catcher (Stingray). ב-4G/5G קיים TMSI/GUTI/SUCI שמחליפים אותו.</td></tr>
-<tr><td><b>IMEI</b> (International Mobile Equipment Identity)</td><td>15 ספרות: TAC(8)+SNR(6)+CD(1). דוגמה: <code>356938035643809</code>. TAC = Type Allocation Code (מודל + יצרן).</td><td>Firmware של המכשיר, EIR (Equipment Identity Register) של המפעיל.</td><td>משמש לזיהוי מכשירים גנובים (blacklist ב-EIR). ה-TAC מגלה את מודל הטלפון - חיפוש ב-<code>imei.info</code> או <code>numberingplans.com</code>.</td></tr>
-<tr><td><b>IMEISV</b> (IMEI Software Version)</td><td>16 ספרות: IMEI(14 בלי CD)+SVN(2). SVN = גרסת תוכנה.</td><td>Firmware.</td><td>מאפשר למפעיל לזהות גרסת מערכת הפעלה.</td></tr>
-<tr><td><b>MSISDN</b> (Mobile Station ISDN)</td><td>מספר הטלפון הציבורי. ישראל: 972-50/51/52/53/54/55-XXX-XXXX. 50 בא"יגפה של סלקום, פרטנר, פלאפון וכו' לפי הקצאה דינמית.</td><td>HSS/HLR, Number Portability Database (ניתן להעביר בין מפעילים).</td><td>כל גישה ציבורית למנוי מתבצעת על MSISDN. פגיע ל-SIM swapping.</td></tr>
-<tr><td><b>TMSI</b> (Temporary Mobile Subscriber Identity)</td><td>32 ביט (8 hex). משתנה כל פעם שיוצרים חיבור חדש.</td><td>MSC/MME זמנית.</td><td>משמש במקום IMSI לשמירת פרטיות ב-2G/3G/4G idle.</td></tr>
-<tr><td><b>GUTI</b> (Globally Unique Temporary Identity)</td><td>MME Group ID + MME Code + M-TMSI. דוגמה: <code>425020100A1B2C3D4</code>.</td><td>UE + MME זמנית.</td><td>המקבילה של TMSI ב-4G. מעלה הפרטיות - IMSI לא עובר ב-air interface אלא רק ב-first attach.</td></tr>
-<tr><td><b>SUCI</b> (Subscription Concealed Identifier) + SUPI</td><td>5G: SUPI = IMSI המלא, אבל על האוויר נשלח SUCI = SUPI מוצפן בפומבי של ה-home network (ECIES).</td><td>UE + AUSF/UDM.</td><td>ב-5G ה-IMSI לעולם לא עובר בטקסט ברור על ה-air interface. IMSI catcher לא יכול לזהות משתמש ב-5G SA (אם לא נפל ל-4G/3G).</td></tr>
-<tr><td><b>ICCID</b> (Integrated Circuit Card Identifier)</td><td>19-20 ספרות המדפסות על ה-SIM. דוגמה: <code>89972022123456789012</code>. התחלה 89 = טלקום, 972 = ישראל.</td><td>מודפס על ה-SIM, בZיכרון ה-SIM.</td><td>משמש ל-provisioning של ה-SIM, לא לאיתות. אבל כן מופיע בלוגי provisioning של המפעיל.</td></tr>
-<tr><td><b>Ki</b> (Authentication Key)</td><td>128-bit secret.</td><td>אך ורק ב-SIM וב-HSS - אסור לצאת החוצה.</td><td>הסוד שעליו מבוסס אימות בכל הדורות. בלעדיו - אין אימות.</td></tr>
-<tr><td><b>Cell Global Identity (CGI)</b></td><td>MCC+MNC+LAC+CI (2G/3G) או MCC+MNC+TAC+CI (4G) או NR Cell ID (5G). דוגמה: 425-02-30142-12345.</td><td>משודר ב-broadcast מכל תחנה.</td><td>מצביע על אתר השידור. יש בסיסי נתונים פומביים (OpenCellID, Mozilla Location Service) שממפים CGI ל-GPS.</td></tr>
-<tr><td><b>eNodeB ID / gNB ID</b></td><td>ID של תחנת בסיס LTE/5G.</td><td>המפעיל + משודר ב-SIB (System Information Blocks).</td><td>מאפשר למפות טופולוגיית RAN (אילו אתרים, איך מחוברים).</td></tr>
-<tr><td><b>PLMN ID</b> (Public Land Mobile Network)</td><td>MCC+MNC ביחד. לישראל+סלקום: 42502.</td><td>משודר בכל Broadcast.</td><td>המזהה הראשון שרואים כשסורקים אוויר.</td></tr>
-<tr><td><b>RNTI</b> (Radio Network Temporary Identifier)</td><td>16-bit. כמה סוגים: C-RNTI (כל סשן נתונים), SI-RNTI (Broadcast), P-RNTI (Paging).</td><td>eNodeB, מקוצב דינמית.</td><td>משמש על ה-air interface לזיהוי של UE בלוח ה-scheduling.</td></tr>
-</tbody>
-</table></div></div><div class="box ml"><div class="box-title">BTS/NodeB/eNodeB/gNodeB + ספקטרום + backhaul</div><div><p><b>Radio Access Network - האתרים הפיזיים שמשדרים לטלפון שלך.</b> כל אתר שידור הוא cell tower (אתר אנטנה) הכולל אנטנות, רדיו, ו-backhaul (קישור ל-core). בישראל יש כיום ~15,000-17,000 אתרים אקטיביים של שלושת המפעילים הגדולים יחד.</p>
-
-<table class="data-tbl">
-<thead><tr><th>רכיב RAN</th><th>דור</th><th>תפקיד</th><th>ממשקים</th></tr></thead>
-<tbody>
-<tr><td><b>BTS</b> (Base Transceiver Station)</td><td>2G (GSM)</td><td>תחנת בסיס בסיסית - אנטנה + משדר/מקלט + rack של ציוד. מחובר ל-BSC אחורה.</td><td>Um (אוויר) ↔ UE; Abis ↔ BSC</td></tr>
-<tr><td><b>NodeB</b></td><td>3G (UMTS)</td><td>תחנת בסיס 3G. בדומה ל-BTS אבל עם radio technologies של WCDMA/HSPA.</td><td>Uu ↔ UE; Iub ↔ RNC</td></tr>
-<tr><td><b>eNodeB</b> (Evolved NodeB)</td><td>4G (LTE)</td><td>כאן כבר יש intelligence מקומי - eNodeB יודע לקבל החלטות (handover מקומי, scheduling). לכן אין BSC/RNC ב-4G.</td><td>LTE-Uu ↔ UE; S1-MME ↔ MME (איתות); S1-U ↔ SGW (user traffic); X2 ↔ eNodeB אחר (handover)</td></tr>
-<tr><td><b>gNodeB</b> (Next Generation NodeB)</td><td>5G (NR)</td><td>תחנת בסיס 5G. ב-5G יש פיצול למבנה CU (Centralized Unit) + DU (Distributed Unit) + RU (Radio Unit). RU היא רק הרדיו, DU היא ה-baseband, CU היא הלוגיקה הגבוהה.</td><td>NR-Uu ↔ UE; N2 ↔ AMF; N3 ↔ UPF; Xn ↔ gNodeB אחר; F1 (CU↔DU)</td></tr>
-<tr><td><b>BSC</b> (Base Station Controller)</td><td>2G</td><td>שולט על קבוצת BTSs. מנהל handover, radio resources, הצפנה. מחובר ל-MSC ול-SGSN.</td><td>Abis ↔ BTS; A ↔ MSC; Gb ↔ SGSN</td></tr>
-<tr><td><b>RNC</b> (Radio Network Controller)</td><td>3G</td><td>שולט על קבוצת NodeBs. יותר מתקדם מ-BSC. בוטל ב-4G.</td><td>Iub ↔ NodeB; Iur ↔ RNC אחר; Iu-CS ↔ MSC; Iu-PS ↔ SGSN</td></tr>
-<tr><td><b>CU/DU/RU</b> (5G split)</td><td>5G</td><td>פיצול שמאפשר CU מרכזי (לבד cloud) + DU קרוב (edge computing) + RU בתורן. מאפשר Virtualization + O-RAN (Open RAN).</td><td>F1-C/F1-U, fronthaul ב-eCPRI</td></tr>
-</tbody>
-</table>
-
-<p><b>רצועות ספקטרום אופייניות לישראל (2026):</b></p>
-<table class="data-tbl">
-<thead><tr><th>Band</th><th>תדר</th><th>רוחב</th><th>שימוש אופייני</th></tr></thead>
-<tbody>
-<tr><td>Band 28 (APT 700)</td><td>703-803 MHz</td><td>2×30 MHz (ישראל)</td><td>LTE coverage layer - חודרני מאוד, טוב לכפרים ולבתים.</td></tr>
-<tr><td>Band 5</td><td>824-894 MHz</td><td>2×25 MHz</td><td>GSM 850 + LTE 850 - coverage layer לגיאוגרפיה קשה.</td></tr>
-<tr><td>Band 3 (DCS 1800)</td><td>1710-1880 MHz</td><td>2×75 MHz</td><td>GSM 1800 + LTE 1800 - capacity layer עירוני. רצועה הכי נפוצה.</td></tr>
-<tr><td>Band 1 (IMT 2100)</td><td>1920-2170 MHz</td><td>2×60 MHz</td><td>UMTS 2100 + LTE 2100 - capacity urban.</td></tr>
-<tr><td>Band 7</td><td>2500-2690 MHz</td><td>2×70 MHz</td><td>LTE 2600 - capacity urban. 5G NSA אפשרי.</td></tr>
-<tr><td>n78 (C-Band)</td><td>3400-3800 MHz</td><td>~100 MHz (ישראל)</td><td>5G NR עיקרי - capacity עירוני, מהירויות של עשרות עד מאות Mbps.</td></tr>
-<tr><td>n258 / n257</td><td>26-28 GHz (mmWave)</td><td>רצועות רחבות</td><td>5G mmWave - נדיר בישראל, קצרי טווח.</td></tr>
-</tbody>
-</table>
-
-<p><b>Backhaul - הקו שמחבר את הtower אל ה-core:</b></p>
-<ul>
-<li><b>Fiber (אופטיקה)</b>: הסטנדרט המודרני. 1 Gbps עד 100 Gbps. מתאים לאתר בעיר שיש אליו תשתית.</li>
-<li><b>Microwave (MW) - גלי רדיו</b>: בתדרים 6-80 GHz. מחבר אתרים מרוחקים או זמניים. קיבולת של 100 Mbps עד 10 Gbps. פגיע לגשם וערפל.</li>
-<li><b>Satellite backhaul</b>: נדיר, רק לאתרים מרוחקים מאוד או זמניים.</li>
-<li><b>xDSL/Copper</b>: נדיר היום - רוב האתרים עברו ל-fiber.</li>
-<li><b>Cross-connect/Lease</b>: אתר של סלקום יכול לשכור backhaul מבזק (כגרת נתונים) או מ-012 אינטרנשיונל.</li>
-</ul>
-
-<p><b>MW backhaul - מפת רישיונות פומבית:</b> MW links בתדרים 6/18/23/38 GHz מצריכים רישיונות משרד התקשורת. רישיונות ה-link הם מסמך פומבי - משמעות: מפת כל ה-MW links בישראל (מהם כיוון וכותר) זמינה לציבור. ה-dishes שרואים על גגות בניינים לרוב שייכים למפעיל סלולר לצורך backhaul.</p></div></div><div class="box ml"><div class="box-title">MME, HSS, SGW, PGW, PCRF, OCS, EIR, DEA, IMS</div><div><p><b>EPC - Evolved Packet Core (4G LTE).</b> ה-core היה מאוחד במבנה flat אחרי שהיה היררכי ב-2G/3G. כל רכיב מוגדר בתקנים 3GPP (רלוונטיים: TS 23.401 לארכיטקטורה, TS 29.272 ל-S6a, TS 33.401 לאבטחה).</p>
-
-<table class="data-tbl">
-<thead><tr><th>רכיב</th><th>תפקיד</th><th>ממשקים</th><th>פרוטוקול</th><th>שרשיונות IP</th></tr></thead>
-<tbody>
-<tr><td><b>MME</b> (Mobility Management Entity)</td><td>Control plane. אחראי על: authentication of UE, security key generation, tracking (mobility), paging, bearer activation, בחירת SGW.</td><td>S1-MME (eNodeB), S6a (HSS), S10 (MME אחר), S11 (SGW), S13 (EIR)</td><td>S1AP (over SCTP) ל-eNodeB; Diameter ל-HSS</td><td>בדרך כלל ב-DC של המפעיל</td></tr>
-<tr><td><b>HSS</b> (Home Subscriber Server)</td><td>מסד הנתונים של כל המנויים. Ki (מפתח אימות), service profile, QoS profile, APN allowed list. ממשק משני: MME שולח S6a-ULR (Update Location Request) כדי לעדכן HSS על מיקום המנוי.</td><td>S6a (MME), SWx (3GPP non-3GPP), Sh (SIP AS)</td><td>Diameter</td><td>ב-DC מרכזי. Highly sensitive.</td></tr>
-<tr><td><b>SGW</b> (Serving Gateway)</td><td>User plane. כל תעבורת ה-user traffic של UE מסוים עוברת דרך SGW. זה ה-anchor למקרה של handover.</td><td>S1-U (eNodeB), S5/S8 (PGW), S11 (MME)</td><td>GTP-U (user traffic, over UDP)</td><td>ב-DC אזורי</td></tr>
-<tr><td><b>PGW</b> (PDN Gateway)</td><td>User plane. היציאה מרשת המפעיל אל רשתות חיצוניות (internet, corporate APN, IMS). כאן מתבצע NAT, Deep Packet Inspection, Policy Enforcement, Lawful Interception. חיובים בסיסיים.</td><td>S5/S8 (SGW), SGi (internet), Gx (PCRF), S6b (3GPP AAA)</td><td>GTP-U + GTP-C</td><td>ב-DC מרכזי</td></tr>
-<tr><td><b>PCRF</b> (Policy and Charging Rules Function)</td><td>החלטות מדיניות: כמה רוחב פס לתת, איזה חיוב לגבות, מתי לחסום. למשל: אם המנוי הגיע לחבילה חודשית - PCRF יאותת ל-PGW להאט את התעבורה.</td><td>Gx (PGW), Rx (P-CSCF), Sy (OCS)</td><td>Diameter</td><td>ב-DC מרכזי</td></tr>
-<tr><td><b>OCS</b> (Online Charging System)</td><td>חיוב בזמן אמת - משחק קריטי בחבילות prepaid.</td><td>Gy (PGW), Sy (PCRF)</td><td>Diameter</td><td>ב-DC מרכזי. Billing-grade availability</td></tr>
-<tr><td><b>OFCS</b> (Offline Charging System)</td><td>חיוב דחוי - CDRs נשלחים לכאן ונאספים באצ-batch.</td><td>Gz (PGW)</td><td>Diameter</td><td>ב-DC מרכזי</td></tr>
-<tr><td><b>EIR</b> (Equipment Identity Register)</td><td>מסד נתונים של IMEI - blacklist/whitelist/graylist. אם הטלפון גנוב - ה-MME יבדוק ב-EIR ויחסום.</td><td>S13 (MME)</td><td>Diameter</td><td>ב-DC מרכזי</td></tr>
-<tr><td><b>DEA</b> (Diameter Edge Agent) / <b>DRA</b> (Diameter Routing Agent)</td><td>Firewall/router לכל תעבורת Diameter בין מפעילים. מסנן, ניתוב, הגבלת קצב, ה-anti-spoofing.</td><td>כל ממשקי Diameter חיצוניים</td><td>Diameter</td><td>בגבול הרשת</td></tr>
-</tbody>
-</table>
-
-<p><b>IMS - IP Multimedia Subsystem (לשיחות VoLTE/VoWiFi/5G voice):</b></p>
-<table class="data-tbl">
-<thead><tr><th>רכיב</th><th>תפקיד</th></tr></thead>
-<tbody>
-<tr><td><b>P-CSCF</b> (Proxy)</td><td>ה-first hop של SIP מהמנוי. ה-proxy שהטלפון מתחבר אליו.</td></tr>
-<tr><td><b>I-CSCF</b> (Interrogating)</td><td>Entry point לדומיין של המפעיל. מחליט לאיזה S-CSCF לנתב את ה-SIP.</td></tr>
-<tr><td><b>S-CSCF</b> (Serving)</td><td>ה-registrar של המנוי. כל ה-session state.</td></tr>
-<tr><td><b>BGCF</b> (Breakout Gateway Control Function)</td><td>החליט לאיזה PSTN gateway לנתב שיחות ל-PSTN/landline.</td></tr>
-<tr><td><b>MGCF / MGW</b></td><td>המרה בין SIP ל-SS7 ISUP (לעבור ל-landline).</td></tr>
-<tr><td><b>SBC</b> (Session Border Controller)</td><td>Firewall ל-SIP. מטפל ב-NAT, הצפנת SRTP, ו-anti-fraud.</td></tr>
-<tr><td><b>TAS</b> (Telephony Application Server)</td><td>שירותי טלפוניה - call forwarding, call waiting, voicemail.</td></tr>
-</tbody>
-</table>
-
-<p><b>דוגמת flow - מה קורה כשאתה מחייג שיחת VoLTE מהטלפון:</b></p>
-<ol>
-<li>ה-UE שולח SIP INVITE ל-P-CSCF דרך IMS APN.</li>
-<li>P-CSCF מעביר ל-I-CSCF של דומיין המפעיל (למשל ims.cellcom.co.il).</li>
-<li>I-CSCF שואל את ה-HSS: "מי ה-S-CSCF של המנוי הזה?" דרך ממשק Cx (Diameter).</li>
-<li>I-CSCF מעביר ל-S-CSCF, שמריץ רצף של Application Server rules (TAS).</li>
-<li>אם היעד הוא מנוי אחר ברשת זרה - S-CSCF מעביר דרך I-CSCF של המפעיל השני דרך IPX או peering ישיר.</li>
-<li>אם היעד הוא landline - BGCF ו-MGCF ממירים את ה-SIP ל-ISUP ו-RTP ל-TDM, יוצאים אל מרכזיית PSTN.</li>
-<li>לכל צעד - SBC בגבול הדומיין מאבטח ומטפל ב-NAT.</li>
-</ol></div></div><div class="box ml"><div class="box-title">AMF, SMF, UPF, UDM, AUSF, NRF, NSSF, NEF, SEPP, SCP + slicing</div><div><p><b>5G SBA - Service Based Architecture.</b> ב-5G ה-core השתנה מהותית. במקום ממשקים נקודתיים (S1, S6a, S11) - כל השירותים הם RESTful APIs מעל HTTP/2. כל Network Function (NF) מירה עצמה ב-NRF (Network Repository Function), וחיפושים נעשים דרכו. זה מאפשר cloud-native deployment עם Kubernetes.</p>
-
-<table class="data-tbl">
-<thead><tr><th>NF</th><th>שם מלא</th><th>תפקיד</th><th>מחליף של 4G</th></tr></thead>
-<tbody>
-<tr><td><b>AMF</b></td><td>Access and Mobility Management Function</td><td>Registration, authentication, mobility.</td><td>MME (חלק ממנה)</td></tr>
-<tr><td><b>SMF</b></td><td>Session Management Function</td><td>Session management, IP address allocation, UPF control.</td><td>MME (חלק אחר) + SGW-C</td></tr>
-<tr><td><b>UPF</b></td><td>User Plane Function</td><td>User plane - הtraffic של המנוי עובר דרכו. יכול להיות מופץ (edge).</td><td>SGW-U + PGW-U</td></tr>
-<tr><td><b>UDM</b></td><td>Unified Data Management</td><td>כמו HSS - subscription data.</td><td>HSS</td></tr>
-<tr><td><b>UDR</b></td><td>Unified Data Repository</td><td>מאחסן את נתוני UDM, PCF, NEF.</td><td>אחסון של HSS</td></tr>
-<tr><td><b>AUSF</b></td><td>Authentication Server Function</td><td>אימות בפועל (ברמת AKA, המכאניקה).</td><td>HSS auth part</td></tr>
-<tr><td><b>PCF</b></td><td>Policy Control Function</td><td>מדיניות (bandwidth, QoS, charging rules).</td><td>PCRF</td></tr>
-<tr><td><b>NRF</b></td><td>Network Repository Function</td><td>Discovery - איפה כל NF אחר נמצא.</td><td>חדש ב-5G</td></tr>
-<tr><td><b>NSSF</b></td><td>Network Slice Selection Function</td><td>בוחר איזה network slice לתת ל-session (eMBB, URLLC, MIoT).</td><td>חדש ב-5G</td></tr>
-<tr><td><b>NEF</b></td><td>Network Exposure Function</td><td>Gateway לאפליקציות חיצוניות. API management.</td><td>חדש ב-5G</td></tr>
-<tr><td><b>SEPP</b></td><td>Security Edge Protection Proxy</td><td>הגנה בממשקים בין מפעילים. מחליף של DEA ב-Diameter.</td><td>DEA</td></tr>
-<tr><td><b>SCP</b></td><td>Service Communication Proxy</td><td>Proxy בין NFs - load balancing, routing, observability.</td><td>חדש ב-5G</td></tr>
-</tbody>
-</table>
-
-<p><b>Network Slicing ב-5G:</b> חלוקה לוגית של הרשת לשרתי אפליקציה שונים. שלושה סוגי slices עיקריים:</p>
-<ul>
-<li><b>eMBB</b> (enhanced Mobile Broadband) - הגלישה הרגילה. רוחב פס גבוה, latency רגיל.</li>
-<li><b>URLLC</b> (Ultra-Reliable Low Latency Communication) - latency נמוך (&lt; 1ms), מיועד לרכב אוטונומי, ניתוח חי, תעשייה 4.0.</li>
-<li><b>mMTC</b> (massive Machine-Type Communication) - מיליוני IoT devices. רוחב פס נמוך, battery long.</li>
-</ul>
-
-<p><b>5G פרטיות - SUCI/SUPI:</b> ב-4G, ה-IMSI חייב לעבור לפחות פעם אחת באוויר בטקסט ברור (initial attach). בעיה: IMSI catcher יכול להכריח re-attach. ב-5G, ה-UE מצפין את ה-SUPI (=IMSI המלא) בעזרת מפתח ציבורי של ה-home network (ECIES - Elliptic Curve Integrated Encryption Scheme). התוצאה היא SUCI שנשלח באוויר. רק ה-home network (AUSF/UDM) יכול לפענח. זה מבטל IMSI catching ב-5G SA.</p>
-
-<p><b>חשוב להבין:</b> 5G NSA (Non-Standalone) עדיין משתמש ב-4G core למעשה - רק ה-radio הוא 5G. 5G SA (Standalone) זה 5G מלא עם 5G core. ישראל רצה במעבר הדרגתי NSA → SA.</p></div></div><div class="box ml"><div class="box-title">שלושה דורות של איתות + interconnect (IPX/GRX/STP/SEPP)</div><div><p><b>שלושה דורות של איתות - SS7, Diameter, HTTP/2.</b> כל דור של רשת סלולר השתמש בפרוטוקול שונה לאיתות. ההבנה של השלושה חשובה לSecurity Architect - כי כל אחד הביא איתו אבטחה שונה ופגיעויות שונות.</p>
-
-<table class="data-tbl">
-<thead><tr><th>פרוטוקול</th><th>דור</th><th>עולה על</th><th>אבטחה native</th><th>פגיעויות טיפוסיות</th></tr></thead>
-<tbody>
-<tr><td><b>SS7 / SIGTRAN</b></td><td>2G/3G</td><td>MTP/M3UA/SCCP/TCAP (SIGTRAN=SS7 מעל IP)</td><td>כמעט כלום. תוכנן ב-1975 לרשת סגורה בין חברות טלפון.</td><td>IMSI disclosure, SMS interception, location tracking, denial-of-service על מנוי. GSMA FS.11 מגדיר קטגוריות של הודעות בעייתיות (Cat1=פנימי בלבד, Cat2=דורש verification, Cat3=דורש policy).</td></tr>
-<tr><td><b>MAP</b> (Mobile Application Part)</td><td>2G/3G</td><td>על TCAP (SS7)</td><td>אין authentication בין מפעילים.</td><td>SendRoutingInfoForSM (גילוי מיקום), UpdateLocation (SMS steal), InsertSubscriberData (שינוי פרופיל).</td></tr>
-<tr><td><b>CAP</b> (CAMEL Application Part)</td><td>2G/3G</td><td>על TCAP</td><td>אין.</td><td>פחות נפוץ לתקיפה.</td></tr>
-<tr><td><b>Diameter</b></td><td>4G</td><td>SCTP/TCP</td><td>DTLS/IPsec אופציונלי. DEA כ-firewall.</td><td>GSMA FS.19 מגדיר הגנות. פגיעויות: Diameter flooding, impersonation, SRI-SM equivalent.</td></tr>
-<tr><td><b>GTP-C/U</b></td><td>3G/4G</td><td>UDP</td><td>IPsec אופציונלי (GTP IPsec).</td><td>GTP-C flooding (DoS), GTP-U tunnel injection, PDP context creation attacks.</td></tr>
-<tr><td><b>HTTP/2 (SBA)</b></td><td>5G</td><td>TCP+TLS</td><td>TLS 1.2+ חובה; OAuth2 לאוטוריזציה; SEPP לinterconnect.</td><td>SEPP misconfiguration, token theft, API abuse. יותר טוב מהדורות הקודמים.</td></tr>
-<tr><td><b>SIP</b></td><td>IMS (VoLTE/VoWiFi/5G voice)</td><td>UDP/TCP/TLS</td><td>TLS+SRTP חובה בפנים.</td><td>SIP flooding, Register hijack, toll fraud, SPIT (SPAM over Internet Telephony).</td></tr>
-</tbody>
-</table>
-
-<p><b>IPX / GRX - Interconnect בין מפעילי סלולר ברחבי העולם.</b></p>
-<ul>
-<li><b>GRX</b> (GPRS Roaming eXchange) - רשת סגורה בין מפעילי 2G/3G, בעיקר ל-GTP roaming. ספקים: Syniverse, Tata, iBasis, Comfone, BICS.</li>
-<li><b>IPX</b> (IP eXchange) - רשת מודרנית. מחליפה GRX ל-roaming 4G/5G. יש SLA, יש quality assurance, יש managed security services.</li>
-<li><b>STPs</b> (Signal Transfer Points) - routers ייעודיים ל-SS7. ה-STP של סלקום מחובר ל-STP של מפעילים אחרים דרך IPX.</li>
-<li><b>SEPP</b> - 5G מחליף של DEA/STP.</li>
-</ul>
-
-<p><b>דוגמת תקיפה SS7 פורסמה בGSMA 2014:</b> תוקף שיושב על STP שלישי (למשל מפעיל זר קטן) יכול לשלוח הודעת MAP SendRoutingInfoForSM אל ה-HLR של סלקום עבור מספר טלפון מסוים. ה-HLR יחזיר את ה-IMSI ואת ה-serving MSC של הקורבן. עם ה-IMSI, התוקף שולח UpdateLocation ומסתלק את ה-SMSs של הקורבן. בעיה מתועדת, פתרון: SS7 Firewall (SIGTRAN DPI) שמסנן לפי GSMA FS.11. סלקום ושאר המפעילים הישראליים מפעילים SS7 Firewall כבר שנים.</p></div></div><div class="box ml"><div class="box-title">14 תקיפות + הגנות + GSMA guidelines</div><div><p><b>וקטורי תקיפה טיפוסיים על רשת סלולר ציבורית - מה ארכיטקט אבטחה חייב להכיר.</b> החלוקה היא לפי שכבה - air interface, backhaul, core, interconnect, perimeter.</p>
-
-<table class="data-tbl">
-<thead><tr><th>תקיפה</th><th>שכבה</th><th>תיאור</th><th>הגנה</th></tr></thead>
-<tbody>
-<tr><td><b>IMSI Catcher / Stingray</b></td><td>Air</td><td>תוקף מתקין תחנת בסיס מזויפת (fake eNodeB) שמוצגת כחזקה יותר מהתחנה האמיתית. UE מתחבר אליה. ב-2G/3G - הסלולר נותן את IMSI. ב-4G - פחות מועיל.</td><td>5G SA + SUCI encryption + UE-side anomaly detection (apps כגון SnoopSnitch).</td></tr>
-<tr><td><b>Downgrade to 2G/3G</b></td><td>Air</td><td>תוקף גורם ל-UE לעזוב 4G/5G ולחזור ל-2G שהוא פחות מאובטח.</td><td>כיבוי 2G ברשת (sunset). Cellcom כבר מכבה הדרגתית.</td></tr>
-<tr><td><b>SS7 location tracking</b></td><td>Interconnect</td><td>שליחת הודעת MAP SendRoutingInfoForSM לקורבן, קבלת ה-MSC ה-serving (= אזור גיאוגרפי).</td><td>SS7 Firewall לפי GSMA FS.11 Cat2/3.</td></tr>
-<tr><td><b>SS7 SMS interception</b></td><td>Interconnect</td><td>Update Location מזויף משנה את ה-serving MSC ל-attacker. SMSs מגיעים ל-attacker.</td><td>SS7 Firewall. ישראל מדווחת שיישמה.</td></tr>
-<tr><td><b>Diameter S6a abuse</b></td><td>Interconnect</td><td>CancelLocation, PurgeUE, ReplicateSubscription - משתקים את המנוי או גונבים הפרופיל.</td><td>DEA לפי GSMA FS.19.</td></tr>
-<tr><td><b>SIM swap</b></td><td>Human + Carrier systems</td><td>תוקף משכנע מוקד שירות של הקרייר להעביר את מספר המנוי לסים חדש שבידיו. לאחר מכן גונב 2FA SMS.</td><td>תהליכי KYC מחמירים, biometrics במוקד, 2FA שאינו SMS (TOTP).</td></tr>
-<tr><td><b>GTP tunneling abuse</b></td><td>Interconnect</td><td>תוקף על רשת של מפעיל זר יוצר GTP tunnels לקרייר - עלול להזיק.</td><td>GTP Firewall.</td></tr>
-<tr><td><b>SIP flooding על IMS</b></td><td>Core/IMS</td><td>SBC מוצף בהודעות INVITE מזויפות.</td><td>SBC rate-limiting, anti-fraud.</td></tr>
-<tr><td><b>BGP hijack על רשת הcore</b></td><td>Core/IP</td><td>תוקף במפעיל אחר מכריז על prefixes של הcore - החזרת תעבורה אליו.</td><td>RPKI ROA, BGP security, peering filters.</td></tr>
-<tr><td><b>Lawful Interception misuse</b></td><td>Insider</td><td>עובד או insider במפעיל מנצל את תשתית LI לצורך לא מורשה.</td><td>Segregation of duties, dual-approval, audit trail.</td></tr>
-<tr><td><b>Supply chain על ציוד RAN</b></td><td>RAN</td><td>Firmware של eNodeB/gNodeB עם backdoor מהיצרן. דיון פומבי מתועד לגבי Huawei ו-ZTE.</td><td>Vendor diversity, pentest של firmware, בחירת vendors מאושרים (USA Clean Network, UK TBR).</td></tr>
-<tr><td><b>Fake BTS over SDR</b></td><td>Air</td><td>ציוד זול (BladeRF, HackRF) מאפשר לחובב ליצור תחנת בסיס 2G.</td><td>Air monitoring, ניטור אנומליות ב-UE.</td></tr>
-<tr><td><b>5G slicing lateral movement</b></td><td>Core</td><td>תקיפה בתוך slice אחד שחוצה ל-slice אחר דרך shared NFs.</td><td>Proper isolation, SEPP enforcement, API security.</td></tr>
-<tr><td><b>Social engineering mobile customer</b></td><td>Human</td><td>Smishing, vishing - התקפות שמבוססות על UI של Messaging ו-SMS.</td><td>Spam filtering, consumer education.</td></tr>
-</tbody>
-</table>
-
-<p><b>סימן חשוב למועמד:</b> כשבמבחן מיון שואלים "אתה אחראי על security ברשת סלולרית ציבורית. מה הצעד הראשון?" - התשובה הטובה היא: <b>סקירת GSMA guidelines - FS.11 (SS7), FS.19 (Diameter), FS.20 (GTP), FS.36 (5G) - והטמעתם לפי השלב של הרשת שלך. אח"כ monitoring continuous לפי NIST CSF ו-ISO 27001.</b> מראה שאתה יודע מה המסגרת ולא מנסה להמציא את הגלגל.</p></div></div><div class="box ml"><div class="box-title">שתי תשובות לשאלה &#x27;מאיפה המידע זורם&#x27;</div><div><p>פרק זה הוא הגלוי הסתום ביותר של ארכיטקטורת תקשורת. השאלה הפשוטה "מאיפה המידע זורם ולאן" נחלקת לשתי תשובות לגמרי שונות:</p>
-<ul>
-<li><b>תשובה פיזית</b> - אילו כבלים, סיבים, גלים, תחנות קרקע, חדרי שרתים, ומרחק גיאוגרפי. למה זה חשוב: resilience (מה קורה אם כבל ימי נחתך), latency (כמה ms מישראל לפרנקפורט פיזית), geopolitics (דרך איזה מדינה הכבל עובר), ומה קורה ברובד של תקיפה פיזית.</li>
-<li><b>תשובה לוגית</b> - BGP paths, VRF, MPLS LSP, VPN, overlay networks. למה זה חשוב: אבטחה (מי רואה את התעבורה), ניתוב (מה האופטימלי), scaling, segmentation.</li>
-</ul>
-<p>לעיתים קרובות השתיים לא תואמות. דוגמה: חבילת IP מישראל ל-Netflix בארה"ב - לוגית היא אולי rotation של 6 hops (BGP). פיזית היא עוברת כבל ימי בים התיכון, עולה לתחנת קרקע באיטליה או צרפת, חוצה את אירופה, עוברת כבל טרנס-אטלנטי, מגיעה ל-Virginia או Oregon - מרחק פיזי של ~12,000 ק"מ. ה-hop count לא מגלה את זה - הגיאוגרפיה כן.</p></div></div><div class="box ml"><div class="box-title">MedNautilus, JONAH, EIG, Blue-Raman + Haifa/Nahariya</div><div><p><b>כבלים ימיים אל ישראל - עמוד השדרה של האינטרנט הישראלי.</b> כל התעבורה שיוצאת מישראל לחו"ל עוברת פיזית בכבלים ימיים (למעט חלק קטן של satellite). מפה פומבית: <code>submarinecablemap.com</code>, <code>infrapedia.com</code>. הכבלים האלה הם תשתית חיונית לפי חוק הגנת הסייבר הלאומי.</p>
-
-<table class="data-tbl">
-<thead><tr><th>שם הכבל</th><th>נחתי</th><th>מסלול</th><th>קיבולת</th><th>בעלים/קונסורציום</th></tr></thead>
-<tbody>
-<tr><td><b>MedNautilus</b></td><td>2003 (עדכונים)</td><td>חיפה (ישראל) → פיראוס (יוון) → פאלרמו (איטליה) + הרחבות</td><td>רב-Tbps</td><td>MedNautilus / Sparkle</td></tr>
-<tr><td><b>JONAH</b></td><td>הוחל ~2010s</td><td>חיפה ↔ קפריסין ↔ חיבור ליוון</td><td>Tbps</td><td>Bezeq International, Cellcom</td></tr>
-<tr><td><b>EIG</b> (Europe India Gateway)</td><td>2011</td><td>בריטניה → פורטוגל → ספרד → מצרים → ישראל → אפריקה → הודו</td><td>רב-Tbps</td><td>קונסורציום (BT, Vodafone, Saudi Telecom, ...)</td></tr>
-<tr><td><b>Lev / SEA-ME-WE</b></td><td>שנות ה-90</td><td>יוון → ישראל → מצרים</td><td>ישן, בעל קיבולת מופחתת</td><td>קונסורציום</td></tr>
-<tr><td><b>Blue-Raman</b> (עתיד)</td><td>בבנייה 2024-2026</td><td>איטליה → ישראל → ירדן → סעודיה → הודו (עוקף את מצרים)</td><td>רב-Tbps חדש</td><td>Google, Telecom Italia Sparkle, Omantel</td></tr>
-<tr><td><b>EMOS</b> (East Med Overlay System)</td><td>שנות ה-90</td><td>תת-ים ים התיכון</td><td>ישן</td><td>קונסורציום</td></tr>
-<tr><td><b>LEV Submarine</b></td><td>2012</td><td>חיבור בין-תחנות קרקע של ישראל</td><td>-</td><td>Bezeq International</td></tr>
-</tbody>
-</table>
-
-<p><b>תחנות הקרקע בישראל (Landing Stations):</b></p>
-<ul>
-<li><b>חיפה - בת גלים / קריית חיים</b>: תחנת הקרקע הראשית של ישראל. רוב הכבלים הימיים הגדולים נוחתים כאן.</li>
-<li><b>נהריה</b>: תחנת קרקע משנית.</li>
-<li><b>תל אביב</b>: מפתחי יבשה פנימי עם קרבה ל-IsraelDix.</li>
-</ul>
-
-<p><b>מפעילים של תשתית בינלאומית ישראלית:</b> בזק אינטרנשיונל (AS8551), סלקום (AS1680), פרטנר קומיוניקיישנס (AS12400), HOT טלקום אינטרנשיונל, 012 אינטרנשיונל, חברת החשמל (לא טלקום אבל מפעילה fiber על רשת העיל).</p>
-
-<p><b>איום פיזי מתועד:</b> באירועי מלחמת אוקראינה-רוסיה (2022), אנליסטים בינלאומיים הזהירו מפני פגיעה בכבלים ימיים. ישראל נמצאת במצב חשוב גיאוגרפית - כל התעבורה שלה לאירופה עוברת בעיקר דרך 3-4 כבלים. פגיעה במס' כבלים בעת ובעונה אחת היא תרחיש אמיתי. הפתרון: diversification + שימוש ב-Blue-Raman (מסלול חדש).</p></div></div><div class="box ml"><div class="box-title">IXP, peering, data centers, carrier hotels</div><div><p><b>IsraelDix ו-IXPs בישראל.</b> Internet Exchange Point הוא נקודה פיזית שבה הרבה ספקים מחוברים ומעבירים ביניהם תעבורה ישירה (peering) בלי לעבור ב-transit. חיסכון בעלות ובלטנסי. בישראל:</p>
-
-<table class="data-tbl">
-<thead><tr><th>IXP</th><th>מיקום</th><th>מספר peers</th><th>תפעול</th></tr></thead>
-<tbody>
-<tr><td><b>IsraelDix (ILIX)</b></td><td>פתח תקווה (שני אתרים לרוב, עבור redundancy)</td><td>כ-100+ peers פומביים</td><td>IsraelDix Ltd. פומבי ב-peeringdb.com/ix/XX</td></tr>
-<tr><td><b>IIX (Israel Internet Exchange - בנפרד)</b></td><td>בעבר פעל ב-ת"א, איחד אחר כך לגופים אחרים</td><td>-</td><td>היסטורי</td></tr>
-<tr><td><b>DE-CIX IL</b> (הוכרז)</td><td>ישראל - תלוי היישום</td><td>חדש</td><td>DE-CIX Germany - הענקית ה-IXP</td></tr>
-</tbody>
-</table>
-
-<p><b>מי מחובר ל-IsraelDix (פומבי):</b> בזק אינטרנשיונל (AS8551), סלקום (AS1680), פרטנר (AS12400), HOT (AS9116 - גם סלקום-סלסטיק, תלוי), 012 (AS1680 - חלק מהסלקום, או AS2588), Google (AS15169), Amazon (AS16509), Microsoft (AS8075), Cloudflare (AS13335), Akamai (AS16625/AS20940), Facebook/Meta (AS32934), Netflix (AS2906).</p>
-
-<p><b>משמעות אבטחתית של IXP:</b> IXP הוא נקודת אספקה קריטית. פגיעה פיזית בחדר IXP משתק חלק גדול של האינטרנט הישראלי לכמה שעות. גם: ב-IXP, כל peer רואה שם את תעבורת ה-BGP של האחרים (announcements). ניתוח BGP ב-IXP חושף topology ישראלית.</p>
-
-<p><b>המלצות לארכיטקט:</b> לארגון גדול (bank, מפעיל) - שאף לחיבור ישיר ל-IXP במקום רק ב-transit. פחות עלות, latency טוב יותר, redundancy טוב יותר. דוגמה: Cellcom לא רק משתמשת ב-transit של בזק אינטרנשיונל אלא גם ב-peering ישיר דרך IsraelDix לכל הענקיות.</p></div></div><div class="box ml"><div class="box-title">Core long-haul, metro rings, FTTH, MW backhaul + MDF/IDF/ODF</div><div><p><b>Fiber corridors ו-metro ring בישראל.</b> הרשת הפיזית של סיבים אופטיים בישראל בנויה מכמה שכבות:</p>
-
-<ul>
-<li><b>Core long-haul</b>: מחברים רחבי-פס בין המרכז לירושלים, חיפה, באר שבע, אילת. בעלים עיקריים: בזק (רשת TelDor ההיסטורית), חברת החשמל (TAZ - Trans-Israel, fiber-on-grid), IEC-שירותי רשת, פרטנר, סלקום. ברובם 10G/100G DWDM.</li>
-<li><b>Metro ring</b>: בכל עיר גדולה - תל אביב, חיפה, ירושלים - יש ring אופטי שמחבר אתרי המפעיל. סלקום ופרטנר מפעילים מספר metro rings. בזק מפעיל metro שחולק בתשתית.</li>
-<li><b>Last mile ל-business/data center</b>: dark fiber או managed Ethernet ל-DC של הארגון.</li>
-<li><b>Last mile ל-home (FTTH)</b>: הפריסה הגדולה של בזק (רשת סיבים אופטיים לבית), פרטנר-012 (סיבים משותפים), ו-HOT (Fibernet ובנוי על תשתית ישנה של חברת החשמל).</li>
-</ul>
-
-<p><b>Backhaul ל-cell sites:</b></p>
-<ul>
-<li>בתוך עיר - לרוב fiber מהתורן לקרוב ל-metro aggregation point.</li>
-<li>פריפריה / כפרים - לרוב MW links עד נקודה שיש בה fiber.</li>
-<li>אתרים זמניים (אירועים, חירום) - satellite backhaul או MW.</li>
-</ul>
-
-<p><b>סוגי cable של סיב אופטי שכדאי להכיר:</b></p>
-<table class="data-tbl">
-<thead><tr><th>סוג</th><th>תיאור</th><th>מהירות / טווח</th></tr></thead>
-<tbody>
-<tr><td><b>SMF</b> (Single Mode Fiber) G.652</td><td>סיב סטנדרטי. ליבה ~9μm. למרחקים ארוכים.</td><td>עד 100 ק"מ ב-10G ללא אמפליפייר.</td></tr>
-<tr><td><b>SMF G.655/G.657</b></td><td>משופר ל-DWDM או ל-bend-insensitive ל-FTTH.</td><td>יותר טווח או עמידות לכיפוף.</td></tr>
-<tr><td><b>MMF</b> (Multi-Mode) OM3/OM4/OM5</td><td>ליבה ~50μm. לתוך DC.</td><td>עד ~550m ב-10G, 150m ב-40/100G.</td></tr>
-<tr><td><b>Loose tube / Ribbon</b></td><td>סוגי עטיפה חיצונית לסיב.</td><td>-</td></tr>
-<tr><td><b>Armored</b></td><td>עמידות פגיעה פיזית.</td><td>-</td></tr>
-<tr><td><b>ADSS</b> (All-Dielectric Self-Supporting)</td><td>סיב שתלוי על עמודי חשמל בלי metalic. בשימוש בחברת החשמל.</td><td>-</td></tr>
-</tbody>
-</table>
-
-<p><b>תשתיות קריטיות נוספות שארכיטקט חייב להכיר:</b></p>
-<ul>
-<li><b>Carrier hotels / Data centers</b>: EdgeConneX, Equinix, Bynet, Interxion (DRC), Compute - בעיקר בפתח תקווה ובת"א.</li>
-<li><b>MDF/IDF</b>: Main/Intermediate Distribution Frame. בכל בניין יש "חדר תקשורת" שבו מתכנסים הסיבים/כבלים של הדירות/משרדים. MDF לרוב בקומת קרקע, IDFs בכל קומה.</li>
-<li><b>Patch panels</b>: המחברים הפיזיים ב-DC שמאפשרים reconnection מהיר בלי להזיז ציוד.</li>
-<li><b>ODF</b> (Optical Distribution Frame): אותו דבר בסיבים אופטיים.</li>
-</ul></div></div><div class="box ml"><div class="box-title">13 מנגנונים לוגיים שמרכיבים את הרשת</div><div><p><b>השכבה הלוגית - BGP, MPLS, VRFs, VPNs.</b> כאן המידע לא זורם בכבל אלא ב-forwarding plane. הארכיטקטורה הלוגית יכולה לכוון תעבורה דרך נתיבים לא-פיזיים מובהקים. זה המקום שבו מתגברים על מגבלות גיאוגרפיות או על נפילות של כבלים.</p>
+<p>מסקנה: ארכיטקטורה של Cloudflare (edge) ← F5 BIG-IP (internal LB) ← IIS pool. כעת אתה יודע מה יש בטופולוגיה הלוגית של הארגון בלי לגעת במערכות שלהם.</p></div></div><div class="box ml"><div class="box-title">13 מנגנונים לוגיים שמרכיבים את הרשת</div><div><p><b>השכבה הלוגית - BGP, MPLS, VRFs, VPNs.</b> כאן המידע לא זורם בכבל אלא ב-forwarding plane. הארכיטקטורה הלוגית יכולה לכוון תעבורה דרך נתיבים לא-פיזיים מובהקים. זה המקום שבו מתגברים על מגבלות גיאוגרפיות או על נפילות של כבלים.</p>
 
 <table class="data-tbl">
 <thead><tr><th>רכיב לוגי</th><th>תפקיד</th><th>כיצד זה עובד</th><th>שימושים טיפוסיים</th></tr></thead>
@@ -2807,357 +2279,7 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <li>הHL: 20-30 ms (Netflix CDN קרוב) או 100+ ms (אם ה-content לא קאש וצריך origin).</li>
 </ol>
 
-<p><b>דוגמה של traffic engineering:</b> Bezeq רוצה לשפר חוויית הלקוחות ל-YouTube. פותחת peering ישיר עם Google ב-IsraelDix. BGP prefer local policy מעדיף AS-Path קצר - AS8551 → AS15169 (Google). לפני ה-peering, התעבורה עברה דרך NTT (AS2914) או Cogent (AS174) - 3-4 hops נוספים.</p></div></div><div class="box ml"><div class="box-title">7 קטגוריות של כלי OSINT פסיביים</div><div><p>פרק זה הוא הסבר תיאורטי של תוכנות OSINT אזרחיות (Open Source Intelligence) - מה כל אחת עושה, איזה מידע היא מגלה, איך להשתמש בה ברמה המושגית. <b>אין כאן תרגול מעשי</b> - חלק מהכלים דורשים מנוי בתשלום, חלק דורשים API keys של ארגון, וחלק יעילים רק עם ידע הקשרי מוקדם. לעתים גם ברמת ה-rate limiting של ה-free tier - אי אפשר לעשות משהו רציני.</p>
-<p>כל הכלים בפרק הם <b>פסיביים</b> - הם משתמשים במידע שכבר פורסם ברחבי האינטרנט. הם לא תוקפים את היעד.</p>
-<p>הסדר בפרק הוא לפי קטגוריה - לכל קטגוריה יש 3-7 כלים טיפוסיים. בוחרים כלי אחד מכל קטגוריה לעבודה אמיתית.</p></div></div><div class="box ml"><div class="box-title">Shodan, Censys, ZoomEye, FOFA, Netlas, BinaryEdge, LeakIX</div><div><p><b>קטגוריה 1: מנועי חיפוש של ציוד מחובר לאינטרנט (Internet-wide scanners).</b> אלה הכלים המפורסמים ביותר. הם סורקים את כל IPv4 (וחלק מ-IPv6) באופן קבוע, מתעדים פתיחת פורטים, banners, certificates. מאגרים היסטוריים שהולכים שנים אחורה.</p>
-
-<table class="data-tbl">
-<thead><tr><th>כלי</th><th>אתר</th><th>מה הוא מגלה</th><th>מודל עסקי</th></tr></thead>
-<tbody>
-<tr><td><b>Shodan</b></td><td>shodan.io</td><td>סרטי ומצלמות חשופות, בסיסי נתונים לא מאובטחים (MongoDB, Elasticsearch, Redis), SCADA/ICS devices, servers פתוחים, נתבים לפי firmware, routers של ספקים, cameras על cables מ-industrial. Dork כגון <code>net:8.8.8.0/24</code>, <code>port:3389 country:IL</code>, <code>vuln:CVE-2021-44228</code>.</td><td>Free tier: חיפוש מוגבל. Membership $69 חד פעמי: Advanced filters.</td></tr>
-<tr><td><b>Censys</b></td><td>censys.io</td><td>דומה ל-Shodan אבל עם דגש על certificates ו-exploit matching. פונקציית ASM (Attack Surface Management) לארגונים.</td><td>Free tier מוגבל. Enterprise - יקר.</td></tr>
-<tr><td><b>ZoomEye</b></td><td>zoomeye.org</td><td>מהחברה הסינית Knownsec. דומה לShodan אבל פחות מוכר במערב. מגלה הרבה ציוד שלא נמצא ב-Shodan.</td><td>Free limit.</td></tr>
-<tr><td><b>FOFA</b></td><td>fofa.info</td><td>סיני. חיפוש לפי titles, banners, certificates. דומה ל-ZoomEye.</td><td>Free limited.</td></tr>
-<tr><td><b>Netlas</b></td><td>netlas.io</td><td>סורק רחב עולם עם מידע DNS היסטורי, WHOIS, HTTP responses.</td><td>Free limited.</td></tr>
-<tr><td><b>BinaryEdge</b></td><td>binaryedge.io</td><td>Scanner פחות מוכר, מתמחה גם ב-data breaches.</td><td>Free limited.</td></tr>
-<tr><td><b>LeakIX</b></td><td>leakix.net</td><td>מתמחה ב-exposed data leaks (MongoDB, Elasticsearch, S3 buckets).</td><td>Free.</td></tr>
-</tbody>
-</table>
-
-<p><b>דוגמת שימוש ברמת ההסבר:</b> בשביל להעריך את משטח התקיפה של ארגון - חפש ב-Shodan: <code>org:"Cellcom Israel"</code>. תקבל רשימת שרתים פומביים, גירסאות תוכנה, חשיפת פורטים. זהו "צעד 1" של כל penetration tester - לפני שעושים משהו אקטיבי, לראות מה כבר חשוף.</p>
-
-<p><b>מה שאי אפשר לעשות בפרקטיקה בפרק הזה:</b> חיפוש ממשי של "org:X" דורש API key של Shodan (~69$). חיפוש מתקדם צריך Censys Enterprise. אבל כל אחד יכול בחינם לחפש כתובת IP אחת: <code>shodan.io/host/1.2.3.4</code>.</p></div></div><div class="box ml"><div class="box-title">bgp.tools, HE, PeeringDB, RIPE Stat/Atlas, BGPView, CAIDA, Cloudflare Radar</div><div><p><b>קטגוריה 2: BGP, ASN, routing intelligence.</b> אלו הכלים שמאפשרים לראות את ה-routing table של האינטרנט מנקודת מבט חיצונית. אפס עלות ישירה - הם מבוססים על BGP feed פומבי מ-collectors ב-RIPE RIS, Route Views, bgp.he.net.</p>
-
-<table class="data-tbl">
-<thead><tr><th>כלי</th><th>אתר</th><th>מה הוא מגלה</th></tr></thead>
-<tbody>
-<tr><td><b>bgp.tools</b></td><td>bgp.tools</td><td>מעולה לישראל. חיפוש לפי ASN או prefix. רואים: upstreams, peers, downstreams, Prefixes announced, history. UI טוב ללא פרסומות.</td></tr>
-<tr><td><b>Hurricane Electric BGP (bgp.he.net)</b></td><td>bgp.he.net</td><td>ה-looking glass הגדול ביותר. חיפוש לפי ASN, IP, country. גם IPv6. דו"חות על peering relationships.</td></tr>
-<tr><td><b>PeeringDB</b></td><td>peeringdb.com</td><td>קטלוג פומבי של networks, IXPs, data centers. חיפוש לפי organization/ASN - רואים איפה הם נוכחים פיזית ולאיזה IXPs מחוברים. Free registration.</td></tr>
-<tr><td><b>RIPE Stat</b></td><td>stat.ripe.net</td><td>Dashboard של כל נתוני RIPE על ASN/prefix/country. גרפים, היסטוריה, abuse contacts.</td></tr>
-<tr><td><b>RIPE Atlas</b></td><td>atlas.ripe.net</td><td>רשת של ~12,000 probes פיזיים ברחבי העולם, שמריצים traceroute/ping/DNS לפי בקשה. ניתן ליצור measurement מישראל לבולגריה או להיפך. בחינם עם נקודות.</td></tr>
-<tr><td><b>BGPView</b></td><td>bgpview.io</td><td>UI קל, יש API חינמי.</td></tr>
-<tr><td><b>CAIDA AS-Rank</b></td><td>asrank.caida.org</td><td>מדרג ASNs לפי חשיבות גלובלית. חינם.</td></tr>
-<tr><td><b>Routeviews / RIPE RIS raw</b></td><td>routeviews.org, ris.ripe.net</td><td>MRT feed גולמי. לניתוחים כבדים ב-Python/bgpscanner.</td></tr>
-<tr><td><b>Cloudflare Radar</b></td><td>radar.cloudflare.com</td><td>Dashboards על traffic patterns, outages, routing changes. גרפים טובים מאוד למצגות.</td></tr>
-</tbody>
-</table>
-
-<p><b>הסבר מעשי - איך ARCHITECT משתמש:</b> לפני שמתכננים חיבור חדש של ארגון לאינטרנט - חקירה של ASN candidates לtransit. ראיית כמה peers יש להם, עד כמה הם stable. גם פענוח מצב routing של מתחרה - האם הם משתמשים ב-Cogent (זול אבל לפעמים bad) או ב-NTT (איכותי אבל יקר)?</p></div></div><div class="box ml"><div class="box-title">crt.sh, DNSDumpster, SecurityTrails, DNSDB, VT PDNS, Subfinder, Amass, DNSTwist</div><div><p><b>קטגוריה 3: DNS intelligence.</b> חקירת רשומות DNS, היסטוריה, subdomain enumeration. רוב הכלים משתמשים ב-passive DNS (רישום של queries שראו resolvers של פאסיב).</p>
-
-<table class="data-tbl">
-<thead><tr><th>כלי</th><th>אתר</th><th>מה הוא מגלה</th></tr></thead>
-<tbody>
-<tr><td><b>dig / drill</b></td><td>CLI</td><td>פקודות על המחשב - המהירות לכל שאילתה נקודתית. לא דורש external service.</td></tr>
-<tr><td><b>crt.sh</b></td><td>crt.sh</td><td>Certificate Transparency logs. חיפוש כל ה-subdomains שאי פעם קיבלו תעודה. דוגמה: <code>crt.sh/?q=%25.cellcom.co.il</code>. חינמי.</td></tr>
-<tr><td><b>DNSDumpster</b></td><td>dnsdumpster.com</td><td>Enumeration פסיבי של subdomains לפי מידע פומבי. חינם, אבל rate limited.</td></tr>
-<tr><td><b>SecurityTrails</b></td><td>securitytrails.com</td><td>Historical DNS - מה הייתה רשומת A של example.com לפני 5 שנים. Changes over time. Paid API, free tier מצומצם.</td></tr>
-<tr><td><b>Farsight DNSDB</b></td><td>farsightsecurity.com</td><td>ה-passive DNS הגדול בעולם. יקר. מידע של 15+ שנים אחורה.</td></tr>
-<tr><td><b>VirusTotal passive DNS</b></td><td>virustotal.com/domain/X</td><td>חלק ממאגר ה-VT. חינמי אם יש גישה.</td></tr>
-<tr><td><b>Mnemonic PassiveDNS</b></td><td>passivedns.mnemonic.no</td><td>חינמי, API.</td></tr>
-<tr><td><b>Subfinder</b></td><td>github.com/projectdiscovery/subfinder</td><td>CLI tool. אוסף subdomains ממקורות רבים (crt.sh, Censys, Shodan, VT, etc).</td></tr>
-<tr><td><b>Amass</b></td><td>owasp.org/amass</td><td>OWASP framework לsubdomain discovery. פסיבי+אקטיבי. Free.</td></tr>
-<tr><td><b>Chaos ProjectDiscovery</b></td><td>chaos.projectdiscovery.io</td><td>מאגר subdomain discovery מרוכז. חינמי.</td></tr>
-<tr><td><b>DNSTwist</b></td><td>dnstwist.io</td><td>יוצר variants של domain (typos, homoglyphs) ובודק אם מישהו רשם. מגלה phishing domains.</td></tr>
-</tbody>
-</table>
-
-<p><b>איך ARCHITECT מנצל:</b> לפני שמתכננים ארכיטקטורת DNS של הארגון - לבדוק מה חשוף. דוגמה: <code>crt.sh/?q=%25.corp.com</code> יראה subdomains כגון <code>dev.corp.com</code>, <code>staging.corp.com</code>, <code>vpn-old.corp.com</code> - שלעיתים עדיין פעילים ומהוים חור. ל-security team: לבדוק DNSTwist על ה-brand של הארגון - לזהות domains של phishing.</p></div></div><div class="box ml"><div class="box-title">VT, OTX, MISP, Pulsedive, URLhaus, ThreatFox, GreyNoise, AbuseIPDB, Spamhaus</div><div><p><b>קטגוריה 4: Threat Intelligence - מידע על IOCs ידועים (IPs, hashes, URLs זדוניים).</b> כלים האלה מרכזים מידע מחוקרים וחברות אבטחה. חשוב ל-SOC analyst: אחרי שמזהה פעילות חשודה, בודק ב-TI אם ה-IP/hash/URL ידוע כזדוני.</p>
-
-<table class="data-tbl">
-<thead><tr><th>כלי</th><th>אתר</th><th>מה הוא מגלה</th></tr></thead>
-<tbody>
-<tr><td><b>VirusTotal</b></td><td>virustotal.com</td><td>כלי ה-TI הכי מפורסם. חיפוש hash/URL/IP/domain - מראה: 70+ antivirus verdicts, community comments, related samples. Free tier עם rate limit.</td></tr>
-<tr><td><b>AlienVault OTX</b></td><td>otx.alienvault.com</td><td>פלטפורמה קהילתית - חוקרים מפרסמים "pulses" של IOCs עם קונטקסט. Free.</td></tr>
-<tr><td><b>MISP</b></td><td>misp-project.org</td><td>פלטפורמה self-hosted של threat sharing. ארגונים מתחברים ל-communities. Open source.</td></tr>
-<tr><td><b>Pulsedive</b></td><td>pulsedive.com</td><td>Analyst-oriented. Risk scores on IOCs, correlations.</td></tr>
-<tr><td><b>URLhaus (abuse.ch)</b></td><td>urlhaus.abuse.ch</td><td>URLs של malware distribution. Blocklist פתוח. Free API.</td></tr>
-<tr><td><b>ThreatFox (abuse.ch)</b></td><td>threatfox.abuse.ch</td><td>IOCs של botnets. Free.</td></tr>
-<tr><td><b>MalwareBazaar (abuse.ch)</b></td><td>bazaar.abuse.ch</td><td>מסד נתונים של malware samples. Free upload/download.</td></tr>
-<tr><td><b>JA3er</b></td><td>ja3er.com</td><td>Database של JA3 fingerprints - עוזר לזהות מה המקור של תעבורת TLS. Free.</td></tr>
-<tr><td><b>SSLBL (abuse.ch)</b></td><td>sslbl.abuse.ch</td><td>JA3 fingerprints של botnets ידועים.</td></tr>
-<tr><td><b>GreyNoise</b></td><td>greynoise.io</td><td>הבדל חשוב: GreyNoise מסמן IPs של סורקים שלא תוקפים specifically אותך - internet background noise. חוסך SOC alerts מיותרים.</td></tr>
-<tr><td><b>AbuseIPDB</b></td><td>abuseipdb.com</td><td>Crowd-sourced database של IPs רעים.</td></tr>
-<tr><td><b>Spamhaus</b></td><td>spamhaus.org</td><td>IPs של ספאם ומיוזים. חינמי לכמויות קטנות.</td></tr>
-</tbody>
-</table>
-
-<p><b>איך ARCHITECT מנצל:</b> לפני שמטמיעים firewall rules או WAF - שאילתה של ה-IPs הקרובים ל-blacklist שלהם ב-VirusTotal/GreyNoise/AbuseIPDB כדי לראות אם יש false positives. שילוב STIX/TAXII feeds מ-MISP לתוך SIEM.</p></div></div><div class="box ml"><div class="box-title">HIBP, Hunter, EpiEos, Sherlock, Maltego, Dehashed, LinkedIn</div><div><p><b>קטגוריה 5: מידע על אנשים וכתובות דוא"ל.</b></p>
-
-<table class="data-tbl">
-<thead><tr><th>כלי</th><th>אתר</th><th>מה הוא מגלה</th></tr></thead>
-<tbody>
-<tr><td><b>Have I Been Pwned</b></td><td>haveibeenpwned.com</td><td>האם כתובת email שלך הופיעה בbreach פומבי. גם passwords ב-pwnedpasswords API. Free.</td></tr>
-<tr><td><b>Dehashed</b></td><td>dehashed.com</td><td>רישום של dumps עם פרטי contact. יקר.</td></tr>
-<tr><td><b>LeakCheck</b></td><td>leakcheck.io</td><td>דומה.</td></tr>
-<tr><td><b>Hunter.io</b></td><td>hunter.io</td><td>Guess email formats לדומיין (john.doe@corp.com). שימושי ל-sales וגם ל-social engineering awareness. Free tier.</td></tr>
-<tr><td><b>EpiEos / Epios Email Analysis</b></td><td>epieos.com</td><td>פענוח מה services מחוברות לכתובת email. בדיקה פאסיבית.</td></tr>
-<tr><td><b>Sherlock</b></td><td>github.com/sherlock-project/sherlock</td><td>CLI tool - בודק שם משתמש בעשרות אתרים (Twitter, Reddit, Instagram, etc). Free.</td></tr>
-<tr><td><b>Maltego</b></td><td>maltego.com</td><td>פלטפורמת ויזואליזציה של OSINT. מחבר transforms מכלים אחרים - מציג graph. Community Edition free, Pro יקר.</td></tr>
-<tr><td><b>OSINT Framework</b></td><td>osintframework.com</td><td>אתר שמרכז קישורים לכל הכלים לפי קטגוריה. Free.</td></tr>
-<tr><td><b>Pipl</b></td><td>pipl.com</td><td>סיכום מידע פומבי על אדם. יקר.</td></tr>
-<tr><td><b>Spokeo / BeenVerified / Whitepages</b></td><td>-</td><td>אמריקאיים - מידע ציבורי של אנשים בארה"ב. פחות רלוונטי לישראל.</td></tr>
-<tr><td><b>LinkedIn Sales Navigator</b></td><td>linkedin.com/sales</td><td>חיפוש מפורט של עובדים לפי חברה/תפקיד. Paid.</td></tr>
-<tr><td><b>Social Searcher</b></td><td>social-searcher.com</td><td>חיפוש של טקסט ברשתות חברתיות.</td></tr>
-</tbody>
-</table>
-
-<p><b>איך ARCHITECT משתמש:</b> לפני gap analysis של awareness training בארגון - בדיקה האם כתובות email של moderators/admins דלפו בbreach של Atlassian/LinkedIn/בתוכנות אחרות. גילוי כזה מצדיק קפ'יצת סיסמאות ו-MFA.</p></div></div><div class="box ml"><div class="box-title">Submarinecablemap, InfraPedia, CellMapper, OpenCellID, DC Map, Ookla</div><div><p><b>קטגוריה 6: תשתית פיזית ו-cables.</b></p>
-
-<table class="data-tbl">
-<thead><tr><th>כלי</th><th>אתר</th><th>מה הוא מגלה</th></tr></thead>
-<tbody>
-<tr><td><b>Submarinecablemap</b></td><td>submarinecablemap.com</td><td>מפה אינטראקטיבית של כל הכבלים הימיים בעולם, כולל Israel. Free.</td></tr>
-<tr><td><b>Cablemap.info</b></td><td>cablemap.info</td><td>דומה, UI פשוט יותר. Free.</td></tr>
-<tr><td><b>InfraPedia</b></td><td>infrapedia.com</td><td>מפה של תשתית אינטרנט - כבלים ימיים + יבשתיים + data centers. Free tier.</td></tr>
-<tr><td><b>Data Center Map</b></td><td>datacentermap.com</td><td>רשימת data centers בעולם. Free.</td></tr>
-<tr><td><b>Peering map</b></td><td>peeringdb.com - עם facility filter</td><td>איפה כל ארגון נוכח פיזית.</td></tr>
-<tr><td><b>Caida ITDK</b></td><td>caida.org/catalog/datasets/internet-topology-data-kit/</td><td>Academic snapshots של topology של האינטרנט.</td></tr>
-<tr><td><b>Cell site maps</b></td><td>cellmapper.net, opencellid.org</td><td>crowd-sourced maps של תחנות בסיס סלולר - CGI → קואורדינטות GPS. Free.</td></tr>
-<tr><td><b>Mozilla Location Service</b></td><td>location.services.mozilla.com</td><td>MLS - Mozilla's crowd-sourced cell+WiFi location database.</td></tr>
-<tr><td><b>FCC Antenna / License databases (ארה"ב)</b></td><td>fcc.gov</td><td>לא ישראל ישירות אבל דוגמה - כל רישיונות ה-RF בארה"ב פומביים.</td></tr>
-<tr><td><b>Ookla Speedtest tiles</b></td><td>ookla.com/ookla-for-good</td><td>heatmap של מהירויות אינטרנט לפי מיקום. מראה איפה יש fiber, איפה יש 5G.</td></tr>
-</tbody>
-</table></div></div><div class="box ml"><div class="box-title">SpiderFoot, Recon-ng, theHarvester, Maltego, GHunt + סדר עבודה</div><div><p><b>קטגוריה 7: Frameworks שמאחדים כמה קטגוריות.</b></p>
-
-<table class="data-tbl">
-<thead><tr><th>כלי</th><th>סוג</th><th>מה הוא עושה</th></tr></thead>
-<tbody>
-<tr><td><b>SpiderFoot</b></td><td>Framework</td><td>אוטומטי - מכניסים domain/IP/email, SpiderFoot מתאם 200+ sources, בונה דו"ח מלא. Self-hosted או SaaS. Free + paid tiers.</td></tr>
-<tr><td><b>Recon-ng</b></td><td>CLI Framework</td><td>כמו Metasploit אבל רק passive reconnaissance. Python-based, modules.</td></tr>
-<tr><td><b>theHarvester</b></td><td>CLI</td><td>מעבר domain - אוסף emails, subdomains, employees. אחד הקלאסיים.</td></tr>
-<tr><td><b>Maltego</b></td><td>GUI</td><td>Visual graph-based. Community Edition free, יש מגבלות אבל זה הפלטפורמה שרוב ה-analysts מעדיפים.</td></tr>
-<tr><td><b>Datasploit (deprecated)</b></td><td>Framework</td><td>פעיל פחות - אבל מקור השראה.</td></tr>
-<tr><td><b>OSINT Framework (website)</b></td><td>קטלוג</td><td>osintframework.com - לא כלי בפני עצמו אלא רשימה היררכית של כולם.</td></tr>
-<tr><td><b>Intel Techniques</b></td><td>קטלוג</td><td>intelligent.com - תכניות חקירה של Michael Bazzell.</td></tr>
-<tr><td><b>Mitaka (Chrome extension)</b></td><td>Browser extension</td><td>על כל IP/domain/hash שאתה רואה בדפדפן, הופך לקישורים לכלי OSINT.</td></tr>
-<tr><td><b>GHunt</b></td><td>Python tool</td><td>OSINT ספציפי ל-Google accounts - חיפוש של Google ID, ניתוח Google Maps reviews, YouTube activity.</td></tr>
-<tr><td><b>Instaloader</b></td><td>Python tool</td><td>Dump של פרופיל Instagram פומבי.</td></tr>
-</tbody>
-</table>
-
-<p><b>סדר עבודה מומלץ עם Framework:</b></p>
-<ol>
-<li>הגדר את ה-starting point: domain, IP, email, שם, ASN.</li>
-<li>הגדר את ה-scope: מה מותר לחקור, מה אסור. מסמך אחריות.</li>
-<li>הפעל SpiderFoot/Recon-ng/Maltego במצב passive.</li>
-<li>סקור דו"ח, סנן noise.</li>
-<li>לכל ממצא חשוב - אימות ידני עם 2-3 מקורות חיצוניים.</li>
-<li>תעד - Report עם המקורות שסמכת עליהם, לא רק המסקנות.</li>
-<li>אם תוצאות חושפות breach או פגיעות - רק אז לצעד הבא (responsible disclosure, או Blue Team action).</li>
-</ol>
-
-<p><b>סיכום הפרק:</b> תוכנות OSINT אזרחיות הן כלי שהופך מידע פומבי מבולגן למידע שימושי. ברמת ה-Architect - הן חשובות כדי לדעת מה חשוף של הארגון שלך (self-OSINT) ולהבין איזה מידע צד שלישי יוכל לאסוף עליך. ברמת ה-Blue Team - threat intelligence ו-IOC enrichment. ברמת ה-Red Team / pentest - passive recon לפני שלב אקטיבי.</p></div></div><div class="box ml"><div class="box-title">זיהוי רכיבי תשתית מתוך pcap/לוג</div><div><p>פרק זה מרכז את <b>הרכיבים הנפוצים ביותר שתפגוש בתוך רשת ארגונית</b> - שרתים, שירותים, פרוטוקולים, ואת החותמות שלהם. כל סעיף כולל: מה הרכיב עושה, איך רואים אותו ברשת, איך הוא מופיע בלוגים, מה שווה לרשום בגיליון המיפוי. גם Windows/AD וגם Linux. בסוף כל חלק יש דוגמאות ל-log entries ו-screenshots שנחשבים דגלי זיהוי טיפוסיים.</p>
-<p><b>מה תרוויח מהפרק:</b> כשתפתח pcap או תסתכל בלוג של SIEM, תזהה את הרכיב לפני שתקרא את כל הפרטים. זה חיסכון זמן ענק במבחן ובעבודה.</p></div></div><div class="box ml"><div class="box-title">DC + FSMO + RODC + DNS + DHCP + CA + Entra ID + Entra Connect</div><div><p><b>חלק 1: Active Directory - הליבה של רשת Windows ארגונית.</b> AD הוא מאגר זהויות מרכזי של Microsoft. כל משתמש, מחשב, שרת, שיתוף קבצים ומדפסת מופיעים כאובייקט ב-AD. כל רשת ארגונית Windows שתפגוש היא AD-based (או hybrid עם Entra).</p>
-
-<table class="data-tbl">
-<thead><tr><th>רכיב</th><th>מה הוא עושה</th><th>איך מזהים בתעבורה</th><th>איך רואים בלוג</th></tr></thead>
-<tbody>
-<tr><td><b>DC (Domain Controller)</b></td><td>שרת שמריץ AD DS - מחזיק את מסד הנתונים של הדומיין (NTDS.dit). מאמת כניסות, מנפיק Kerberos tickets, אוכף GPO. ארגון תקין מחזיק 2+ DCs ליתירות.</td><td>LDAP (389/636), Kerberos (88), SMB (445), DNS (53), RPC (135 + dynamic high ports), Global Catalog (3268/3269). Kerberos AS-REQ/AS-REP + TGS-REQ/TGS-REP בכל התחלה של session.</td><td>Event Log: Security 4624 (logon), 4768 (TGT issued), 4769 (TGS issued), 4776 (NTLM auth), 5136 (AD object modified). לוג ה-DC מהווה 70%+ מלוגי ה-SIEM של ארגון Windows.</td></tr>
-<tr><td><b>FSMO Roles</b> (Flexible Single Master Operations)</td><td>5 תפקידים ייחודיים שרק DC אחד בכל יער/דומיין מחזיק בהם: <b>Schema Master</b> (שינויי schema), <b>Domain Naming Master</b> (הוספת/מחיקת domains), <b>RID Master</b> (מספרי SID), <b>PDC Emulator</b> (סינכרון שעון + שינויי סיסמה + browser master), <b>Infrastructure Master</b> (cross-domain object refs). ב-single-forest/single-domain רוב הארגונים מרכזים את כל ה-5 על אותו DC.</td><td>בלתי נראה בתעבורה - יש להריץ <code>netdom query fsmo</code> או PowerShell <code>Get-ADForest | Select -Expand SchemaMaster</code>. פעולות כגון שינוי סיסמה מופנות בפועל ל-PDC Emulator (אירוע ברשת: SMB כתיבה ל-\\PDC\...).</td><td>Event 4932/4933 (DC replication start/end). אירוע חשוב ל-pentest: Event 4662 (DCSync - replication request) - אם משתמש לא-DC מבצע replication = מתקפה.</td></tr>
-<tr><td><b>RODC (Read-Only DC)</b></td><td>DC קריאה-בלבד לסניף מרוחק. לא מאחסן סיסמאות של כל המשתמשים - רק של המשתמשים שהוגדרו בפירוש. אם RODC נגנב פיזית, הנזק מוגבל. משמש בסניפים ללא צוות IT.</td><td>אותם פרוטוקולים כמו DC רגיל אבל קורא בלבד: write operations מוחזרות ל-RW DC. Referrals נראים בלוגים.</td><td>Event 4937 (object replicated to RODC). חשוב לוודא: Password Replication Policy מוגדר כך שרק משתמשי הסניף נשמרים מקומית.</td></tr>
-<tr><td><b>DNS</b> (ב-Windows)</td><td>שרת DNS משולב ב-DC. חיוני לאיתור ה-DC עצמו (_ldap._tcp.dc._msdcs.corp.local), ולכל פתרון שמות בפנים/חוץ. בלי DNS אין Kerberos.</td><td>UDP/TCP 53. בפנים: הרבה שאילתות SRV מבקרות משתמש (_kerberos._tcp.corp.local, _ldap._tcp.corp.local).</td><td>Event 7049 (DNS service start). DNS debug logging ייצר קובץ dns.log שמראה כל שאילתה. חשוב ל-Blue Team לזיהוי DGA / C2 beaconing.</td></tr>
-<tr><td><b>DHCP</b> (ב-Windows)</td><td>Windows Server DHCP service. מספק IP + subnet + gateway + DNS + WINS + אופציות מותאמות. לרוב מתוסכם ל-ADC לקבלת רשימת subnets.</td><td>UDP 67/68. Discover → Offer → Request → ACK (DORA). בפנים: טפסי option 60 = <code>MSFT 5.0</code>, option 55 request list טיפוסי ל-Windows.</td><td>DhcpSrvLog-*.log (יומי) ב-<code>%windir%\System32\dhcp</code>. אירועים 10, 11 (lease granted/renewed). חשוב: מכשיר שמתקיים בלי lease רשום = shadow IT.</td></tr>
-<tr><td><b>CA (Certificate Authority)</b></td><td>Active Directory Certificate Services (AD CS). מנפיק תעודות ל-smart cards, VPN, SCCM, 802.1X, mTLS בתוך הארגון. יכול להיות root CA או subordinate CA.</td><td>DCOM/RPC (135 + dynamic). HTTP/HTTPS ל-web enrollment (/certsrv). Certificate issuance מפעיל LDAP כתיבה ל-AD.</td><td>Event 4886-4889 ב-Security log של ה-CA. חשוב מאוד ל-Blue Team: AD CS מצריך hardening מיוחד - ESC1-ESC15 (Certified Pre-Owned paper 2021) הן פגיעויות קריטיות.</td></tr>
-<tr><td><b>File Server (SMB)</b></td><td>שרת קבצים שיתופי. ברוב הארגונים \\fileserv\shares הוא מרכז הקבצים. חלק מהרגישים: \IT$, \admin$, \HR$, \backup$.</td><td>SMB 445 (SMB3 במודרני). Session setup, Tree connect, File operations. השאיר חותמות בסיסמאות NTLM אם SMB2.</td><td>Event 5140 (share accessed), 5145 (file accessed). חשוב לפעולות לא רגילות: 100+ קבצים נקראו ב-5 דקות = ransomware candidate.</td></tr>
-<tr><td><b>Print Server</b></td><td>שרת הדפסה ארגוני. מנהל printer queues, drivers. השתלב ב-AD (Print Management).</td><td>SMB 445 + RPC Spool Service (fixed port הגדיר admin). PrintNightmare (CVE-2021-34527) מראה את החשיבות של הקשחה.</td><td>Event 316 (print job added), 307 (printed). PrintService operational log.</td></tr>
-<tr><td><b>Microsoft Entra ID</b> (לשעבר Azure AD)</td><td>זהויות ו-SSO בענן של Microsoft. ל-M365/Office 365, Azure, SaaS apps. מודל אחר לגמרי מ-AD on-prem: אין Kerberos, יש OAuth 2.0 + OIDC + SAML. Conditional Access = מדיניות דינמית לפי משתמש+מיקום+מכשיר+סיכון.</td><td>HTTPS בלבד. OAuth flows (login.microsoftonline.com, graph.microsoft.com). Primary Refresh Token (PRT) במכשיר Azure AD Joined.</td><td>Entra Sign-in Log, Audit Log (דרך Entra admin center או Microsoft Graph API). חשוב: Risky Sign-ins, Impossible Travel alerts.</td></tr>
-<tr><td><b>Microsoft Entra Connect</b> (לשעבר Azure AD Connect)</td><td>agent שרץ על שרת on-prem ומסנכרן זהויות מ-AD DS ל-Entra ID. 3 מצבים: Password Hash Sync (ברירת מחדל), Pass-Through Authentication (PTA), Federation (ADFS). שרת ה-Entra Connect הוא יעד תקיפה עליון - גישה אליו = שליטה בשני העולמות.</td><td>HTTPS יוצא ל-Microsoft tenant. LDAP + MS-RPC ל-DCs. Service account מיוחד MSOL_xxxxxx.</td><td>Synchronization Service Manager (GUI) מראה run profiles. Event viewer: Application log, source "Directory Synchronization". לוג ב-C:\ProgramData\AADConnect\.</td></tr>
-</tbody>
-</table>
-
-<p><b>דוגמת לוג טיפוסית - Kerberos AS-REQ שהצליחה (Event 4768):</b></p>
-<pre class="code-block"><code class="code">EventID: 4768
-Account Name:  john.doe
-Supplied Realm Name:  CORP.LOCAL
-User ID:  CORP\john.doe
-Service Name:  krbtgt/CORP.LOCAL
-Client Address:  ::ffff:10.20.30.45
-Ticket Options: 0x40810010  (Forwardable, Renewable, Canonicalize)
-Ticket Encryption Type:  0x12  (AES256-CTS-HMAC-SHA1-96)
-Pre-Auth Type:  2 (PA-ENC-TIMESTAMP)
-Result Code:  0x0  (KDC_ERR_NONE - success)</code></pre>
-
-<p><b>דגלי אזהרה בלוג:</b></p>
-<ul>
-<li><b>Encryption Type 0x17 (RC4)</b> במקום AES = חשוד ל-Kerberoasting (התוקף דרש RC4 כדי לפענח offline).</li>
-<li><b>Pre-Auth Type 0</b> = pre-auth כבוי לחשבון. פגיע ל-AS-REP Roasting.</li>
-<li><b>Logon Type 10 (RemoteInteractive = RDP)</b> ממכונה שלא אמורה = lateral movement.</li>
-<li><b>Logon Type 3 (Network)</b> לשרתים רבים ברצף מאותו מקור = PsExec / lateral movement.</li>
-<li><b>4624 + 4672 (Special privileges assigned)</b> למשתמש רגיל = privilege escalation.</li>
-</ul></div></div><div class="box ml"><div class="box-title">OpenLDAP, FreeIPA, Samba DC, MIT Kerberos, SSSD, BIND/Unbound, Kea/ISC DHCP, Ansible/Puppet, NFS/Samba</div><div><p><b>חלק 2: המקבילות ב-Linux.</b> ב-Linux אין רכיב אחד שעושה הכל כמו AD. במקום זאת - אוסף כלים ופרוטוקולים שעובדים יחד. חלק פתוח (OpenLDAP, Samba), חלק מוצר מסחרי (FreeIPA = Red Hat IdM).</p>
-
-<table class="data-tbl">
-<thead><tr><th>רכיב Linux</th><th>מה הוא עושה</th><th>המקבילה ב-Windows</th><th>מיקום קונפיג / לוג</th></tr></thead>
-<tbody>
-<tr><td><b>OpenLDAP</b> (slapd)</td><td>שרת ספרייה. מחזיק משתמשים, קבוצות, הרשאות, מכשירים. פרוטוקול LDAPv3 סטנדרטי.</td><td>AD DS (ספרייה בלבד - בלי Kerberos).</td><td>Config: <code>/etc/openldap/slapd.conf</code> או <code>/etc/ldap/slapd.d/</code>. Log: syslog (facility local4) או <code>/var/log/slapd.log</code>.</td></tr>
-<tr><td><b>FreeIPA</b> (Red Hat Identity Management)</td><td>פתרון אחוד: LDAP + Kerberos + DNS + CA + sudo + HBAC + Host-Based Access Control. המקבילה הקרובה ביותר ל-AD. מריץ 389-ds (LDAP) + MIT Kerberos + BIND + Dogtag CA.</td><td>AD DS + AD CS + DNS + GPO (כולם יחד).</td><td>GUI: <code>https://ipa.example.com</code>. CLI: <code>ipa user-show</code>, <code>ipa host-show</code>. Logs: <code>/var/log/dirsrv/slapd-&lt;REALM&gt;/access</code>, <code>/var/log/krb5kdc.log</code>, <code>/var/log/httpd/</code>.</td></tr>
-<tr><td><b>Samba</b> (כ-Domain Controller)</td><td>Samba AD-DC מריץ פרוטוקולי AD מלאים (Kerberos, LDAP, DRSUAPI, NetLogon) ב-Linux. יכול לנהל מחשבי Windows ולהחליף DC של Microsoft באופן שקוף. גם שרת שיתוף קבצים SMB רגיל.</td><td>DC (Active Directory) + File Server.</td><td>Config: <code>/etc/samba/smb.conf</code>. Logs: <code>/var/log/samba/</code>. פקודות: <code>samba-tool user list</code>, <code>samba-tool domain info</code>.</td></tr>
-<tr><td><b>MIT Kerberos</b></td><td>יישום Reference של פרוטוקול Kerberos 5 (RFC 4120). מריץ KDC: AS + TGS + kadmin. מאמת משתמשים ב-realm.</td><td>Kerberos ב-AD.</td><td>Config: <code>/etc/krb5.conf</code>, <code>/var/kerberos/krb5kdc/kdc.conf</code>. Logs: <code>/var/log/krb5kdc.log</code>. פקודות: <code>kinit</code>, <code>klist</code>, <code>kadmin</code>.</td></tr>
-<tr><td><b>SSSD</b> (System Security Services Daemon)</td><td>client שרץ על תחנת Linux ומחבר אותה ל-authentication provider מרכזי (AD, FreeIPA, OpenLDAP). Cache מקומי של credentials - תומך offline login. תומך sudo rules מרחוק.</td><td>Netlogon service + credential caching ב-Windows.</td><td>Config: <code>/etc/sssd/sssd.conf</code>. Logs: <code>/var/log/sssd/*.log</code>. Debug: <code>sssctl debug-level 9</code>.</td></tr>
-<tr><td><b>BIND</b> (named)</td><td>שרת DNS ה-reference של ISC. Authoritative + recursive. תומך ב-DNSSEC, zone transfers, views.</td><td>Microsoft DNS Server.</td><td>Config: <code>/etc/named.conf</code>, zones ב-<code>/var/named/</code>. Logs: <code>/var/log/messages</code> או channel ייעודי.</td></tr>
-<tr><td><b>Unbound</b></td><td>Recursive resolver מודרני, מהיר, קל להקשחה. משמש הרבה בסביבות עם privacy-focus (DoT, DoH).</td><td>DNS Client Resolver + Microsoft DNS recursive.</td><td>Config: <code>/etc/unbound/unbound.conf</code>. Logs: syslog או קובץ שמוגדר.</td></tr>
-<tr><td><b>Kea</b> (ISC)</td><td>שרת DHCP מודרני, יורש ISC DHCP server. תומך DHCPv4+DHCPv6. API REST לניהול. בסיס נתוני MySQL/PostgreSQL ל-leases.</td><td>Microsoft DHCP Server.</td><td>Config: <code>/etc/kea/kea-dhcp4.conf</code>. Logs: syslog או loggers מוגדרים.</td></tr>
-<tr><td><b>ISC DHCP</b> (dhcpd)</td><td>שרת DHCP קלאסי, יצא מתחזוקה 2022 אבל עדיין נפוץ ב-production. פשוט אבל פחות גמיש מ-Kea.</td><td>Microsoft DHCP Server.</td><td>Config: <code>/etc/dhcp/dhcpd.conf</code>. Leases: <code>/var/lib/dhcp/dhcpd.leases</code>.</td></tr>
-<tr><td><b>Ansible / Puppet / Chef / Salt</b></td><td>כלי Configuration Management + Automation. במקום GPO: playbook שרץ על 100 שרתים ומוודא שכולם זהים. Ansible הוא agentless (SSH), Puppet/Chef/Salt עם agent.</td><td>GPO + SCCM/Intune + DSC (Desired State Configuration).</td><td>Ansible: <code>ansible-playbook site.yml</code>, log ב-<code>/var/log/ansible.log</code> (אם מוגדר). Puppet: logs ב-<code>/var/log/puppetlabs/</code>.</td></tr>
-<tr><td><b>NFS</b> (Network File System)</td><td>פרוטוקול שיתוף קבצים של UNIX. v3 (ישן, UDP/TCP 2049 + portmap), v4 (TCP 2049, תומך ACLs, Kerberos). פחות נפוץ היום לטובת SMB cross-platform.</td><td>SMB share.</td><td>Config: <code>/etc/exports</code>. Logs: <code>/var/log/messages</code> לפעולות mount.</td></tr>
-<tr><td><b>Samba</b> (share server)</td><td>מימוש SMB ב-Linux. שימושי לשרתי קבצים שגם Windows וגם Linux קוראים מהם.</td><td>Windows File Server.</td><td>Config: <code>/etc/samba/smb.conf</code>. Logs: <code>/var/log/samba/log.smbd</code>.</td></tr>
-</tbody>
-</table>
-
-<p><b>דוגמת לוג SSH login מוצלח (Linux):</b></p>
-<pre class="code-block"><code class="code">Nov 24 14:22:03 webserv01 sshd[18432]: Accepted publickey for john from 10.1.5.42 port 52318 ssh2: RSA SHA256:aB3cDeF...
-Nov 24 14:22:03 webserv01 sshd[18432]: pam_unix(sshd:session): session opened for user john by (uid=0)
-Nov 24 14:22:03 webserv01 systemd-logind[991]: New session 42 of user john.
-Nov 24 14:22:03 webserv01 sshd[18432]: pam_sss(sshd:session): Request to sssd failed. User info: john (SSSD cache hit)</code></pre>
-
-<p><b>דגלי אזהרה בלוג Linux:</b></p>
-<ul>
-<li><b>sshd: Accepted password (לא publickey)</b> = סיסמת root פתוחה, הקשחה חסרה.</li>
-<li><b>sudo: user NOT in sudoers</b> חוזר הרבה = ניסיון privilege escalation.</li>
-<li><b>Failed password</b> מאותו IP בקצב גבוה = brute-force.</li>
-<li><b>audit: AVC denied</b> ב-SELinux = חריג מהמותר, יכול להצביע על malware.</li>
-<li><b>wtmp / btmp</b> (last/lastb) מראים לוג כניסות - חפש מקורות גיאוגרפיים חריגים.</li>
-</ul></div></div><div class="box ml"><div class="box-title">vSphere, Hyper-V, KVM, Docker, Kubernetes, Cloud VMs</div><div><p><b>חלק 3: וירטואליזציה, קונטיינרים, וענן.</b> כמעט כל שרת ברשת מודרנית הוא VM או container. חשוב להבדיל את המשטחים.</p>
-
-<table class="data-tbl">
-<thead><tr><th>סוג</th><th>מה הוא</th><th>סימנים בתעבורה</th><th>סיכונים טיפוסיים</th></tr></thead>
-<tbody>
-<tr><td><b>VMware vSphere (ESXi + vCenter)</b></td><td>Hypervisor type-1. vCenter הוא management plane. כל host מריץ ESXi.</td><td>HTTPS 443 ל-vCenter, SSH 22 ל-ESXi management (לרוב סגור), vMotion 8000 פנימי.</td><td>ESXi לא לעדכן = CVE-2021-21974 (ESXiArgs ransomware). vCenter credentials פרוצים = שליטה בכל ה-VMs.</td></tr>
-<tr><td><b>Hyper-V</b> (Microsoft)</td><td>Hypervisor type-1 של Windows. מריץ on Windows Server.</td><td>מנוהל דרך WinRM/PowerShell או SCVMM. פרוטוקול SMB ל-live migration.</td><td>Host של Hyper-V ש-ADJoined = לכל Domain Admin יש שליטה בכל ה-guests.</td></tr>
-<tr><td><b>KVM + libvirt</b></td><td>Hypervisor קוד פתוח ב-Linux kernel. libvirt הוא API להעברה.</td><td>פקודות <code>virsh list</code>. Management: SSH, או libvirt remote protocol port 16509.</td><td>Guest escape (CVE-ים ב-QEMU). Libvirt API נחשף בטעות = שליטה.</td></tr>
-<tr><td><b>Docker / Podman</b> (containers)</td><td>קונטיינרים ברמת OS. משתפים את ה-kernel. מהירים אבל פחות מבודדים מ-VMs.</td><td>Docker Remote API על TCP 2375 (ללא TLS!) או 2376 (TLS). Shadow containers ב-netstat.</td><td>Docker socket חשוף = root מיידי על ה-host. Image בעל תלויות ישנות = פתח CVE.</td></tr>
-<tr><td><b>Kubernetes</b></td><td>תזמור קונטיינרים. API server, etcd, kubelet, controllers, scheduler.</td><td>kube-apiserver TCP 6443 (TLS). etcd 2379/2380. kubelet 10250. CNI overlay (Flannel VXLAN 8472, Calico BGP 179).</td><td>Unauth kubelet → RCE on all pods. etcd ללא TLS = drain of all secrets. Over-privileged ServiceAccount.</td></tr>
-<tr><td><b>Cloud VMs (AWS EC2, Azure VM, GCP CE)</b></td><td>VM בענן ציבורי. מטא-דאטה נגישה מתוך ה-VM ב-169.254.169.254.</td><td>SSH/RDP לציבור = כל האינטרנט תוקף. Instance Metadata Service (IMDS) v1 פגיע ל-SSRF.</td><td>Public S3 buckets. IMDSv1 → stolen IAM role → cloud takeover. Security Group פתוח לרוחב 0.0.0.0/0.</td></tr>
-<tr><td><b>Container registries</b></td><td>Docker Hub, GHCR, ECR, GCR, Harbor. מחסני imagerim.</td><td>HTTPS pull on push. Auth דרך token/API key.</td><td>Image מזוייפת (typosquatting). Secret ב-env/layers של image = דליף.</td></tr>
-</tbody>
-</table>
-
-<p><b>דוגמת פלט pcap - קונטיינר שמבצע beaconing:</b></p>
-<pre class="code-block"><code class="code">No.    Time        Source          Destination     Proto Length Info
-1      0.000       172.17.0.14     203.0.113.42    TLS   583    Client Hello (SNI: cdn.badexample.com)
-45     300.023     172.17.0.14     203.0.113.42    TLS   583    Client Hello (SNI: cdn.badexample.com)   ← same cadence
-89     600.041     172.17.0.14     203.0.113.42    TLS   583    Client Hello (SNI: cdn.badexample.com)   ← every 5m exactly
-133    900.019     172.17.0.14     203.0.113.42    TLS   583    Client Hello (SNI: cdn.badexample.com)   ← textbook beacon</code></pre>
-
-<p><b>דגלי אזהרה בסביבה וירטואלית:</b></p>
-<ul>
-<li>VM עם snapshot של 90+ ימים = מישהו שכח. גם צורך דיסק וגם פגיע ל-corruption.</li>
-<li>Container run as root (uid 0) ברוב ה-pods = הקשחה חסרה (<code>securityContext.runAsNonRoot: true</code>).</li>
-<li>Pod עם <code>hostNetwork: true</code> או <code>privileged: true</code> = סימן ל-container breakout.</li>
-<li>VM עם NIC מחובר ל-management network + ל-production network = pivoting עתיק.</li>
-<li>ESXi/vCenter NFSv3 datastore בלי root_squash = ransomware מחבר-NFS → מצפין VMDKs.</li>
-</ul></div></div><div class="box ml"><div class="box-title">פלטים טיפוסיים של Windows + Linux + NDR + web</div><div><p><b>חלק 4: תמונות מסך ולוגים טיפוסיים שתפגוש בתרגיל.</b> זהו אוסף של דוגמאות מעשיות - הפורמטים הכי נפוצים.</p>
-
-<p><b>a) <code>ipconfig /all</code> ב-Windows (מה שהמשתמש מריץ ב-cmd):</b></p>
-<pre class="code-block"><code class="code">Windows IP Configuration
-
-   Host Name . . . . . . . . . . . . : WKS-JDOE-01
-   Primary Dns Suffix  . . . . . . . : corp.local
-   Node Type . . . . . . . . . . . . : Hybrid
-   IP Routing Enabled. . . . . . . . : No
-   WINS Proxy Enabled. . . . . . . . : No
-   DNS Suffix Search List. . . . . . : corp.local
-
-Ethernet adapter Ethernet0:
-
-   Connection-specific DNS Suffix  . : corp.local
-   Description . . . . . . . . . . . : Intel(R) Ethernet Connection I219-V
-   Physical Address. . . . . . . . . : 00-1C-42-A7-B9-30
-   DHCP Enabled. . . . . . . . . . . : Yes
-   Autoconfiguration Enabled . . . . : Yes
-   IPv4 Address. . . . . . . . . . . : 10.20.30.45(Preferred)
-   Subnet Mask . . . . . . . . . . . : 255.255.255.0
-   Lease Obtained. . . . . . . . . . : Monday, November 24, 2025 09:14:02
-   Lease Expires . . . . . . . . . . : Wednesday, November 26, 2025 09:14:02
-   Default Gateway . . . . . . . . . : 10.20.30.1
-   DHCP Server . . . . . . . . . . . : 10.20.1.5
-   DNS Servers . . . . . . . . . . . : 10.20.1.5
-                                       10.20.1.6
-   NetBIOS over Tcpip. . . . . . . . : Enabled</code></pre>
-
-<p><b>b) <code>ip a</code> + <code>ip route</code> ב-Linux:</b></p>
-<pre class="code-block"><code class="code">$ ip -br a
-lo               UNKNOWN        127.0.0.1/8 ::1/128
-eth0             UP             10.50.100.17/24 fe80::a00:27ff:fe01:2345/64
-docker0          DOWN           172.17.0.1/16
-
-$ ip route
-default via 10.50.100.1 dev eth0 proto dhcp metric 100
-10.50.100.0/24 dev eth0 proto kernel scope link src 10.50.100.17
-172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown
-
-$ resolvectl status
-Global
-       Protocols: LLMNR=resolve -mDNS -DNSOverTLS DNSSEC=no/unsupported
-Link 2 (eth0)
-Current Scopes: DNS
-     Protocols: +DefaultRoute +LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
-Current DNS Server: 10.50.1.5
-       DNS Servers: 10.50.1.5 10.50.1.6
-        DNS Domain: corp.local</code></pre>
-
-<p><b>c) טבלת ARP (רואה את השכנים ב-L2):</b></p>
-<pre class="code-block"><code class="code">Windows:
-C:\&gt; arp -a
-Interface: 10.20.30.45 --- 0x4
-  Internet Address      Physical Address      Type
-  10.20.30.1            00-1a-2b-3c-4d-5e     dynamic     ← gateway
-  10.20.30.17           bc-92-6b-11-22-33     dynamic     ← MacBook (Apple OUI)
-  10.20.30.44           dc-a6-32-aa-bb-cc     dynamic     ← Raspberry Pi
-  10.20.30.100          00-50-56-ef-12-34     dynamic     ← VMware VM
-  10.20.30.255          ff-ff-ff-ff-ff-ff     static      ← broadcast
-
-Linux:
-$ ip neigh
-10.50.100.1 dev eth0 lladdr 00:1a:2b:3c:4d:5e REACHABLE
-10.50.100.5 dev eth0 lladdr aa:bb:cc:dd:ee:ff STALE</code></pre>
-
-<p><b>d) <code>netstat</code> / <code>ss</code> - חיבורים פעילים:</b></p>
-<pre class="code-block"><code class="code">Windows:
-C:\&gt; netstat -ano | findstr ESTABLISHED
-  TCP    10.20.30.45:55123     20.190.160.14:443     ESTABLISHED   4832  ← msedge to login.microsoftonline.com
-  TCP    10.20.30.45:55145     10.20.1.5:88          ESTABLISHED   608   ← lsass Kerberos to DC
-  TCP    10.20.30.45:55201     10.20.5.12:445        ESTABLISHED   4     ← SMB session to fileserv
-
-Linux:
-$ ss -tnp
-State   Recv-Q  Send-Q   Local Address:Port    Peer Address:Port    Process
-ESTAB   0       0        10.50.100.17:48322   10.50.1.5:88         users:((&quot;sssd_kcm&quot;,pid=1442))
-ESTAB   0       52       10.50.100.17:22      10.50.5.44:51443     users:((&quot;sshd&quot;,pid=18432))</code></pre>
-
-<p><b>e) דוגמה ללוג Nginx access.log (web server):</b></p>
-<pre class="code-block"><code class="code">10.1.5.42 - john [24/Nov/2025:14:32:11 +0200] &quot;GET /api/v1/users/me HTTP/2.0&quot; 200 1842 &quot;https://app.corp.com/dashboard&quot; &quot;Mozilla/5.0 (Windows NT 10.0) Chrome/120&quot; 0.043
-203.0.113.14 - - [24/Nov/2025:14:32:12 +0200] &quot;POST /wp-login.php HTTP/1.1&quot; 404 180 &quot;-&quot; &quot;ZmEu&quot; 0.001    ← WordPress bot scanning
-10.1.5.42 - john [24/Nov/2025:14:32:14 +0200] &quot;GET /api/v1/reports?org=12 HTTP/2.0&quot; 403 92 &quot;...&quot; &quot;Mozilla/5.0...&quot; 0.011     ← legitimate IDOR attempt caught by authz
-45.33.32.156 - - [24/Nov/2025:14:32:15 +0200] &quot;GET /.git/config HTTP/1.1&quot; 404 180 &quot;-&quot; &quot;curl/7.68.0&quot; 0.002    ← bot probing for exposed repos</code></pre>
-
-<p><b>f) Suricata EVE JSON alert (NDR):</b></p>
-<pre class="code-block"><code class="code">{
-  &quot;timestamp&quot;: &quot;2025-11-24T14:35:12.489Z&quot;,
-  &quot;event_type&quot;: &quot;alert&quot;,
-  &quot;src_ip&quot;: &quot;10.20.30.45&quot;,
-  &quot;src_port&quot;: 55123,
-  &quot;dest_ip&quot;: &quot;203.0.113.42&quot;,
-  &quot;dest_port&quot;: 443,
-  &quot;proto&quot;: &quot;TCP&quot;,
-  &quot;alert&quot;: {
-    &quot;signature_id&quot;: 2027865,
-    &quot;signature&quot;: &quot;ET MALWARE Cobalt Strike Beacon Observed&quot;,
-    &quot;category&quot;: &quot;A Network Trojan was Detected&quot;,
-    &quot;severity&quot;: 1
-  },
-  &quot;flow&quot;: { &quot;pkts_toserver&quot;: 48, &quot;pkts_toclient&quot;: 32, &quot;bytes_toserver&quot;: 3214, &quot;bytes_toclient&quot;: 5891 },
-  &quot;tls&quot;: { &quot;sni&quot;: &quot;api.cdn-weather.io&quot;, &quot;ja4&quot;: &quot;t13d1516h2_8daaf6152771_b186095e22b6&quot; }
-}</code></pre>
-
-<p><b>g) Zeek conn.log (NSM):</b></p>
-<pre class="code-block"><code class="code">#fields ts  uid  id.orig_h  id.orig_p  id.resp_h  id.resp_p  proto  service  duration  orig_bytes  resp_bytes  conn_state
-1732456812.332  C1aB2c  10.20.30.45  55123  203.0.113.42  443  tcp  ssl  120.45  3214  5891  SF
-1732456815.102  C2bC3d  10.20.30.45  55145  10.20.1.5  88   tcp  kerberos  0.012  512  684  SF
-1732456820.441  C3cD4e  10.20.30.45  55201  10.20.5.12  445  tcp  smb  1240.5  18432  55328  S1</code></pre>
-
-<p>הפורמטים הללו חוזרים על עצמם - ברגע שתזהה אותם, תדע לקרוא לוגים חדשים בכל אחסון SIEM/data lake של ארגון.</p></div></div></section>
+<p><b>דוגמה של traffic engineering:</b> Bezeq רוצה לשפר חוויית הלקוחות ל-YouTube. פותחת peering ישיר עם Google ב-IsraelDix. BGP prefer local policy מעדיף AS-Path קצר - AS8551 → AS15169 (Google). לפני ה-peering, התעבורה עברה דרך NTT (AS2914) או Cogent (AS174) - 3-4 hops נוספים.</p></div></div></section>
 <section class="slide" data-idx="1" data-layer="1" id="s1"><div class="layer-context"><span class="layer-name">תרגיל מרכזי - קבוצת בזק מנקודת מבט OSINT (6-8 שעות)</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>התרגיל המרכזי - קבוצת בזק OSINT</h2><span class="en-name">Central exercise - Bezeq OSINT</span></div><div class="box ml"><div class="box-title">מילון מונחים מקצועיים (30 מונחים)</div><div><p>מילון מונחים מקצועיים שמופיעים בתרגיל. קרא לפני התחלת העבודה או השתמש כעזר תוך כדי.</p>
 
 <table class="data-tbl">
@@ -3471,40 +2593,7 @@ BGP hijacking הוא התקפה שבה תוקף מכריז (announce) ש-ASN ש�
 
 ניתוח להתחשב בו:
   - קידומות ללא ROA ציבורי חשופות פי עשרות ל-hijack.
-  - קידומת שנמצאת ב-TAL (Trust Anchor Location) של RIR אחר מה-upstream שלך = הגדרה לא תקינה.</code></pre></div></div><div class="box ml"><div class="box-title">מקור 12 - OSINT נוסף</div><div><pre class="code-block"><code class="code"># מקור 12 - מידע OSINT שימושי נוסף על מפעיל תקשורת
-
-חיפושים פומביים שמעניקים מידע נוסף:
-
-1. LinkedIn - חיפוש של עובדים לפי current company:
-   - מספר עובדים כמות בכיר.
-   - טכנולוגיות שמצוינות ב-profiles (פלטפורמות, שפות).
-   - התקדמות קריירה - עד כמה חדש הצוות.
-
-2. GitHub - חיפוש של organization + repositories פתוחים:
-   - קוד שעשוי לחשוף APIs פנימיים.
-   - תצורות בטעות (סודות בקבצי config).
-
-3. Hunter.io / EmailHippo - אימות אם כתובת email קיימת:
-   - מאפשר לחקור את תבנית ה-email (firstname.lastname@).
-   - שימוש בפוטנציאלי ל-OSINT של עובדים.
-
-4. Wayback Machine (archive.org):
-   - גרסאות ישנות של האתר יכולות לחשוף APIs שהוסרו, endpoints ישנים.
-
-5. דיווחי אסיפות כלליות + דוחות שנתיים:
-   - התייחסות לאירועי סייבר ב-risks factors.
-   - תכניות השקעה בתשתית IT.
-
-6. מכרזי ציבור:
-   - מכרזים של משרדי ממשלה עם אפיוני תשתית.
-
-7. מסמכי משרד התקשורת (.gov.il):
-   - החלטות על רישיונות, הקצאות ספקטרום.
-   - חובות דיווח סייבר.
-
-8. WHOIS היסטורי (DomainTools / SecurityTrails):
-   - מי הייתה הבעלים של domain לאורך השנים.
-   - כתובות email לרישום.</code></pre></div></div><div class="box brief"><div class="box-title">בקצרה</div><div>סיימת לקרוא? מלא את הטבלאות מפרק העקרונות - אינוונטר, מטריצת סיכונים, שורת ממצאים. גם אם 50% - עבור לפתרון כדי לבדוק את עצמך.</div></div><div class="box ml"><div class="box-title">הפתרון המלא</div><div><p><b>הפתרון המלא לתרגיל</b>. התחל לקרוא אחרי שבנית לפחות טיוטת דו"ח משלך.</p>
+  - קידומת שנמצאת ב-TAL (Trust Anchor Location) של RIR אחר מה-upstream שלך = הגדרה לא תקינה.</code></pre></div></div><div class="box brief"><div class="box-title">בקצרה</div><div>סיימת לקרוא? מלא את הטבלאות מפרק העקרונות - אינוונטר, מטריצת סיכונים, שורת ממצאים. גם אם 50% - עבור לפתרון כדי לבדוק את עצמך.</div></div><div class="box ml"><div class="box-title">הפתרון המלא</div><div><p><b>הפתרון המלא לתרגיל</b>. התחל לקרוא אחרי שבנית לפחות טיוטת דו"ח משלך.</p>
 
 <h3>1. מפת ישויות ומידע פומבי</h3>
 <p>קבוצת בזק מורכבת מארבעה גופים עיקריים: בזק הישראלית (קווית), פלאפון (סלולר), בזק בינלאומי (ISP), ו-DBS/YES (טלוויזיה). כל אחד מהם הוא ישות משפטית נפרדת, עם ASN נפרד בחלק מהמקרים, עם domains נפרדים, וסביר להניח שמופעלת ברמת הפרדה מסוימת בתוך הקבוצה.</p>
