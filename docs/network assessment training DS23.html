@@ -1699,6 +1699,170 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 <li><b>תכנית תיקון (Remediation Plan)</b> - פעולות לפי עדיפות וזמן.</li>
 <li><b>סיכום מנהלים (Executive Summary)</b> - עמוד אחד לגורם לא טכני.</li>
 </ol>
+</div></div><div class="box ml"><div class="box-title">מילון קיצורים - כל הקיצורים שמופיעים בפרק מוסברים במקום אחד</div><div>
+<p><b>מדוע מילון כאן:</b> ההדרכה כולה מלאה בקיצורים (ATT&amp;CK, DCSync, GPO, SIEM, LDAP, SASE וכו\'). במקום לחפש כל הסבר באמצע הקריאה - כל קיצור קריטי מוסבר כאן בטבלה אחת. המילון מסודר לפי קטגוריה.</p>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">מתודולוגיות ומסגרות עבודה</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>MITRE ATT&amp;CK</b></td><td>Adversarial Tactics, Techniques &amp; Common Knowledge. מסגרת ידע חינמית של MITRE המתעדת 14 טקטיקות (Reconnaissance...Impact) ומאות טכניקות שתוקפים משתמשים בהן בפועל.</td></tr>
+<tr><td><b>Cyber Kill Chain</b></td><td>מסגרת של Lockheed Martin 2011: 7 שלבים ליניאריים של תקיפה (Recon → Weaponization → Delivery → Exploitation → Installation → C2 → Actions on Objectives).</td></tr>
+<tr><td><b>PTES</b></td><td>Penetration Testing Execution Standard - תקן בינלאומי למבנה של בדיקת חדירה (7 פאזות).</td></tr>
+<tr><td><b>NIST SP 800-30</b></td><td>תקן של NIST (National Institute of Standards and Technology, ארה"ב) להערכת סיכוני אבטחת מידע. הבסיס לרוב ה-risk assessment frameworks.</td></tr>
+<tr><td><b>OSSTMM</b></td><td>Open Source Security Testing Methodology Manual - מתודולוגיה פתוחה לבדיקות אבטחה פיזיות, אנושיות ולוגיות.</td></tr>
+<tr><td><b>OWASP</b></td><td>Open Web Application Security Project - ארגון שמפרסם סטנדרטים (OWASP Top 10, ASVS, Testing Guide).</td></tr>
+<tr><td><b>CIS</b></td><td>Center for Internet Security - מפרסם Benchmarks (hardening guides) למערכות הפעלה וענן.</td></tr>
+</tbody></table></details>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">ציוני פגיעויות וחומרה</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>CVE</b></td><td>Common Vulnerabilities and Exposures - מספור בינלאומי אחיד לפגיעויות (למשל <code>CVE-2024-23113</code>). מנוהל על ידי MITRE.</td></tr>
+<tr><td><b>CVSS</b></td><td>Common Vulnerability Scoring System - שיטה לדירוג חומרת CVE מ-0 עד 10. 0-3.9 Low, 4-6.9 Medium, 7-8.9 High, 9-10 Critical.</td></tr>
+<tr><td><b>EPSS</b></td><td>Exploit Prediction Scoring System - הסתברות (0-1) שהפגיעות תנוצל ב-30 הימים הקרובים. משלים ל-CVSS.</td></tr>
+<tr><td><b>KEV</b></td><td>Known Exploited Vulnerabilities - קטלוג של CISA לפגיעויות שידוע שמנוצלות בפועל.</td></tr>
+</tbody></table></details>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">הגנה, זיהוי, ו-SOC</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>SOC</b></td><td>Security Operations Center - צוות וטכנולוגיות שמנטרים את הארגון בזמן אמת 24/7 ומגיבים לאירועי אבטחה.</td></tr>
+<tr><td><b>CSIRT / CERT</b></td><td>Computer Security Incident Response Team / Computer Emergency Response Team - צוות תגובה לאירועי סייבר. CERT גם ישות לאומית (למשל CERT-IL).</td></tr>
+<tr><td><b>SIEM</b></td><td>Security Information and Event Management - מערכת שאוספת לוגים מכל הארגון ומריצה כללי זיהוי (Splunk, QRadar, Sentinel, Elastic).</td></tr>
+<tr><td><b>SOAR</b></td><td>Security Orchestration, Automation and Response - כלי שמאוטמט תגובה לאירועים (playbooks).</td></tr>
+<tr><td><b>EDR</b></td><td>Endpoint Detection and Response - סוכן על כל תחנת עבודה/שרת שמנטר התנהגות ומגיב (CrowdStrike, Defender, SentinelOne).</td></tr>
+<tr><td><b>XDR</b></td><td>Extended Detection and Response - EDR שהורחב גם לרשת, זהויות, ענן.</td></tr>
+<tr><td><b>MDR</b></td><td>Managed Detection and Response - שירות חיצוני שמנהל לך EDR + 24/7 SOC.</td></tr>
+<tr><td><b>NDR</b></td><td>Network Detection and Response - ניטור התנהגות ברשת (ExtraHop, Darktrace, Vectra).</td></tr>
+<tr><td><b>UEBA</b></td><td>User and Entity Behavior Analytics - ML שמזהה חריגות בהתנהגות משתמשים/מכונות.</td></tr>
+<tr><td><b>DFIR</b></td><td>Digital Forensics and Incident Response - חקירת ראיות דיגיטליות ותגובה לאירועים.</td></tr>
+<tr><td><b>WAF</b></td><td>Web Application Firewall - חומת-אש בשכבת-אפליקציה (Cloudflare, Akamai, AWS WAF, F5).</td></tr>
+<tr><td><b>IDS / IPS</b></td><td>Intrusion Detection/Prevention System - זיהוי (passive) או חסימה (active) של פעולות חשודות ברשת.</td></tr>
+<tr><td><b>HIDS / NIDS</b></td><td>Host-based / Network-based IDS.</td></tr>
+<tr><td><b>DLP</b></td><td>Data Loss Prevention - מערכת שחוסמת העברה לא מורשית של מידע רגיש.</td></tr>
+</tbody></table></details>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">ארכיטקטורת רשת ואבטחה מודרנית</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>LAN / WAN</b></td><td>Local / Wide Area Network - רשת מקומית (משרד) / רחבה (בין סניפים).</td></tr>
+<tr><td><b>VLAN</b></td><td>Virtual LAN - חלוקה לוגית של switch פיזי לכמה רשתות מבודדות (לפי tag ב-header).</td></tr>
+<tr><td><b>VRF</b></td><td>Virtual Routing and Forwarding - וריאציה של routing tables על אותו router פיזי (MPLS משתמש בזה).</td></tr>
+<tr><td><b>DMZ</b></td><td>Demilitarized Zone - אזור רשת מבודד לשרתים שחשופים לאינטרנט (web, mail).</td></tr>
+<tr><td><b>VPN</b></td><td>Virtual Private Network - חיבור מוצפן בין נקודות ברשת לא-אמינה (IPsec, SSL-VPN, WireGuard).</td></tr>
+<tr><td><b>NAT / PAT</b></td><td>Network / Port Address Translation - תרגום כתובות פנימיות ליחידה חיצונית.</td></tr>
+<tr><td><b>SASE</b></td><td>Secure Access Service Edge - מודל שמאחד SD-WAN + אבטחה בענן (Zscaler, Cato, Netskope).</td></tr>
+<tr><td><b>ZTNA</b></td><td>Zero Trust Network Access - גישה לפי זהות+קונטקסט, לא לפי IP. "Trust nobody, verify everything".</td></tr>
+<tr><td><b>SD-WAN</b></td><td>Software-Defined WAN - WAN מנוהל תוכנה עם הפניית traffic דינמית.</td></tr>
+<tr><td><b>CASB</b></td><td>Cloud Access Security Broker - gatekeeper בין user ל-SaaS (visibility, DLP, UEBA).</td></tr>
+<tr><td><b>SWG</b></td><td>Secure Web Gateway - proxy מאובטח ל-traffic אינטרנט יוצא.</td></tr>
+<tr><td><b>CSPM</b></td><td>Cloud Security Posture Management - ניטור misconfigurations בענן.</td></tr>
+<tr><td><b>CNAPP</b></td><td>Cloud Native Application Protection Platform - אבטחה מקיפה ל-cloud-native apps.</td></tr>
+</tbody></table></details>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">זהות ואימות (Identity &amp; Access)</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>IAM</b></td><td>Identity and Access Management - ניהול זהויות והרשאות (Okta, Azure AD, AWS IAM).</td></tr>
+<tr><td><b>PAM</b></td><td>Privileged Access Management - שמירה וניהול של credentials פריבילגיים (CyberArk, Delinea).</td></tr>
+<tr><td><b>SSO</b></td><td>Single Sign-On - התחברות אחת לכל המערכות.</td></tr>
+<tr><td><b>MFA / 2FA</b></td><td>Multi-Factor Authentication - אימות ביותר מגורם אחד (סיסמה + SMS/app/FIDO2).</td></tr>
+<tr><td><b>FIDO2 / WebAuthn</b></td><td>תקן לאימות ללא סיסמה עם מפתח חומרה (YubiKey) או ביומטריה.</td></tr>
+<tr><td><b>SAML</b></td><td>Security Assertion Markup Language - פרוטוקול XML ל-SSO לאפליקציות ארגוניות.</td></tr>
+<tr><td><b>OAuth 2.0</b></td><td>פרוטוקול authorization (לא authentication!) לגישת צד שלישי למשאבים (Login with Google).</td></tr>
+<tr><td><b>OIDC</b></td><td>OpenID Connect - שכבת authentication מעל OAuth 2.0.</td></tr>
+<tr><td><b>JWT</b></td><td>JSON Web Token - פורמט token מוצפן/חתום לזיהוי משתמש בין שירותים.</td></tr>
+<tr><td><b>RBAC / ABAC</b></td><td>Role / Attribute Based Access Control - הרשאה לפי תפקיד או לפי תכונה.</td></tr>
+<tr><td><b>SCIM</b></td><td>System for Cross-domain Identity Management - פרוטוקול לסנכרון זהויות בין מערכות.</td></tr>
+</tbody></table></details>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">Active Directory (AD)</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>AD</b></td><td>Active Directory - שירות הספריה המרכזי של Microsoft (ראה בלוק AD בהמשך לפרטים).</td></tr>
+<tr><td><b>DC</b></td><td>Domain Controller - השרת שמחזיק את AD ומבצע אימות. יעד עליון של כל תוקף.</td></tr>
+<tr><td><b>OU</b></td><td>Organizational Unit - תת-תיקיה בתוך דומיין לקיבוץ לוגי (מחלקה, מיקום).</td></tr>
+<tr><td><b>GPO</b></td><td>Group Policy Object - תצורה מרוכזת ש-DC דוחף לכל המחשבים.</td></tr>
+<tr><td><b>SPN</b></td><td>Service Principal Name - מזהה ייחודי של שירות ב-AD (למשל <code>MSSQLSvc/sql01:1433</code>).</td></tr>
+<tr><td><b>Kerberos</b></td><td>פרוטוקול אימות מבוסס כרטיסים - ראה פרק AD.</td></tr>
+<tr><td><b>TGT</b></td><td>Ticket Granting Ticket - "תעודת זהות יומית" שה-DC נותן למשתמש בהתחברות.</td></tr>
+<tr><td><b>TGS</b></td><td>Ticket Granting Service / Service Ticket - כרטיס לשירות ספציפי.</td></tr>
+<tr><td><b>krbtgt</b></td><td>החשבון המערכתי שהסיסמה שלו מצפינה את כל ה-TGTs. אם נגנב = Golden Ticket.</td></tr>
+<tr><td><b>LSASS</b></td><td>Local Security Authority Subsystem Service - תהליך של Windows שמנהל אימותים ומאחסן hashes/tickets בזיכרון.</td></tr>
+<tr><td><b>NTDS.dit</b></td><td>הקובץ שמכיל את מאגר הנתונים של AD (כל המשתמשים + hashes שלהם).</td></tr>
+<tr><td><b>SAM</b></td><td>Security Account Manager - מאגר local accounts של כל מחשב Windows.</td></tr>
+<tr><td><b>NTLM</b></td><td>NT LAN Manager - פרוטוקול אימות ישן של Microsoft, עדיין קיים כגיבוי ל-Kerberos.</td></tr>
+<tr><td><b>LDAP / LDAPS</b></td><td>Lightweight Directory Access Protocol (פורט 389/636) - פרוטוקול שאילתות ל-AD.</td></tr>
+<tr><td><b>SMB</b></td><td>Server Message Block (פורט 445) - פרוטוקול שיתוף קבצים של Windows.</td></tr>
+<tr><td><b>RPC</b></td><td>Remote Procedure Call - קריאת פונקציה מרחוק (בסיס להרבה שירותי Windows).</td></tr>
+<tr><td><b>AD CS</b></td><td>Active Directory Certificate Services - רכיב של AD שמנפיק תעודות דיגיטליות.</td></tr>
+<tr><td><b>ESC1-ESC15</b></td><td>15 סוגי misconfigurations ב-AD CS (מופו ב-"Certified Pre-Owned" paper 2021) שמאפשרים למשתמש רגיל להתחזות ל-Domain Admin.</td></tr>
+<tr><td><b>DCSync</b></td><td>תקיפה: התחזות ל-DC + בקשת replication כדי לקבל את כל ה-hashes של הדומיין.</td></tr>
+<tr><td><b>MS-DRSR</b></td><td>Directory Replication Service Remote Protocol - הפרוטוקול שבאמצעותו DCs מסנכרנים ביניהם (וגם מה ש-DCSync מנצל).</td></tr>
+<tr><td><b>FQDN</b></td><td>Fully Qualified Domain Name - שם מלא כולל דומיין (<code>dc01.corp.example.com</code>).</td></tr>
+</tbody></table></details>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">פרוטוקולי רשת</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>HTTP / HTTPS</b></td><td>HyperText Transfer Protocol (Secure) - פורט 80/443. פרוטוקול web בסיסי.</td></tr>
+<tr><td><b>TLS / SSL</b></td><td>Transport Layer Security (ממשיך SSL) - פרוטוקול הצפנה ל-HTTPS, SMTP, LDAPS וכו\'.</td></tr>
+<tr><td><b>SSH</b></td><td>Secure Shell (פורט 22) - התחברות מרוחקת מוצפנת ל-Linux/Unix.</td></tr>
+<tr><td><b>RDP</b></td><td>Remote Desktop Protocol (פורט 3389) - התחברות מרוחקת ל-Windows GUI.</td></tr>
+<tr><td><b>DNS</b></td><td>Domain Name System (פורט 53) - תרגום שמות (google.com) לכתובות IP.</td></tr>
+<tr><td><b>DHCP</b></td><td>Dynamic Host Configuration Protocol - שרת שמחלק כתובות IP אוטומטית ברשת.</td></tr>
+<tr><td><b>ARP</b></td><td>Address Resolution Protocol - תרגום מ-IP ל-MAC (L2).</td></tr>
+<tr><td><b>SMTP / POP3 / IMAP</b></td><td>פרוטוקולי מייל - SMTP לשליחה (25/587), POP3/IMAP לקבלה (110/143 או TLS).</td></tr>
+<tr><td><b>FTP / SFTP</b></td><td>File Transfer Protocol (20/21) / Secure FTP over SSH (22).</td></tr>
+<tr><td><b>BGP</b></td><td>Border Gateway Protocol - פרוטוקול routing בין ASNs (האינטרנט מתבסס עליו).</td></tr>
+<tr><td><b>OSPF / IS-IS</b></td><td>Open Shortest Path First / Intermediate System - IGPs לרשת פנימית.</td></tr>
+<tr><td><b>MPLS</b></td><td>Multi-Protocol Label Switching - טכנולוגיית transport ברשתות carrier.</td></tr>
+<tr><td><b>ASN</b></td><td>Autonomous System Number - מזהה ייחודי של רשת ב-BGP (בזק = AS9116).</td></tr>
+<tr><td><b>ICMP</b></td><td>Internet Control Message Protocol - ping ו-traceroute משתמשים בזה.</td></tr>
+<tr><td><b>SNMP</b></td><td>Simple Network Management Protocol (161/162) - ניטור וניהול של ציוד רשת.</td></tr>
+<tr><td><b>WiFi: WPA2/WPA3/WEP</b></td><td>Wi-Fi Protected Access versions. WEP ישן ונשבר, WPA2 סטנדרט, WPA3 חדש וחזק יותר.</td></tr>
+</tbody></table></details>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">PKI, הצפנה והאשינג</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>PKI</b></td><td>Public Key Infrastructure - תשתית לניהול תעודות דיגיטליות.</td></tr>
+<tr><td><b>CA</b></td><td>Certificate Authority - גוף שמנפיק תעודות (DigiCert, Let\'s Encrypt, גם AD CS פנימי).</td></tr>
+<tr><td><b>CSR</b></td><td>Certificate Signing Request - בקשה ל-CA לחתימת תעודה.</td></tr>
+<tr><td><b>CRL</b></td><td>Certificate Revocation List - רשימת תעודות שבוטלו.</td></tr>
+<tr><td><b>OCSP</b></td><td>Online Certificate Status Protocol - בדיקה בזמן אמת אם תעודה בוטלה.</td></tr>
+<tr><td><b>CN / SAN</b></td><td>Common Name / Subject Alternative Name - שדות בתעודה שמציינים לאיזה domain היא מיועדת.</td></tr>
+<tr><td><b>MD4 / MD5 / SHA</b></td><td>אלגוריתמי hashing. MD4/MD5 שבורים. SHA-1 שבור חלקית. SHA-256/SHA-3 חזקים.</td></tr>
+<tr><td><b>AES</b></td><td>Advanced Encryption Standard - האלגוריתם הסטנדרטי להצפנה סימטרית (128/256 bits).</td></tr>
+<tr><td><b>RC4</b></td><td>אלגוריתם סימטרי ישן, שבור, לא בשימוש בהצפנה חדשה (עדיין משמש ב-Kerberos legacy).</td></tr>
+<tr><td><b>RSA / ECDSA / Ed25519</b></td><td>אלגוריתמי הצפנה אסימטריים (public-private key).</td></tr>
+<tr><td><b>HMAC</b></td><td>Hash-based Message Authentication Code - חותמת שמוכיחה גם תוכן וגם מקור.</td></tr>
+<tr><td><b>HSM</b></td><td>Hardware Security Module - מכשיר חומרה לשמירת מפתחות הצפנה (יקר אבל מאובטח).</td></tr>
+</tbody></table></details>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-level);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">Threat Intelligence ותקיפה</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>APT</b></td><td>Advanced Persistent Threat - קבוצות תקיפה מתוחכמות וממומנות מדינתית (APT28, APT29, Lazarus).</td></tr>
+<tr><td><b>TTP</b></td><td>Tactics, Techniques and Procedures - ההתנהגות של תוקף ברמות ההיררכיה של ATT&amp;CK.</td></tr>
+<tr><td><b>IOC</b></td><td>Indicator of Compromise - ערך קונקרטי (IP, hash, domain) המעיד על תקיפה.</td></tr>
+<tr><td><b>IOA</b></td><td>Indicator of Attack - אינדיקטור התנהגותי (לא ערך קונקרטי).</td></tr>
+<tr><td><b>STIX / TAXII</b></td><td>Structured Threat Information Expression / Trusted Automated Exchange - סטנדרטים לשיתוף threat intel בין ארגונים.</td></tr>
+<tr><td><b>MISP</b></td><td>Malware Information Sharing Platform - פלטפורמה open source ל-threat intel sharing.</td></tr>
+<tr><td><b>OSINT</b></td><td>Open Source Intelligence - איסוף מידע ממקורות פתוחים.</td></tr>
+<tr><td><b>C2</b></td><td>Command and Control - ערוץ התקשורת של התוקף עם ה-malware ביעד.</td></tr>
+<tr><td><b>RAT</b></td><td>Remote Access Trojan - סוג malware שנותן שליטה מלאה לתוקף.</td></tr>
+<tr><td><b>ROE</b></td><td>Rules of Engagement - הסכם כתוב בין Red Team לארגון, מגדיר מה מותר ומה לא.</td></tr>
+<tr><td><b>NDA</b></td><td>Non-Disclosure Agreement - הסכם סודיות.</td></tr>
+<tr><td><b>SAST / DAST / IAST</b></td><td>Static / Dynamic / Interactive Application Security Testing - שיטות לבדיקת קוד.</td></tr>
+<tr><td><b>SCA</b></td><td>Software Composition Analysis - ניתוח ספריות צד שלישי (Snyk, Checkmarx SCA).</td></tr>
+<tr><td><b>SBOM</b></td><td>Software Bill of Materials - רשימה מלאה של רכיבים ב-software.</td></tr>
+</tbody></table></details>
+
+<details style="margin:10px 0;" open=""><summary style="cursor:pointer;background:var(--accent-light);color:var(--accent);padding:8px 12px;border-radius:6px;font-weight:700;">רגולציה וציות (Compliance)</summary>
+<table class="meta-table"><thead><tr><th style="width:140px;">קיצור</th><th>מלא + הסבר</th></tr></thead><tbody>
+<tr><td><b>GDPR</b></td><td>General Data Protection Regulation - רגולציית פרטיות של האיחוד האירופי (2018).</td></tr>
+<tr><td><b>ISO 27001</b></td><td>תקן בינלאומי למערכת ניהול אבטחת מידע (ISMS).</td></tr>
+<tr><td><b>PCI DSS</b></td><td>Payment Card Industry Data Security Standard - חובה לכל מי שמעבד נתוני אשראי.</td></tr>
+<tr><td><b>SOC 2</b></td><td>תקן ביקורת של AICPA לבדיקת controls של ספקי שירות.</td></tr>
+<tr><td><b>HIPAA</b></td><td>Health Insurance Portability and Accountability Act - רגולציה אמריקאית לנתוני בריאות.</td></tr>
+<tr><td><b>חוק הגנת הפרטיות</b></td><td>החוק הישראלי, מקביל ל-GDPR (תיקון 13 אושר 2024, נכנס לתוקף 2025).</td></tr>
+<tr><td><b>CISA</b></td><td>Cybersecurity and Infrastructure Security Agency - סוכנות הסייבר של ארה"ב.</td></tr>
+<tr><td><b>CERT-IL</b></td><td>הצוות הלאומי לתגובה לאירועי סייבר בישראל (מערך הסייבר הלאומי).</td></tr>
+</tbody></table></details>
+
+<p style="margin-top:14px;background:#F0FDF4;border-right:3px solid #166534;padding:10px 14px;border-radius:4px;font-size:13px;"><b>טיפ לראיון:</b> אם מראיין משתמש בקיצור שאתה לא בטוח בו - <b>תעצור ותשאל</b>. "ציינת X - אתה מתכוון ל-Y או ל-Z?" מראה בגרות מקצועית, לא חולשה. תוקפים אמיתיים לעולם לא ינחשו - הם מאמתים לפני שהם מניחים.</p>
 </div></div><div class="box ml"><div class="box-title">העקרונות המרכזיים</div><div><p>העקרונות מסודרים לפי שלבי העבודה - מהרגע שקיבלת את החומר ועד שהדו"ח מוגש.</p>
 
 <h3>שלב א - הכנה (15 דקות ראשונות)</h3>
