@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Render the CV Interview Gold Deck HTML from cv_interview_data.py.
 
-Output: docs/cv interview guide DS23.html (DS23 style, Hebrew RTL).
-80 curated questions across 8 chapters, each with deep answer,
-distractor reasons, gotchas, follow-ups, project references.
+Matches the exact format of the psychometric guide: timer in topbar,
+results page with per-chapter / per-difficulty breakdown, finish/reset
+buttons, practice vs simulation modes.
+
+Output: docs/cv interview guide DS23.html
 """
 from __future__ import annotations
 
@@ -32,7 +34,6 @@ def esc(s: str) -> str:
 
 
 def fmt_multiline(s: str) -> str:
-    """Convert a Hebrew explanation with markdown-ish hints to HTML."""
     if not s:
         return ""
     parts = []
@@ -59,10 +60,8 @@ def fmt_multiline(s: str) -> str:
             parts.append("<p>" + bold_fmt(line) + "</p>")
         else:
             parts.append("<br>")
-    # Close any unclosed code block (shouldn't happen)
     if in_code and code_lines:
         parts.append('<pre class="code">' + esc("\n".join(code_lines)) + "</pre>")
-    # Wrap consecutive <li> in <ul>
     joined = []
     in_list = False
     for p in parts:
@@ -82,16 +81,13 @@ def fmt_multiline(s: str) -> str:
 
 
 def bold_fmt(s: str) -> str:
-    """Inline markdown: **bold**, `code`, newline handling."""
     out = esc(s)
-    # **bold**
     while "**" in out:
         i = out.find("**")
         j = out.find("**", i + 2)
         if j == -1:
             break
         out = out[:i] + "<strong>" + out[i + 2:j] + "</strong>" + out[j + 2:]
-    # `code`
     while "`" in out:
         i = out.find("`")
         j = out.find("`", i + 1)
@@ -103,8 +99,9 @@ def bold_fmt(s: str) -> str:
 
 def slide_html(q: Q, idx: int) -> str:
     diff_class = DIFF_CLASS[q.difficulty]
+    chapter_idx = CHAPTERS.index(q.chapter)
     project_chip = (
-        f'<span class="chip project" title="פרויקטים">{esc(q.project)}</span>'
+        f'<span class="chip project">פרויקט: {esc(q.project)}</span>'
         if q.project else ""
     )
     opts_html = []
@@ -129,15 +126,14 @@ def slide_html(q: Q, idx: int) -> str:
         )
     solution = "".join(sol_parts)
 
-    chapter_idx = CHAPTERS.index(q.chapter)
     return (
         f'<section class="slide" data-idx="{idx}" data-chapter="{chapter_idx}" '
         f'data-correct="{q.correct}" data-qid="{esc(q.qid)}" '
         f'data-difficulty="{q.difficulty}">'
-        f'<div class="layer-context"><span class="layer-name">{esc(q.chapter)}</span></div>'
+        f'<div class="layer-context"><span class="layer-name">{esc(q.chapter)}</span> · שאלה {idx + 1}</div>'
         f'<div class="entry-head"><h2>{esc(q.title)}</h2><span class="qid">{esc(q.qid)}</span></div>'
         f'<div class="meta-row">'
-        f'<span class="chip diff-{diff_class}">רמה: {esc(DIFF_LABEL[q.difficulty])}</span>'
+        f'<span class="chip {diff_class}">רמה: {esc(DIFF_LABEL[q.difficulty])}</span>'
         f'{project_chip}'
         f'</div>'
         f'<div class="question-prompt">{bold_fmt(q.prompt)}</div>'
@@ -145,21 +141,23 @@ def slide_html(q: Q, idx: int) -> str:
         f'<div class="q-actions">'
         f'<button class="mark-btn" data-action="mark">⚑ סמן לחזרה</button>'
         f'<button data-action="clear">נקה בחירה</button>'
-        f'<button data-action="reveal">חשוף פתרון</button>'
         f'</div>'
-        f'<details class="solution"><summary>פתרון מלא</summary>'
+        f'<details class="solution"><summary>הצג פתרון מלא</summary>'
         f'<div class="sol-body">{solution}</div>'
         f'</details>'
         f'</section>'
     )
 
 
+# CSS and JS mirror the psychometric guide exactly, with additions for
+# solution panels, code blocks, project chips.
+
 CSS = r"""
 :root {
   --bg: #FAFAFA; --fg: #111827; --muted: #6B7280;
-  --accent: #0F5C4F; --accent-light: #D1FAE5; --green: #1B5E20;
+  --accent: #0D4D7A; --accent-light: #DBEAFE; --green: #1B5E20;
   --purple: #5B21B6; --warm: #F59E0B;
-  --correct-bg: #DCFCE7; --wrong-bg: #FECACA;
+  --brief-bg: #F5F5F5; --correct-bg: #DCFCE7; --wrong-bg: #FECACA;
   --mark-bg: #FEF3C7;
   --border: #E5E7EB;
   --code-bg: #1E293B; --code-fg: #F1F5F9;
@@ -174,7 +172,7 @@ html, body {
 }
 header.topbar {
   position: fixed; top: 0; right: 0; left: 0; height: 56px;
-  background: linear-gradient(to left, var(--accent), #065F46);
+  background: linear-gradient(to left, var(--accent), #1565C0);
   color: white; display: flex; align-items: center; padding: 0 18px;
   z-index: 10; box-shadow: 0 1px 4px rgba(0,0,0,0.1); gap: 10px;
 }
@@ -182,16 +180,22 @@ header.topbar {
   font-size: 22px; padding: 6px 14px; border-radius: 6px; cursor: pointer; }
 .topbar .menu-btn:hover { background: rgba(255,255,255,0.3); }
 .topbar .title { font-size: 16px; font-weight: 700; flex: 1; }
+.topbar .timer { font-family: Consolas, monospace; font-size: 15px; opacity: 0.95; }
 .topbar .counter { font-size: 13px; opacity: 0.9; direction: ltr; }
 
 .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 20; display: none; }
 .drawer-backdrop.open { display: block; }
-aside.drawer { position: fixed; top: 0; right: -420px; width: 400px; height: 100vh;
+aside.drawer {
+  position: fixed; top: 0; right: -420px; width: 400px; height: 100vh;
   background: white; box-shadow: -2px 0 10px rgba(0,0,0,0.15);
-  z-index: 30; transition: right .25s ease; display: flex; flex-direction: column; }
+  z-index: 30; transition: right .25s ease;
+  display: flex; flex-direction: column;
+}
 aside.drawer.open { right: 0; }
-aside.drawer .drawer-head { padding: 14px 18px; background: var(--accent); color: white;
-  display: flex; align-items: center; justify-content: space-between; }
+aside.drawer .drawer-head {
+  padding: 14px 18px; background: var(--accent); color: white;
+  display: flex; align-items: center; justify-content: space-between;
+}
 aside.drawer .drawer-head h2 { font-size: 16px; margin: 0; }
 aside.drawer .close-btn { background: none; color: white; border: none; font-size: 22px; cursor: pointer; }
 aside.drawer .drawer-body { flex: 1; overflow-y: auto; padding: 12px 16px; }
@@ -199,22 +203,28 @@ aside.drawer .drawer-body { flex: 1; overflow-y: auto; padding: 12px 16px; }
 .mode-switch label { display: block; padding: 6px 4px; font-size: 14px; cursor: pointer; }
 .section-progress { margin: 10px 0; font-size: 13px; color: var(--muted); }
 aside.drawer details { margin-bottom: 6px; }
-aside.drawer summary { cursor: pointer; padding: 6px 4px; font-weight: 600; color: var(--accent);
-  font-size: 14px; border-radius: 4px; }
+aside.drawer summary { cursor: pointer; padding: 6px 4px; font-weight: 600; color: var(--accent); font-size: 14px; border-radius: 4px; }
 aside.drawer ul { list-style: none; padding: 0; margin: 0; }
-aside.drawer a { display: block; padding: 5px 8px; font-size: 13px; color: var(--fg);
-  text-decoration: none; border-radius: 4px; }
+aside.drawer a {
+  display: block; padding: 5px 8px; font-size: 13px; color: var(--fg);
+  text-decoration: none; border-radius: 4px;
+}
 aside.drawer a:hover { background: var(--accent-light); color: var(--accent); }
 aside.drawer a.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
 aside.drawer a.answered::before { content: "✓ "; color: var(--green); font-weight: 700; }
 aside.drawer a.marked::after { content: " ⚑"; color: var(--warm); }
 .drawer-actions { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
-.drawer-actions button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border);
-  background: white; color: var(--fg); cursor: pointer; font-size: 14px; font-family: inherit; }
+.drawer-actions button {
+  padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border);
+  background: white; color: var(--fg); cursor: pointer; font-size: 14px; font-family: inherit;
+}
 .drawer-actions .danger { background: var(--accent); color: white; border: none; font-weight: 700; }
+.drawer-actions .danger:hover { background: #0a3a5e; }
 
-.slides-area { position: fixed; top: 56px; bottom: 76px; right: 0; left: 0;
-  overflow-y: auto; padding: 24px 32px; background: var(--bg); }
+.slides-area {
+  position: fixed; top: 56px; bottom: 76px; right: 0; left: 0;
+  overflow-y: auto; padding: 24px 32px; background: var(--bg);
+}
 @media (max-width: 720px) { .slides-area { padding: 14px 10px; } }
 .slide { display: none; max-width: 980px; margin: 0 auto; }
 .slide.active { display: block; animation: fadeIn .2s ease; }
@@ -229,20 +239,24 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--warm); }
 
 .meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12px; }
 .meta-row .chip { padding: 3px 10px; border-radius: 12px; background: var(--accent-light); color: var(--accent); font-weight: 600; }
-.meta-row .chip.diff-basic { background: #FEF9C3; color: #854D0E; }
-.meta-row .chip.diff-medium { background: #FED7AA; color: #9A3412; }
-.meta-row .chip.diff-advanced { background: #FECACA; color: #991B1B; }
+.meta-row .chip.basic { background: #FEF9C3; color: #854D0E; }
+.meta-row .chip.medium { background: #FED7AA; color: #9A3412; }
+.meta-row .chip.advanced { background: #FECACA; color: #991B1B; }
 .meta-row .chip.project { background: #EDE9FE; color: #5B21B6; }
 
-.question-prompt { background: white; padding: 14px 18px; border-right: 4px solid var(--accent);
-  border-radius: 6px; margin-bottom: 14px; font-size: 16px; line-height: 1.7; }
+.question-prompt {
+  background: white; padding: 14px 18px; border-right: 4px solid var(--accent);
+  border-radius: 6px; margin-bottom: 14px; font-size: 16px; line-height: 1.7;
+}
 .question-prompt code { background: #F3F4F6; padding: 1px 6px; border-radius: 3px; direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 14px; }
 .question-prompt strong { color: var(--accent); }
 
 .options-grid { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
-.option { padding: 12px 14px; border: 2px solid var(--border); border-radius: 8px;
-  cursor: pointer; background: white; display: flex; align-items: flex-start; gap: 10px;
-  transition: background .15s, border-color .15s; }
+.option {
+  padding: 12px 14px; border: 2px solid var(--border); border-radius: 8px;
+  cursor: pointer; background: white; display: flex; align-items: flex-start;
+  gap: 10px; min-height: 44px; transition: background .15s, border-color .15s;
+}
 .option:hover { border-color: var(--accent); background: #F9FAFB; }
 .option .opt-label { font-size: 15px; font-weight: 700; color: var(--accent); min-width: 22px;
   background: var(--accent-light); border-radius: 50%;
@@ -257,8 +271,10 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--warm); }
 .option.wrong { border-color: #B91C1C; background: var(--wrong-bg); }
 
 .q-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-.q-actions button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border);
-  background: white; color: var(--fg); cursor: pointer; font-size: 13px; font-family: inherit; }
+.q-actions button {
+  padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border);
+  background: white; color: var(--fg); cursor: pointer; font-size: 13px; font-family: inherit;
+}
 .q-actions .mark-btn.active { background: var(--mark-bg); border-color: var(--warm); color: #92400E; }
 .q-actions button:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
 
@@ -282,27 +298,60 @@ pre.code { background: var(--code-bg); color: var(--code-fg); padding: 14px 18px
   overflow-x: auto; direction: ltr; text-align: left; font-family: Consolas, "Cascadia Code", monospace;
   font-size: 13px; line-height: 1.5; margin: 8px 0; white-space: pre; }
 
-footer.bottomnav { position: fixed; bottom: 0; right: 0; left: 0; height: 76px;
+footer.bottomnav {
+  position: fixed; bottom: 0; right: 0; left: 0; height: 76px;
   background: white; border-top: 1px solid var(--border);
   display: flex; align-items: center; padding: 0 18px;
-  box-shadow: 0 -2px 6px rgba(0,0,0,0.04); z-index: 10; gap: 14px; }
-.nav-arrow { background: var(--accent); color: white; border: none;
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.04); z-index: 10; gap: 14px;
+}
+.nav-arrow {
+  background: var(--accent); color: white; border: none;
   padding: 9px 18px; border-radius: 6px; cursor: pointer;
-  font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+}
 .nav-arrow:disabled { background: var(--border); color: var(--muted); cursor: default; }
-.dots { flex: 1; display: flex; gap: 6px; justify-content: center; align-items: center;
-  flex-wrap: wrap; max-height: 60px; overflow-y: auto; }
-.dot { background: var(--border); color: var(--muted); border: none;
+.dots {
+  flex: 1; display: flex; gap: 6px; justify-content: center; align-items: center;
+  flex-wrap: wrap; max-height: 60px; overflow-y: auto;
+}
+.dot {
+  background: var(--border); color: var(--muted); border: none;
   min-width: 26px; height: 24px; padding: 0 6px; border-radius: 12px;
-  cursor: pointer; font-size: 10px; font-weight: 600; }
+  cursor: pointer; font-size: 10px; font-weight: 600;
+}
 .dot.active { background: var(--accent); color: white; }
 .dot.answered { background: var(--green); color: white; }
 .dot.marked { background: var(--warm); color: white; }
 .dot.correct { background: var(--green); color: white; }
 .dot.wrong { background: #B91C1C; color: white; }
 
-@media (max-width: 720px) { .topbar .title { font-size: 14px; } .topbar .counter { display: none; }
-  .entry-head h2 { font-size: 18px; } .question-prompt { font-size: 14px; } }
+@media (max-width: 720px) {
+  .topbar .title { font-size: 14px; }
+  .topbar .counter { display: none; }
+  .entry-head h2 { font-size: 18px; }
+  .question-prompt { font-size: 14px; }
+}
+
+/* Results page (mirror psychometric) */
+.results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+.result-card {
+  padding: 14px 16px; background: white; border: 1px solid var(--border); border-radius: 8px;
+}
+.result-card .big { font-size: 28px; font-weight: 700; color: var(--accent); }
+.result-card .label { font-size: 13px; color: var(--muted); }
+.result-breakdown { margin-top: 16px; }
+.result-breakdown h3 { font-size: 16px; color: var(--accent); margin: 10px 0 4px; }
+.result-breakdown .row { display: flex; justify-content: space-between; padding: 4px 0;
+  font-size: 14px; border-bottom: 1px dashed var(--border); }
+
+@media print {
+  header.topbar, footer.bottomnav, aside.drawer, .drawer-backdrop,
+  .q-actions, .solution > summary { display: none !important; }
+  .slides-area { position: static; height: auto; overflow: visible; padding: 20px 10px; }
+  .slide { display: block !important; page-break-after: always; }
+  .solution[open] .sol-body { display: block; }
+  .solution { page-break-inside: avoid; }
+}
 
 /* No-JS fallback */
 html, body { overflow: auto; height: auto; min-height: 100vh; }
@@ -314,16 +363,6 @@ html.js-enabled .slides-area { position: fixed; inset: 56px 0 76px; height: auto
 html.js-enabled .slide { display: none; padding-bottom: 0; border-bottom: none; margin-bottom: 0; }
 html.js-enabled .slide.active { display: block; }
 html.js-enabled header.topbar, html.js-enabled footer.bottomnav { display: flex; }
-
-/* Print */
-@media print {
-  header.topbar, footer.bottomnav, aside.drawer, .drawer-backdrop,
-  .q-actions, .solution > summary { display: none !important; }
-  .slides-area { position: static; height: auto; overflow: visible; padding: 20px 10px; }
-  .slide { display: block !important; page-break-after: always; }
-  .solution[open] .sol-body { display: block; }
-  .solution { page-break-inside: avoid; }
-}
 """
 
 
@@ -333,19 +372,26 @@ JS = r"""
   document.documentElement.classList.add('js-enabled');
 
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  var totalQ = slides.length;
+  var totalQ = slides.filter(function(s) { return s.dataset.chapter !== 'results'; }).length;
   var state = {
     current: 0,
     answers: new Array(totalQ).fill(null),
     marked: new Array(totalQ).fill(false),
-    mode: 'practice'
+    mode: 'practice',
+    timerStart: Date.now(),
+    finished: false
   };
 
   function qs(sel, root) { return (root || document).querySelector(sel); }
   function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
   function saveState() {
-    try { localStorage.setItem('ds23-cv-interview', JSON.stringify(state)); } catch (e) {}
+    try {
+      localStorage.setItem('ds23-cv-interview', JSON.stringify({
+        answers: state.answers, marked: state.marked, mode: state.mode,
+        timerStart: state.timerStart, finished: state.finished
+      }));
+    } catch (e) {}
   }
   function loadState() {
     try {
@@ -356,6 +402,8 @@ JS = r"""
         state.answers = s.answers;
         state.marked = s.marked || state.marked;
         state.mode = s.mode || 'practice';
+        state.timerStart = s.timerStart || Date.now();
+        state.finished = !!s.finished;
       }
     } catch (e) {}
   }
@@ -369,10 +417,18 @@ JS = r"""
     renderTopbar();
     renderDrawerToc();
     document.getElementById('slidesArea').scrollTop = 0;
+    if (i === slides.length - 1 && slides[i].dataset.chapter === 'results') {
+      renderResults();
+    }
   }
 
   function renderTopbar() {
-    qs('#counter').textContent = (state.current + 1) + ' / ' + totalQ;
+    var cur = state.current;
+    if (slides[cur].dataset.chapter === 'results') {
+      qs('#counter').textContent = 'תוצאות';
+    } else {
+      qs('#counter').textContent = (cur + 1) + ' / ' + totalQ;
+    }
   }
 
   function renderDots() {
@@ -381,16 +437,18 @@ JS = r"""
     for (var i = 0; i < slides.length; i++) {
       var d = document.createElement('button');
       d.className = 'dot';
-      d.textContent = i + 1;
+      d.textContent = (slides[i].dataset.chapter === 'results') ? 'ת' : (i + 1);
       if (i === state.current) d.classList.add('active');
-      if (state.marked[i]) d.classList.add('marked');
-      if (state.answers[i] !== null) {
-        if (state.mode === 'practice') {
-          var correct = parseInt(slides[i].dataset.correct, 10);
-          if (state.answers[i] === correct) d.classList.add('correct');
-          else d.classList.add('wrong');
-        } else {
-          d.classList.add('answered');
+      if (i < totalQ) {
+        if (state.marked[i]) d.classList.add('marked');
+        if (state.answers[i] !== null) {
+          if (state.finished || state.mode === 'practice') {
+            var correct = parseInt(slides[i].dataset.correct, 10);
+            if (state.answers[i] === correct) d.classList.add('correct');
+            else d.classList.add('wrong');
+          } else {
+            d.classList.add('answered');
+          }
         }
       }
       (function(k) { d.addEventListener('click', function() { go(k); }); })(i);
@@ -398,33 +456,37 @@ JS = r"""
     }
   }
 
+  var CHAPTER_NAMES = __CHAPTER_NAMES__;
+
   function renderDrawerToc() {
     var toc = qs('#drawerToc');
     toc.innerHTML = '';
     var groups = {};
     slides.forEach(function(s, idx) {
+      if (s.dataset.chapter === 'results') return;
       var ch = s.dataset.chapter;
       if (!groups[ch]) groups[ch] = [];
       groups[ch].push({ idx: idx, title: s.querySelector('h2').textContent, qid: s.dataset.qid });
     });
-    var chapterNames = __CHAPTER_NAMES__;
     Object.keys(groups).forEach(function(k) {
       var det = document.createElement('details');
       det.open = (groups[k][0].idx <= state.current && state.current <= groups[k][groups[k].length-1].idx);
       var sum = document.createElement('summary');
-      sum.textContent = chapterNames[parseInt(k, 10)] + ' (' + groups[k].length + ')';
+      sum.textContent = CHAPTER_NAMES[parseInt(k, 10)] + ' (' + groups[k].length + ')';
       det.appendChild(sum);
       var ul = document.createElement('ul');
       groups[k].forEach(function(item) {
         var li = document.createElement('li');
         var a = document.createElement('a');
-        a.textContent = (item.idx + 1) + '. ' + item.title.slice(0, 50);
+        a.textContent = (item.idx + 1) + '. ' + item.title;
         a.href = '#';
         a.title = item.title;
         if (state.answers[item.idx] !== null) a.classList.add('answered');
         if (state.marked[item.idx]) a.classList.add('marked');
         if (item.idx === state.current) a.classList.add('active');
-        a.addEventListener('click', function(e) { e.preventDefault(); closeDrawer(); go(item.idx); });
+        a.addEventListener('click', function(e) {
+          e.preventDefault(); closeDrawer(); go(item.idx);
+        });
         li.appendChild(a);
         ul.appendChild(li);
       });
@@ -436,7 +498,23 @@ JS = r"""
     sp.textContent = 'ענית על ' + answered + ' מתוך ' + totalQ + ' שאלות';
   }
 
+  function formatTime(ms) {
+    var total = Math.floor(ms / 1000);
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    var pad = function(n) { return (n < 10 ? '0' : '') + n; };
+    if (h > 0) return pad(h) + ':' + pad(m) + ':' + pad(s);
+    return pad(m) + ':' + pad(s);
+  }
+  setInterval(function() {
+    if (state.finished) return;
+    var elapsed = Date.now() - state.timerStart;
+    qs('#timer').textContent = formatTime(elapsed);
+  }, 500);
+
   slides.forEach(function(slide, idx) {
+    if (slide.dataset.chapter === 'results') return;
     qsa('.option', slide).forEach(function(opt, oi) {
       function select() {
         state.answers[idx] = oi;
@@ -468,18 +546,12 @@ JS = r"""
         renderDrawerToc();
       });
     });
-    qsa('[data-action="reveal"]', slide).forEach(function(b) {
-      b.addEventListener('click', function() {
-        var details = slide.querySelector('details.solution');
-        if (details) details.open = !details.open;
-      });
-    });
   });
 
   function updateSlideFeedback(slide, idx) {
     var sel = state.answers[idx];
     var correct = parseInt(slide.dataset.correct, 10);
-    var showFeedback = state.mode === 'practice';
+    var showFeedback = state.finished || state.mode === 'practice';
     qsa('.option', slide).forEach(function(opt, oi) {
       opt.classList.remove('selected', 'correct', 'wrong');
       if (oi === sel) opt.classList.add('selected');
@@ -492,7 +564,10 @@ JS = r"""
     if (mb) mb.classList.toggle('active', state.marked[idx]);
   }
 
-  slides.forEach(function(slide, idx) { updateSlideFeedback(slide, idx); });
+  slides.forEach(function(slide, idx) {
+    if (slide.dataset.chapter === 'results') return;
+    updateSlideFeedback(slide, idx);
+  });
 
   qs('#prevBtn').addEventListener('click', function() { go(state.current - 1); });
   qs('#nextBtn').addEventListener('click', function() { go(state.current + 1); });
@@ -506,9 +581,6 @@ JS = r"""
       var opts = qsa('.option', slides[state.current]);
       var oi = parseInt(e.key, 10) - 1;
       if (opts[oi]) opts[oi].click();
-    } else if (e.key === 'r') {
-      var b = qs('[data-action="reveal"]', slides[state.current]);
-      if (b) b.click();
     }
   });
 
@@ -523,21 +595,97 @@ JS = r"""
     r.addEventListener('change', function() {
       state.mode = r.value;
       saveState();
-      slides.forEach(function(s, i) { updateSlideFeedback(s, i); });
+      slides.forEach(function(s, i) {
+        if (s.dataset.chapter === 'results') return;
+        updateSlideFeedback(s, i);
+      });
       renderDots();
     });
+  });
+
+  qs('#finishBtn').addEventListener('click', function() {
+    state.finished = true;
+    saveState();
+    slides.forEach(function(s, i) {
+      if (s.dataset.chapter === 'results') return;
+      updateSlideFeedback(s, i);
+    });
+    go(slides.length - 1);
   });
 
   qs('#resetBtn').addEventListener('click', function() {
     if (!confirm('לאפס את כל הבחירות וההתקדמות?')) return;
     state.answers = new Array(totalQ).fill(null);
     state.marked = new Array(totalQ).fill(false);
+    state.finished = false;
+    state.timerStart = Date.now();
     saveState();
-    slides.forEach(function(s, i) { updateSlideFeedback(s, i); });
-    renderDots(); renderDrawerToc(); closeDrawer(); go(0);
+    slides.forEach(function(s, i) {
+      if (s.dataset.chapter === 'results') return;
+      updateSlideFeedback(s, i);
+    });
+    renderDots();
+    renderDrawerToc();
+    closeDrawer();
+    go(0);
   });
 
-  go(0); renderDots(); renderDrawerToc(); renderTopbar();
+  function renderResults() {
+    var body = qs('#resultsBody');
+    var total = totalQ;
+    var answered = 0, correct = 0;
+    var byChapter = {};
+    var byDiff = {};
+    slides.forEach(function(s, i) {
+      if (s.dataset.chapter === 'results') return;
+      var ans = state.answers[i];
+      var right = parseInt(s.dataset.correct, 10);
+      var ch = s.dataset.chapter;
+      var diff = s.dataset.difficulty;
+      byChapter[ch] = byChapter[ch] || { total: 0, correct: 0 };
+      byDiff[diff] = byDiff[diff] || { total: 0, correct: 0 };
+      byChapter[ch].total++;
+      byDiff[diff].total++;
+      if (ans !== null) {
+        answered++;
+        if (ans === right) {
+          correct++;
+          byChapter[ch].correct++;
+          byDiff[diff].correct++;
+        }
+      }
+    });
+    var scorePct = Math.round(correct / total * 100);
+    var answeredPct = Math.round(answered / total * 100);
+    var elapsed = Date.now() - state.timerStart;
+    var html = '';
+    html += '<div class="results-grid">';
+    html += '<div class="result-card"><div class="big">' + correct + ' / ' + total + '</div><div class="label">תשובות נכונות</div></div>';
+    html += '<div class="result-card"><div class="big">' + scorePct + '%</div><div class="label">ציון כללי</div></div>';
+    html += '<div class="result-card"><div class="big">' + answered + ' / ' + total + '</div><div class="label">נענו (' + answeredPct + '%)</div></div>';
+    html += '<div class="result-card"><div class="big">' + formatTime(elapsed) + '</div><div class="label">זמן כולל</div></div>';
+    html += '</div>';
+    html += '<div class="result-breakdown"><h3>פילוח לפי פרק</h3>';
+    Object.keys(byChapter).forEach(function(k) {
+      var d = byChapter[k];
+      html += '<div class="row"><span>' + CHAPTER_NAMES[parseInt(k, 10)] + '</span><span>' + d.correct + ' / ' + d.total + ' (' + Math.round(d.correct / d.total * 100) + '%)</span></div>';
+    });
+    html += '</div>';
+    html += '<div class="result-breakdown"><h3>פילוח לפי רמת קושי</h3>';
+    ['בסיסי','בינוני','מתקדם'].forEach(function(k) {
+      var d = byDiff[k];
+      if (!d) return;
+      html += '<div class="row"><span>' + k + '</span><span>' + d.correct + ' / ' + d.total + ' (' + Math.round(d.correct / d.total * 100) + '%)</span></div>';
+    });
+    html += '</div>';
+    html += '<p style="margin-top:16px;color:var(--muted);font-size:13px">הערה: המבחן הוא כלי הכנה — לא תחליף לראיון אמיתי. השתמש בפילוח לזיהוי תחומים שדורשים חיזוק.</p>';
+    body.innerHTML = html;
+  }
+
+  go(0);
+  renderDots();
+  renderDrawerToc();
+  renderTopbar();
 })();
 """
 
@@ -547,7 +695,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#0F5C4F" />
+<meta name="theme-color" content="#0D4D7A" />
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ראיון CV">
@@ -564,6 +712,7 @@ __CSS__
 <header class="topbar">
   <button class="menu-btn" id="drawerBtn" aria-label="תפריט">☰</button>
   <div class="title">מבחן הכנה לראיון CV — YOLO, מדדים, פרויקטים</div>
+  <div class="timer" id="timer" aria-live="polite">00:00</div>
   <div class="counter" id="counter"></div>
 </header>
 
@@ -576,11 +725,12 @@ __CSS__
   <div class="drawer-body">
     <div class="mode-switch">
       <label><input type="radio" name="mode" value="practice" checked> מצב תרגול (עם משוב מיידי)</label>
-      <label><input type="radio" name="mode" value="sim"> מצב סימולציה (בלי משוב)</label>
+      <label><input type="radio" name="mode" value="sim"> מצב סימולציה (עם טיימר)</label>
     </div>
     <div class="section-progress" id="sectionProgress"></div>
     <nav id="drawerToc"></nav>
     <div class="drawer-actions">
+      <button id="finishBtn" class="danger">סיום וקבלת ציון</button>
       <button id="resetBtn">איפוס מלא</button>
     </div>
   </div>
@@ -588,15 +738,20 @@ __CSS__
 
 <main class="slides-area" id="slidesArea">
 __SLIDES__
+<section class="slide" data-idx="__N__" data-chapter="results">
+  <div class="layer-context"><span class="layer-name">תוצאות</span></div>
+  <div class="entry-head"><h2>סיכום ביצועים</h2></div>
+  <div id="resultsBody"></div>
+</section>
 </main>
 
 <footer class="bottomnav">
-  <button class="nav-arrow" id="prevBtn">
+  <button class="nav-arrow" id="prevBtn" aria-label="שאלה קודמת">
     <svg viewBox="0 0 24 24" width="14" height="14"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     הקודמת
   </button>
   <div class="dots" id="dots"></div>
-  <button class="nav-arrow" id="nextBtn">
+  <button class="nav-arrow" id="nextBtn" aria-label="שאלה הבאה">
     הבאה
     <svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
@@ -617,6 +772,7 @@ def main() -> int:
     content = content.replace("__CSS__", CSS)
     content = content.replace("__SLIDES__", "\n".join(slides))
     content = content.replace("__JS__", JS.replace("__CHAPTER_NAMES__", chapter_names_js))
+    content = content.replace("__N__", str(len(BANK)))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(content, encoding="utf-8")
     # Validate
