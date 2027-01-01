@@ -4,7 +4,7 @@ A collection of interactive Hebrew study guides for Data Science, Machine Learni
 
 ## Live site
 
-**[https://projgsithub.github.io/ds23-guides-/](https://projgsithub.github.io/ds23-guides-/)**
+**[https://orarr2.github.io/ds23-guides-/](https://orarr2.github.io/ds23-guides-/)**
 
 Mobile friendly. Works fully offline once loaded. The interface and all content are in Hebrew (RTL).
 
