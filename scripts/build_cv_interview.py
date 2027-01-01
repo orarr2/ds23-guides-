@@ -181,6 +181,11 @@ header.topbar {
 .topbar .menu-btn:hover { background: rgba(255,255,255,0.3); }
 .topbar .title { font-size: 16px; font-weight: 700; flex: 1; }
 .topbar .timer { font-family: Consolas, monospace; font-size: 15px; opacity: 0.95; }
+.topbar .score {
+  font-size: 13px; padding: 4px 10px;
+  background: rgba(255,255,255,0.18); border-radius: 12px;
+  font-weight: 600; white-space: nowrap;
+}
 .topbar .counter { font-size: 13px; opacity: 0.9; direction: ltr; }
 
 .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 20; display: none; }
@@ -450,6 +455,24 @@ JS = r"""
     } else {
       qs('#counter').textContent = (cur + 1) + ' / ' + totalQ;
     }
+    // Live score: correct / answered
+    var answered = 0, correct = 0;
+    for (var i = 0; i < totalQ; i++) {
+      if (state.answers[i] !== null) {
+        answered++;
+        var c = parseInt(slides[i].dataset.correct, 10);
+        if (state.answers[i] === c) correct++;
+      }
+    }
+    var scoreEl = qs('#score');
+    if (scoreEl) {
+      if (answered === 0) {
+        scoreEl.textContent = 'ציון: 0/0';
+      } else {
+        var pct = Math.round(correct / answered * 100);
+        scoreEl.textContent = 'ציון: ' + correct + '/' + answered + ' (' + pct + '%)';
+      }
+    }
   }
 
   function renderDots() {
@@ -549,6 +572,7 @@ JS = r"""
         saveState();
         renderDots();
         renderDrawerToc();
+        renderTopbar();
       }
       opt.addEventListener('click', select);
       opt.addEventListener('keydown', function(e) {
@@ -571,6 +595,7 @@ JS = r"""
         saveState();
         renderDots();
         renderDrawerToc();
+        renderTopbar();
       });
     });
   });
@@ -740,6 +765,7 @@ __CSS__
   <button class="menu-btn" id="drawerBtn" aria-label="תפריט">☰</button>
   <div class="title">מבחן הכנה לראיון CV — YOLO, מדדים, פרויקטים</div>
   <div class="timer" id="timer" aria-live="polite">00:00</div>
+  <div class="score" id="score" aria-live="polite">ציון: 0/0</div>
   <div class="counter" id="counter"></div>
 </header>
 

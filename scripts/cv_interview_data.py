@@ -1,17 +1,18 @@
-"""CV interview question bank (Hebrew). 80 curated questions.
+"""CV interview question bank (Hebrew). 90 curated questions across 9 chapters.
 
-Each question: generic CV concept as the question; project mentioned in
-context/answer rather than being the subject. Option lengths varied so
-correct answer cannot be inferred from length.
+Language policy:
+- Hebrew first. English only for: model/tool names (YOLO, PyTorch, OpenCV, CLIP),
+  established acronyms (NMS, IoU, mAP, CPU, GPU, FPS, API, HTTP), code blocks,
+  mathematical notation, and specific function/parameter names. No paper refs.
 
-Projects referenced:
+Projects referenced (only in answers as concrete examples, not as question subject):
 - Turkey Business (YOLOv8 crowd detection on HLS street cameras)
 - RoadGuard (YOLOv8n RDD2022 road damage + agent layer)
-- YOLO26 Object Tracking (YOLO26-X OpenVINO, 10 live analysis layers)
+- YOLO26 Object Tracking (YOLO26-X on CPU, 10 live analysis layers)
 - Beirut Street View (Mapillary, CLIP + SegFormer + 5-fold GroupKFold)
 """
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass
@@ -31,260 +32,597 @@ class Q:
 
 
 CHAPTERS = [
+    "יסודות רשתות קונבולוציה",
     "YOLO — ארכיטקטורה והתפתחות",
     "מדדי Detection",
     "אימון, Finetuning ואוגמנטציה",
-    "Real-time inference ואופטימיזציה",
+    "הסקה בזמן אמת ואופטימיזציה",
     "Tracking ו-Re-ID",
     "מצלמות רחוב והזרמה חיה",
-    "Segmentation, Pose, LPR ו-CLIP",
-    "System Design ו-Production",
+    "סגמנטציה, Pose, LPR ו-CLIP",
+    "System Design וProduction",
 ]
 
 BANK: list[Q] = []
 
 
 # ==========================================================================
-# Chapter 1: YOLO — Architecture & Evolution (10 questions)
+# Chapter 0: CNN Basics (10 questions) — NEW BASIC CHAPTER
+# ==========================================================================
+
+BANK.append(Q(
+    qid="CV-CN-001",
+    chapter=CHAPTERS[0],
+    title="מהו kernel ברשת קונבולוציה",
+    difficulty="בסיסי",
+    prompt="מהו kernel (נקרא גם filter) ברשת קונבולוציה?",
+    options=[
+        "שכבה שלמה ברשת.",
+        "מטריצת משקלים קטנה (לרוב 3×3 או 5×5) שמחליקה על פני התמונה, ובכל מיקום מחשבת מכפלה סקלרית בין המטריצה לתא המקביל.",
+        "הפונקציה שמקבלת החלטה בסוף הרשת.",
+        "מאגר האימון של הרשת.",
+    ],
+    correct=1,
+    answer=(
+        "ה-kernel הוא מטריצת משקלים קטנה שלומדים באימון. בקונבולוציה הוא מחליק "
+        "(convolves) על כל מיקום בתמונה. בכל מיקום מחשבים מכפלה סקלרית בין "
+        "המטריצה לאזור המקביל בתמונה. התוצאה היא פיקסל יחיד במפת התכונות. "
+        "המטרה: לזהות תבנית מקומית (קצה, פינה, טקסטורה) בכל מקום בתמונה.\n\n"
+        "גדלים נפוצים: 3×3 (הכי שימושי), 5×5, 7×7. ככל שהגרעין גדול יותר — "
+        "הוא רואה אזור רחב יותר אבל מוסיף הרבה יותר פרמטרים."
+    ),
+    gotchas="באפיק RGB ה-kernel הוא בעצם 3×3×3 — לכל ערוץ צבע יש משקלים משלו.",
+    followups="למה 3×3 הפך לסטנדרט? מה היתרון על 7×7 בודד?"
+))
+
+BANK.append(Q(
+    qid="CV-CN-002",
+    chapter=CHAPTERS[0],
+    title="מהי פעולת הקונבולוציה",
+    difficulty="בסיסי",
+    prompt="איך מתבצעת פעולת הקונבולוציה בין kernel בגודל 3×3 לתמונה?",
+    options=[
+        "מכפילים כל פיקסל בתמונה במשקל הראשון של הגרעין.",
+        "מזיזים את הגרעין על פני התמונה, ובכל מיקום מחשבים סכום מכפלות (element-wise) בין תשעת התאים של הגרעין לתשעת הפיקסלים שמתחתיו, והתוצאה היא פיקסל אחד במפת התכונות.",
+        "מסדרים את התמונה כווקטור ומכפילים אותה במטריצה.",
+        "מחשבים את הממוצע של כל הפיקסלים בתמונה.",
+    ],
+    correct=1,
+    answer=(
+        "הקונבולוציה בפועל היא לולאה כפולה: הגרעין זז על כל מיקום (x, y) בתמונה, "
+        "ובכל מיקום: לוקחים את חלון 3×3 של הפיקסלים סביב (x, y), מכפילים אותם "
+        "element-wise במשקלי הגרעין, ומסכמים. מוסיפים הטיה (bias), מעבירים דרך "
+        "פונקציית אקטיבציה (ReLU), ומקבלים פיקסל אחד במפת התכונות.\n\n"
+        "אם התמונה 32×32 והגרעין 3×3 בלי ריפוד — מפת התכונות תצא בגודל 30×30 "
+        "(מאבדים שורה/עמודה בכל קצה)."
+    ),
+    code="# pseudo-code של קונבולוציה\nfor y in range(H-2):\n  for x in range(W-2):\n    out[y,x] = sum(image[y:y+3, x:x+3] * kernel) + bias",
+    followups="איך קונבולוציה נראית ב-3 מימדים (על תמונת RGB)?"
+))
+
+BANK.append(Q(
+    qid="CV-CN-003",
+    chapter=CHAPTERS[0],
+    title="Padding — 'same' מול 'valid'",
+    difficulty="בסיסי",
+    prompt="מה ההבדל בין padding='valid' ל-padding='same' בשכבת קונבולוציה?",
+    options=[
+        "'valid' מהיר יותר, 'same' מדויק יותר.",
+        "'valid' ללא ריפוד — הפלט קטן מהקלט; 'same' מוסיף אפסים בקצוות כדי שהפלט יישמר בגודל הקלט.",
+        "'valid' עובד רק על תמונות ריבועיות ו-'same' על כל גודל.",
+        "'valid' משתמש ב-ReLU ו-'same' ב-Tanh.",
+    ],
+    correct=1,
+    answer=(
+        "**valid padding** — אין ריפוד. הגרעין פועל רק במיקומים שבהם הוא נכנס "
+        "בשלמותו בתמונה. כל שכבה מקטינה את הגודל: קלט 32×32 עם גרעין 3×3 → "
+        "פלט 30×30. אחרי 16 שכבות לא נשאר הרבה.\n\n"
+        "**same padding** — מוסיפים אפסים בקצוות התמונה. לגרעין 3×3 מוסיפים פיקסל "
+        "אחד מכל צד. התוצאה: הפלט בגודל הקלט. שכבה אחרי שכבה — הגודל נשמר. "
+        "זה הסטנדרט ברשתות עמוקות.\n\n"
+        "נוסחה כללית לפלט: out = (in + 2·pad − kernel) / stride + 1."
+    ),
+    gotchas="ב-PyTorch padding='same' קיים רק מגרסה 1.9+. לפני זה היה צריך לחשב ידנית.",
+    followups="מה הדרך של TensorFlow ל-'same' כשיש stride שאינו 1?"
+))
+
+BANK.append(Q(
+    qid="CV-CN-004",
+    chapter=CHAPTERS[0],
+    title="Stride — צעד הקפיצה",
+    difficulty="בסיסי",
+    prompt="מהו stride בקונבולוציה ומה ההשפעה שלו על מפת התכונות?",
+    options=[
+        "גודל הגרעין.",
+        "מספר הערוצים בפלט.",
+        "הצעד (בפיקסלים) שבו הגרעין מדלג בין מיקום למיקום. stride=2 קופץ שני פיקסלים בכל פעם ומקטין את מפת התכונות פי ~2.",
+        "המקדם של פונקציית ההפעלה.",
+    ],
+    correct=2,
+    answer=(
+        "**stride=1** (ברירת מחדל): הגרעין זז פיקסל אחד בכל פעם. הפלט כמעט בגודל הקלט.\n"
+        "**stride=2**: הגרעין קופץ שני פיקסלים. הפלט בערך חצי מהקלט בכל מימד.\n"
+        "**stride=3**: חלוקה ב-3, וכן הלאה.\n\n"
+        "נוסחת הפלט: out = (in + 2·pad − kernel) / stride + 1\n\n"
+        "למה משתמשים ב-stride גדול? שתי סיבות עיקריות:\n"
+        "- להוריד רזולוציה בלי pooling (יותר ממוקד, לפעמים עדיף).\n"
+        "- להקטין חישוב: stride=2 = פי 4 פחות פעולות בכל שכבה.\n\n"
+        "ב-YOLO: stride 8, 16, 32 בשלוש מפות התכונות המרכזיות (P3, P4, P5) — "
+        "כל שכבה עוקבת חוצה את הרזולוציה."
+    ),
+    gotchas="stride עם padding לא סימטרי יכול להוביל לפלט א-סימטרי — חשוב במודלים שצריכים יישור מדויק (סגמנטציה)."
+))
+
+BANK.append(Q(
+    qid="CV-CN-005",
+    chapter=CHAPTERS[0],
+    title="Max Pooling מול Average Pooling",
+    difficulty="בסיסי",
+    prompt="מה ההבדל הפונקציונלי בין Max Pooling ל-Average Pooling?",
+    options=[
+        "Max Pooling לוקח את הערך המקסימלי בכל חלון, Average Pooling לוקח ממוצע. Max מדגיש תכונות בולטות (קצוות, מאפיינים), Average מחליק ונותן ייצוג ממוצע של האזור.",
+        "שניהם עושים בדיוק אותו דבר רק בשמות שונים.",
+        "Max Pooling עובד רק על רשתות מסווגות, Average רק על רשתות של detection.",
+        "Max Pooling דורש GPU, Average עובד גם על CPU.",
+    ],
+    correct=0,
+    answer=(
+        "**Max Pooling**: בכל חלון 2×2 (או 3×3) בוחרים את הערך המקסימלי. "
+        "היתרונות — מדגיש את התכונות החזקות ביותר באזור (קצה חד, פינה ברורה), "
+        "יעיל לסיווג תמונות כי שם הדומיננטי הוא מה שחשוב.\n\n"
+        "**Average Pooling**: מחשבים ממוצע של כל הערכים בחלון. מחליק ומפסיד "
+        "פרטים אבל נותן ייצוג אזורי חלק. שימושי בסוף רשתות לפני שכבת סיווג "
+        "(Global Average Pooling) במקום Fully-Connected ענקית.\n\n"
+        "ב-YOLO: בברירת מחדל יש שכבות Max Pool ב-backbone; בשלב ה-head יש "
+        "Global Average Pool לסיכום.\n\n"
+        "בפרקטיקה Max נפוץ יותר לפיצ'רים, Average נפוץ יותר לדאגריגציה סופית."
+    ),
+    gotchas="Pooling חסר פרמטרים — הוא פשוט פונקציה קבועה. לא לומד כלום."
+))
+
+BANK.append(Q(
+    qid="CV-CN-006",
+    chapter=CHAPTERS[0],
+    title="Receptive Field — שדה הקליטה",
+    difficulty="בינוני",
+    prompt="מהו 'receptive field' של נוירון בשכבה עמוקה ברשת קונבולוציה?",
+    options=[
+        "השכבה הקודמת שהנוירון מקבל ממנה קלט.",
+        "גודל המשקלים שלו באותה שכבה.",
+        "מספר הערוצים בשכבה.",
+        "האזור בתמונה המקורית שמשפיע על הערך של הנוירון. בשכבה הראשונה זה גודל הגרעין; ככל שהשכבה עמוקה יותר — האזור גדל.",
+    ],
+    correct=3,
+    answer=(
+        "בשכבה הראשונה: הנוירון 'רואה' רק 3×3 פיקסלים בתמונה (אם הגרעין 3×3).\n"
+        "בשכבה השנייה: כל נוירון תלוי ב-3×3 נוירונים מהשכבה הקודמת, שכל אחד מהם "
+        "תלוי ב-3×3 פיקסלים. נקבל שדה קליטה אפקטיבי של 5×5 פיקסלים בתמונה.\n"
+        "בשכבה שלישית: 7×7, וכן הלאה.\n"
+        "כשיש stride או pooling — קצב הגדילה מואץ משמעותית.\n\n"
+        "חשיבות: שדה קליטה קטן מדי → המודל לא יזהה עצמים גדולים. גדול מדי → "
+        "מאבד פרטים דקים. בארכיטקטורות מודרניות משתמשים ב-dilated convolutions "
+        "או SPP/SPPF כדי להגדיל שדה קליטה בלי להוסיף פרמטרים.\n\n"
+        "ב-YOLO: SPPF בסוף ה-backbone מרחיב את שדה הקליטה באופן אגרסיבי, "
+        "מה שמאפשר לזהות עצמים גדולים במפת P5 שכבר מכווצת מאוד."
+    ),
+    followups="מהו dilated convolution ואיך הוא מגדיל receptive field בלי להגדיל מספר משקלים?"
+))
+
+BANK.append(Q(
+    qid="CV-CN-007",
+    chapter=CHAPTERS[0],
+    title="מפת תכונות (Feature Map)",
+    difficulty="בסיסי",
+    prompt="מהי מפת תכונות (feature map) שמוציאה שכבת קונבולוציה?",
+    options=[
+        "רשימת כל המשקלים של השכבה.",
+        "טנסור דו-ממדי (H × W) לכל פילטר בשכבה, שכל פיקסל בו מייצג כמה הפילטר 'נדלק' באזור המקביל בתמונה. עם 64 פילטרים יוצאות 64 מפות כאלה.",
+        "מאגר תמונות לאימון.",
+        "טבלת ההיפרפרמטרים של המודל.",
+    ],
+    correct=1,
+    answer=(
+        "שכבת קונבולוציה עם 64 פילטרים על תמונה של 32×32 תוציא 32×32×64 — "
+        "64 מפות תכונות, כל אחת בגודל 32×32.\n\n"
+        "כל מפה מדווחת: 'כמה הפילטר הזה זיהה את התבנית שלו בכל נקודה בתמונה'. "
+        "פילטר אחד יכול להיות 'גלאי קצה אופקי', אחר 'גלאי נקודה אדומה' וכו'. "
+        "ברשתות מאומנות, הפילטרים בשכבות ראשונות לומדים קצוות ופינות — "
+        "בשכבות עמוקות לומדים תבניות מורכבות כמו 'עין' או 'גלגל'.\n\n"
+        "ב-YOLO יש שלוש מפות תכונות מרכזיות: P3 (80×80, לעצמים קטנים), "
+        "P4 (40×40, לבינוניים), P5 (20×20, לגדולים), עם stride 8/16/32 בהתאמה."
+    ),
+    gotchas="מספר הפילטרים (ערוצי הפלט) הוא היפרפרמטר — בחירה שלך בארכיטקטורה. ברוב הרשתות הוא מכפיל את עצמו כל 2-3 שכבות."
+))
+
+BANK.append(Q(
+    qid="CV-CN-008",
+    chapter=CHAPTERS[0],
+    title="Batch Normalization — למה זה עוזר",
+    difficulty="בינוני",
+    prompt="למה רוב רשתות הקונבולוציה המודרניות משתמשות ב-Batch Normalization אחרי כל שכבה?",
+    options=[
+        "בגלל דרישה של PyTorch.",
+        "היא מייצבת את האימון ומאפשרת learning rate גבוה יותר: מנרמלת את הפלטים של כל שכבה (ממוצע 0, סטיית תקן 1) על פני ה-batch, מונעת התפוצצות או היעלמות של הגרדיאנטים בשכבות עמוקות, ומקטינה תלות באתחול המשקלים.",
+        "היא מכווצת את המודל לחצי מהגודל.",
+        "היא עושה סיווג בסיסי של התמונה.",
+    ],
+    correct=1,
+    answer=(
+        "הבעיה: בכל שכבה הפלטים יכולים לגדול או להתכווץ באופן לא יציב — שכבות "
+        "עמוקות יסבלו מגרדיאנטים שמתפוצצים (NaN) או נעלמים (0). האימון נכשל.\n\n"
+        "**Batch Norm** מנרמל כל ערוץ ב-batch שלם:\n"
+        "1. מחשב ממוצע μ וסטיית תקן σ על פני ה-batch\n"
+        "2. מנרמל: x_norm = (x − μ) / (σ + ε)\n"
+        "3. מכפיל במקדם γ ומוסיף הטיה β (שני פרמטרים לומדים)\n\n"
+        "**יתרונות**: learning rate גדול יותר (אימון מהיר פי 3-10), פחות רגישות "
+        "לאתחול, רגולריזציה קלה (הרעש ב-batch מגדיל generalization).\n\n"
+        "**בחיזוי**: משתמשים בממוצע וסטיית תקן רצים שנאגרו באימון (לא ב-batch כי "
+        "ייתכן batch=1). לכן חשוב לקרוא `model.eval()` לפני חיזוי ב-PyTorch.\n\n"
+        "**חלופות**: Layer Norm, Group Norm, Instance Norm — שימושיים כשbatch קטן."
+    ),
+    gotchas="BN לא אוהב batch קטן (batch=1 או 2) — הנרמול רועש. שם GroupNorm עדיף.",
+    followups="למה LayerNorm מועדף ב-Transformers ולא BatchNorm?"
+))
+
+BANK.append(Q(
+    qid="CV-CN-009",
+    chapter=CHAPTERS[0],
+    title="Dropout — רגולריזציה",
+    difficulty="בינוני",
+    prompt="מה עושה שכבת Dropout באימון ואיך היא מונעת overfitting?",
+    options=[
+        "מוחקת שכבות שלמות מהרשת.",
+        "מאטה את האימון.",
+        "באימון, מאפסת באופן אקראי חלק מהנוירונים (לרוב 20%-50%). הרשת נאלצת ללמוד ייצוגים יתירים — לא להסתמך על נוירון ספציפי — ולכן מכלילה טוב יותר. בחיזוי כל הנוירונים פעילים.",
+        "מכווצת את התמונה לחצי.",
+    ],
+    correct=2,
+    answer=(
+        "**באימון**: בכל forward pass, כל נוירון מוכפל באופן אקראי ב-0 (כבוי) או "
+        "ב-1 (פעיל) בהסתברות של p (לרוב 0.2-0.5). הנוירונים הכבויים לא משתתפים "
+        "בחישוב ולא מקבלים עדכון גרדיאנט.\n\n"
+        "**למה זה עובד נגד overfitting**: אם נוירון ספציפי תמיד 'מציל' את "
+        "המודל באימון — בdropout הוא לא יהיה שם בחלק מהפעמים, אז הרשת חייבת "
+        "ללמוד גם מנוירונים אחרים. התוצאה: ייצוגים יתירים (redundant), המודל "
+        "מכליל טוב יותר לדוגמאות חדשות.\n\n"
+        "**בחיזוי**: כל הנוירונים פעילים. כדי לפצות על כך שבאימון רק (1-p) מהם "
+        "היו פעילים, מכפילים את הפלט ב-(1-p). PyTorch עושה זאת אוטומטית.\n\n"
+        "**ב-CNN**: Dropout בשכבות conv פחות נפוץ (BN כבר מספק רגולריזציה). "
+        "נפוץ בעיקר ב-fully-connected בסוף הרשת ו-ב-Transformers.\n\n"
+        "**ב-YOLO**: אין Dropout ב-backbone. יש regularization דרך weight decay, "
+        "augmentation, ו-BN."
+    ),
+    followups="מה זה Drop Path (Stochastic Depth) ואיך הוא שונה מ-Dropout רגיל?"
+))
+
+BANK.append(Q(
+    qid="CV-CN-010",
+    chapter=CHAPTERS[0],
+    title="למה CNN עובד לתמונות",
+    difficulty="מתקדם",
+    prompt="מהו היתרון המרכזי של רשת קונבולוציה על רשת fully-connected עבור תמונות?",
+    options=[
+        "CNN מהיר יותר לאמן.",
+        "שלושה יתרונות משולבים: שיתוף משקלים (אותו פילטר מזהה תבנית בכל מקום), מקומיות (כל נוירון מסתכל רק על אזור קטן), ו-translation invariance (חתול בפינה העליונה יזוהה כמו חתול במרכז). FC היה דורש מיליוני פרמטרים ולא היה מכליל.",
+        "CNN משתמש ביותר זיכרון.",
+        "CNN דורש פחות תמונות באימון.",
+    ],
+    correct=1,
+    answer=(
+        "**הבעיה עם Fully-Connected על תמונות**:\n"
+        "תמונת 224×224×3 = 150,528 פיקסלים. שכבת FC עם 1000 נוירונים דורשת "
+        "150 מיליון משקלים — גדול מדי, לא יכליל. גם מאבד מבנה מרחבי (סדר פיקסלים "
+        "לא משנה בFC — שיוף = שיוף לא משנה באיזה פינה).\n\n"
+        "**CNN פותר את זה עם שלוש הנחות שמתאימות לתמונות**:\n\n"
+        "1. **Weight sharing**: אותו פילטר 3×3 מחליק על כל התמונה — רק 9 משקלים "
+        "לכל פילטר, לא 150K. גם פילטר שלמד לזהות קצה בפינה אחת יזהה אותו בכל מקום.\n\n"
+        "2. **Local connectivity**: כל נוירון תלוי רק באזור קטן (3×3 או 5×5) של "
+        "השכבה הקודמת. זה תואם את ההנחה שפיקסלים קרובים חשובים יותר מרחוקים — "
+        "נכון לתמונות.\n\n"
+        "3. **Translation invariance**: בגלל weight sharing, אם החתול זז 10 "
+        "פיקסלים — אותו פילטר עדיין מזהה אותו. לFC זה יהיה קלט אחר לגמרי.\n\n"
+        "ארכיטקטורות חדשות (Vision Transformer) מוותרות על חלק מהנחות האלה ולומדות "
+        "אותן מדאטה — אבל דורשות פי 10-100 דאטה לאימון."
+    ),
+    followups="למה Vision Transformer (ViT) מצליח בלי הנחות CNN? מה ההבדל במאגר האימון הנדרש?"
+))
+
+
+# ==========================================================================
+# Chapter 1: YOLO Architecture & Evolution (10 questions)
 # ==========================================================================
 
 BANK.append(Q(
     qid="CV-YL-001",
-    chapter=CHAPTERS[0],
+    chapter=CHAPTERS[1],
     title="YOLO v1 לעומת R-CNN",
     difficulty="בסיסי",
-    prompt="מה ההבדל המהותי בין YOLO v1 ל-Fast R-CNN מבחינת pipeline?",
+    prompt="מה ההבדל המהותי בין YOLO v1 ל-Fast R-CNN מבחינת אופן העבודה?",
     options=[
-        "YOLO מאומן על יותר קלאסים.",
-        "R-CNN מריץ CNN נפרד על אלפי Region Proposals מה-Selective Search; YOLO פורס את התמונה לגריד ומנבא bboxes + classes ב-forward pass יחיד.",
-        "YOLO אינו משתמש ב-convolutions.",
-        "שניהם בעלי pipeline זהה, רק YOLO מהיר יותר."
+        "YOLO אומן על יותר קלאסים.",
+        "R-CNN מריץ את הרשת הקונבולוציונית בנפרד על אלפי אזורי מועמדים (region proposals); YOLO מחלק את התמונה לרשת של תאים ומנבא את התיבות התוחמות ואת הקלאסים במעבר יחיד של הרשת.",
+        "YOLO אינו משתמש בשכבות קונבולוציה כלל.",
+        "שניהם עובדים בדיוק אותו דבר, רק YOLO כתוב ב-C++.",
     ],
     correct=1,
     answer=(
-        "YOLO הפך את ה-detection ל-regression problem על גריד: התמונה נחלקת ל-S×S תאים, "
-        "כל תא מנבא B boxes וclass probabilities ברשת אחת. "
-        "R-CNN דורש: Selective Search → CNN על כל region (אלפי פעמים) → SVM classifier → bbox regression. "
-        "לכן YOLO ~45 FPS מול <1 FPS. המחיר: YOLO v1 היה חלש בחפצים קטנים וקרובים."
+        "R-CNN הוא ארכיטקטורה דו-שלבית: תחילה Selective Search מציעה ~2000 אזורי "
+        "מועמדים, ואז הרשת רצה על כל אחד מהם בנפרד. איטי — פחות מפריים בשנייה.\n\n"
+        "YOLO הפך את הזיהוי לבעיית רגרסיה: התמונה מחולקת לרשת S×S תאים, וכל תא "
+        "חוזה B תיבות תוחמות עם ציון ביטחון וסיווג — הכל במעבר יחיד של הרשת. "
+        "התוצאה: ~45 פריימים בשנייה לעומת פחות מאחד.\n\n"
+        "המחיר: YOLO v1 היה חלש בעצמים קטנים וצפופים (רק 2 תיבות לתא). דורות "
+        "מאוחרים (v3 ומעלה) פתרו זאת עם anchors ומפות תכונות מרובות רזולוציה."
     ),
-    gotchas="YOLO v1 לא היה הכי מדויק — Fast R-CNN היה עדיף ב-mAP. המהפכה הייתה ב-FPS.",
-    followups="מתי בכל זאת תעדיף Faster R-CNN על YOLO?"
+    gotchas="ב-mAP גולמי R-CNN דווקא היה עדיף ב-YOLO v1. המהפכה הייתה במהירות, לא בדיוק.",
+    followups="מתי בכל זאת כדאי להשתמש ב-Faster R-CNN היום?"
 ))
 
 BANK.append(Q(
     qid="CV-YL-002",
-    chapter=CHAPTERS[0],
-    title="Anchor-based vs Anchor-free",
+    chapter=CHAPTERS[1],
+    title="Anchor-based מול Anchor-free",
     difficulty="בינוני",
-    prompt="מהו ההבדל הפונקציונלי המרכזי בין anchor-based ל-anchor-free detectors?",
+    prompt="מה ההבדל בגישה לחיזוי תיבות תוחמות בין גלאי anchor-based לגלאי anchor-free?",
     options=[
-        "Anchor-free דורש יותר GPU memory.",
-        "Anchor-based משתמש ב-priors לגדלי bbox וחוזה offsets עליהם; anchor-free חוזה center+size ישירות לכל נקודה ב-feature map.",
-        "Anchor-based צופה זווית של כל bbox.",
-        "הם זהים, שמות שיווקיים."
+        "שניהם זהים, רק השמות שונים.",
+        "Anchor-free דורש יותר זיכרון על ה-GPU.",
+        "Anchor-based מניח מראש כמה גדלי תיבות נפוצים (anchors) ובכל מיקום חוזה את הסטייה מהם; anchor-free חוזה ישירות לכל נקודה במפת התכונות את מרכז התיבה וגודלה.",
+        "רק anchor-based יכול לטפל בתמונות צבעוניות.",
     ],
-    correct=1,
+    correct=2,
     answer=(
-        "**Anchor-based** (YOLOv5/v8): 3 anchors לכל scale, כל אחד חוזה tx,ty,tw,th כ-offset. "
-        "יתרון: priors טובים למקרים נפוצים, convergence מהיר. חסרון: צריך להתאים anchors לדאטה.\n\n"
-        "**Anchor-free** (YOLOX, YOLO26): כל נקודה ב-feature map היא מועמדת, חוזה (cx,cy,w,h) ישירות. "
-        "יתרון: פחות hyperparameters, טוב לגדלי חפצים מגוונים.\n\n"
-        "**בפרויקט Real_Time_CV_Object_Tracking_YOLO26**: YOLO26-X הוא anchor-free — "
-        "עבד טוב על צפיפויות שונות של רחוב תאילנד בלי לחשב autoanchor."
+        "**גישה anchor-based** (YOLOv5, YOLOv8): לכל שכבת זיהוי מוגדרים 3 אנקורים "
+        "— תיבות בגדלים טיפוסיים שחושבו מראש על המאגר (לרוב בעזרת k-means). בכל "
+        "מיקום הרשת חוזה את הסטייה (dx, dy, dw, dh) יחסית לאנקור הקרוב.\n\n"
+        "יתרון: ההתכנסות מהירה כי הרשת מתחילה מנקודה קרובה לפתרון. חסרון: צריך "
+        "להתאים את האנקורים לסוג הדאטה (מצלמת רחוב שונה ממאגר תמונות רנטגן).\n\n"
+        "**גישה anchor-free** (YOLOX, YOLO26): אין אנקורים מראש. כל נקודה במפת "
+        "התכונות חוזה ישירות את מרכז התיבה וגודלה. התוצאה: פחות היפרפרמטרים, "
+        "גמישות לגדלי עצמים מגוונים.\n\n"
+        "בפרויקט Real_Time_CV_Object_Tracking_YOLO26 השתמשנו ב-YOLO26-X שהוא "
+        "anchor-free — התאים טוב לצפיפויות משתנות של הרחובות בתאילנד."
     ),
     project="Real_Time_CV_Object_Tracking_YOLO26",
-    gotchas="Anchor-free עדיין צריך assignment בזמן אימון — לרוב SimOTA או TAL.",
-    followups="איך TAL (Task Aligned Learner) פותר את בעיית ה-assignment?"
+    gotchas="גם anchor-free דורש מנגנון שיוך (assignment) בזמן אימון — בדרך כלל SimOTA או TAL.",
+    followups="איך SimOTA משייך חיזויים לחפצים אמיתיים?"
 ))
 
 BANK.append(Q(
     qid="CV-YL-003",
-    chapter=CHAPTERS[0],
-    title="Backbone / Neck / Head",
+    chapter=CHAPTERS[1],
+    title="Backbone, Neck, Head",
     difficulty="בינוני",
-    prompt="מה תפקיד ה-Neck (PANet/BiFPN) בארכיטקטורה של YOLOv8?",
+    prompt="מה תפקיד ה-Neck (כמו PANet) בארכיטקטורה של YOLOv8?",
     options=[
-        "מסווג כל pixel.",
-        "מבצע feature fusion בין רזולוציות — top-down מעביר semantics, bottom-up מעביר localization.",
-        "שכבה יחידה של NMS.",
-        "לרוב feature extraction, תלוי בscenario."
+        "הוא מסווג כל פיקסל בתמונה.",
+        "הוא אחראי לפעולת NMS בסוף.",
+        "הוא מחלץ תכונות ראשוניות מהתמונה.",
+        "הוא מחבר מפות תכונות מרזולוציות שונות של ה-backbone — מזרים סמנטיקה מלמעלה למטה ולוקליזציה מלמטה למעלה — כך שכל ראש קבלת החלטה רואה גם מידע סמנטי וגם מידע מרחבי מדויק.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**Backbone** (CSPDarknet): מחלץ feature maps ברזולוציות יורדות — P3 (80×80), P4 (40×40), P5 (20×20).\n\n"
-        "**Neck** (PANet): מחבר feature maps בין רמות. top-down מעביר semantics מלמעלה למטה, bottom-up מעביר localization מלמטה למעלה. "
-        "התוצאה: כל head מקבל גם semantics עשיר וגם localization מדויק.\n\n"
-        "**Head**: 3 detection heads, אחד לכל scale. ב-YOLOv8 — decoupled (cls ו-reg הם שני subnetworks נפרדים)."
+        "**Backbone** (כמו CSPDarknet): מחלץ מפות תכונות בכמה רזולוציות:\n"
+        "- P3 בגודל 80×80 (לעצמים קטנים)\n"
+        "- P4 בגודל 40×40 (לעצמים בינוניים)\n"
+        "- P5 בגודל 20×20 (לעצמים גדולים)\n\n"
+        "**Neck** (PANet או BiFPN): מחבר בין הרזולוציות.\n"
+        "- מסלול Top-down מעביר מידע סמנטי (מה יש בתמונה) מהשכבות העמוקות לרדודות.\n"
+        "- מסלול Bottom-up מעביר מידע מרחבי (איפה בדיוק) מהרדודות לעמוקות.\n"
+        "- כל ראש מקבל תמהיל: גם מה וגם איפה.\n\n"
+        "**Head**: שלושה ראשים (אחד לכל רזולוציה) שחוזים תיבה, סיווג וציון ביטחון. "
+        "ב-YOLOv8 הראש הוא decoupled — הסיווג והרגרסיה בשתי רשתות קטנות נפרדות."
     ),
-    gotchas="ב-YOLOv5 ה-head היה coupled — YOLOv8 פיצל לשיפור accuracy.",
-    followups="למה דווקא 3 scales ולא 5 או 2?",
-    code="# YOLOv8 — 3 detection heads\n# P3: stride 8  → חפצים קטנים\n# P4: stride 16 → חפצים בינוניים\n# P5: stride 32 → חפצים גדולים"
+    gotchas="ב-YOLOv5 הראש היה coupled (סיווג ורגרסיה יחד). YOLOv8 פיצל לשיפור דיוק.",
+    followups="למה שלוש רזולוציות ולא חמש?"
 ))
 
 BANK.append(Q(
     qid="CV-YL-004",
-    chapter=CHAPTERS[0],
-    title="Decoupled head — מה היתרון",
+    chapter=CHAPTERS[1],
+    title="Decoupled Head — מה היתרון",
     difficulty="מתקדם",
-    prompt="מה היתרון של decoupled head (cls ו-reg בשני תתי-רשתות נפרדים) על coupled head?",
+    prompt="מה היתרון של decoupled head (סיווג ורגרסיה בשתי רשתות נפרדות) על coupled head?",
     options=[
-        "חוסך זיכרון GPU.",
-        "נדרש ע\"י anchor-free detectors.",
-        "מנתק קונפליקט ב-gradient בין classification (רוצה invariance) ל-regression (רוצה precision פיקסלית), משפר mAP.",
-        "מאפשר לאמן על פחות epochs."
+        "חוסך זיכרון על ה-GPU.",
+        "נדרש בהכרח על ידי ארכיטקטורה anchor-free.",
+        "מאפשר לאמן עם פחות epochs.",
+        "מפריד בין שתי משימות שדורשות ייצוגים שונים: סיווג רוצה תכונות שלא משתנות עם הזזה קטנה, רגרסיה רוצה דיוק פיקסלי. הפרדה לשתי רשתות פותרת את הקונפליקט בגרדיאנטים ומשפרת דיוק בכ-1-1.5 נקודות mAP.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "הרעיון הוצג ב-YOLOX (2021): classification דורש feature invariant ל-micro-shifts; "
-        "bbox regression דורש precision פיקסלית. שני head זהים מתחרים על אותם features — gradient conflict.\n\n"
-        "הפרדה ל-2 subnetworks נפרדים (כל אחד עם 2 conv layers) מאפשרת לכל משימה ללמוד features מותאמים. "
-        "YOLOX הראה +1.1 mAP ב-COCO; YOLOv8 אימץ עם TAL."
+        "הבעיה עם coupled head: סיווג מבקש ייצוג שיהיה יציב גם אם העצם זז 1-2 "
+        "פיקסלים (invariance). רגרסיה מבקש ייצוג שמגיב חזק לכל פיקסל (precision). "
+        "שתי המשימות מתחרות על אותם משקלים — מתקבל פשרה גרועה.\n\n"
+        "**Decoupled head**: אחרי ה-neck, הפלט נכנס לשתי רשתות קטנות נפרדות, כל "
+        "אחת עם שתי שכבות קונבולוציה משלה. אחת לומדת לסיווג, השנייה ללוקליזציה. "
+        "כל אחת מפתחת ייצוג מותאם.\n\n"
+        "החיסרון: בערך 10-15% יותר חישוב. המחיר הזה נסבל בגלל השיפור ב-mAP.\n\n"
+        "זה נכנס לראשונה ב-YOLOX (2021) ונאמץ ב-YOLOv8, YOLOv9 וכו'."
     ),
-    gotchas="Decoupled head מגדיל חישוב ב-10-15% — מחיר קל.",
-    followups="מה זה TAL ואיך הוא שונה מ-SimOTA?"
+    gotchas="ב-YOLOv5 הראש הוא coupled. שדרוג ל-v8 כולל פיצול זה.",
+    followups="מהו TAL (Task Aligned Learner) ואיך הוא מתמודד עם אי-יישור בין סיווג ורגרסיה?"
 ))
 
 BANK.append(Q(
     qid="CV-YL-005",
-    chapter=CHAPTERS[0],
-    title="בחירה בין גדלי YOLOv8",
+    chapter=CHAPTERS[1],
+    title="בחירה בין YOLOv8n ל-YOLOv8s",
     difficulty="בינוני",
-    prompt="מהו השיקול המרכזי בבחירה בין YOLOv8n ל-YOLOv8s לפריסה ב-edge?",
+    prompt="מה השיקול המרכזי בבחירה בין YOLOv8n ל-YOLOv8s לפריסה ב-edge (מכשיר קצה)?",
     options=[
-        "YOLOv8n יותר מדויק.",
-        "זמן inference ו-model size: n ~3.2M params, s ~11.2M, עם הפרש של פי 2-3 ב-latency.",
-        "VRAM מהווה רק חלק מהתמונה המלאה.",
-        "ההבדל תלוי בגרסת ה-PyTorch שבה משתמשים פרקטי."
+        "YOLOv8n מדויק יותר.",
+        "אין הבדל מעשי.",
+        "VRAM בלבד.",
+        "זמן ההסקה וגודל המודל: YOLOv8n הוא כ-3.2M פרמטרים, YOLOv8s כ-11.2M. יחס של פי 2-3 בזמן ההסקה על CPU, לעומת יתרון של 2-3 נקודות mAP.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**YOLOv8n**: 3.2M params, 8.7 GFLOPs. **YOLOv8s**: 11.2M params, 28.6 GFLOPs. "
-        "פי 2 במספר הפרמטרים, +2-3 ב-mAP על COCO, פי 2-3 בזמן inference.\n\n"
-        "**כלל אצבע**: browser/mobile → n. CPU server → s. GPU edge → m/l.\n\n"
-        "**דוגמאות מהפרויקטים**: RoadGuard בחר n כי ה-detection רץ בדפדפן עם onnxruntime-web (חייב להיטען ב-3G). "
-        "Turkey Business בחר s כי רץ על GCP e2-micro עם sample כל 40s — יש זמן ל-300ms inference."
+        "**YOLOv8n** (nano): 3.2M פרמטרים, 8.7 GFLOPs. מתאים לדפדפן, טלפונים, "
+        "מכשירי IoT.\n\n"
+        "**YOLOv8s** (small): 11.2M פרמטרים, 28.6 GFLOPs. מתאים למחשב ממוצע עם CPU.\n\n"
+        "היחס: פי 3 במשקלים, פי 3 בזמן הסקה, תוספת של 2-3 נקודות mAP על COCO.\n\n"
+        "כלל אצבע לבחירה:\n"
+        "- דפדפן או מובייל → nano\n"
+        "- שרת CPU פשוט → small\n"
+        "- GPU edge (Jetson) → medium או large\n"
+        "- שרת GPU חזק, דיוק מקסימלי → extra-large\n\n"
+        "דוגמאות מהפרויקטים: RoadGuard בחר nano כי החיזוי רץ בדפדפן של האזרח עם "
+        "onnxruntime-web — חייב להיטען ב-3G. Turkey Business בחר small כי רץ "
+        "על מכונת ענן קטנה (e2-micro) עם דגימה כל 40 שניות — יש זמן להסקה ארוכה יותר."
     ),
     project="RoadGuard + Turkey Business",
-    gotchas="v8m/l/x עדיפים לדיוק אבל לא מעשיים ללא GPU. ב-CPU, v8s הוא לרוב sweet spot.",
-    followups="איך תזהה שעברת את נקודת ה-diminishing returns?"
+    gotchas="מעבר מ-s ל-m נותן רק 1-2 נקודות mAP נוספות. לפעמים לא שווה את הפי 2 בזמן הסקה."
 ))
 
 BANK.append(Q(
     qid="CV-YL-006",
-    chapter=CHAPTERS[0],
-    title="NMS-free detectors",
+    chapter=CHAPTERS[1],
+    title="גלאי ללא NMS (NMS-free)",
     difficulty="מתקדם",
-    prompt="מה המשמעות הטכנית של detector 'NMS-free' (כמו YOLO26)?",
+    prompt="מה המשמעות הטכנית של גלאי 'NMS-free' (כמו YOLO26)?",
     options=[
-        "ה-NMS רץ על GPU.",
-        "NMS הוחלף ב-soft-NMS.",
-        "הראש חוזה bbox אחד-לאחד (one-to-one matching), לא נדרש NMS post-processing.",
-        "NMS נשאר אבל מואץ."
+        "פעולת NMS רצה על GPU ולא על CPU.",
+        "NMS הוחלף באלגוריתם אחר בשם soft-NMS.",
+        "ראש הזיהוי משייך לכל עצם חיזוי יחיד (one-to-one matching) במקום הרבה חיזויים חופפים — ולכן לא נדרש שלב ה-NMS בכלל כחלק מהפוסט-עיבוד.",
+        "NMS נשאר אבל מואץ פי 10.",
     ],
     correct=2,
     answer=(
-        "בדיטקטורים מסורתיים כל head חוזה bboxes חופפים סביב חפץ (one-to-many), "
-        "NMS מסיר כפילויות לפי IoU threshold. חסרון: non-differentiable, תלוי hyperparameter, צוואר בקבוק.\n\n"
-        "**One-to-one** (מקור ב-DETR): כל GT מקבל prediction יחיד (Hungarian assignment באימון). "
-        "ה-inference מוציא set ייחודי ללא כפילויות → אין NMS, export נקי יותר ל-edge.\n\n"
-        "**בפרויקט Real_Time_CV**: 10 layers על CPU לא יכולים לשאת NMS על כל frame. YOLO26 פתר את זה."
+        "**הבעיה עם NMS המסורתי**: בגלאים קלאסיים כל עצם מקבל הרבה חיזויים "
+        "חופפים (one-to-many). שלב ה-NMS ממיין לפי ציון ומסיר חופפים שעוברים סף "
+        "IoU. חסרונות: לא ניתן לאימון (לא דיפרנציאבילי), תלוי בהיפרפרמטר (הסף), "
+        "וצוואר בקבוק בחיזוי כי רץ על CPU.\n\n"
+        "**גישת one-to-one** (מקור ב-DETR, אומצה ב-YOLO26): בזמן אימון, לכל עצם "
+        "אמת משייכים חיזוי יחיד באמצעות מפות זיקה בסגנון Hungarian. הרשת לומדת "
+        "להוציא קבוצה ייחודית של חיזויים ללא כפילויות — אין צורך ב-NMS.\n\n"
+        "**יתרונות**: פחות היפרפרמטרים, יצוא נקי יותר ל-ONNX/OpenVINO, זמן הסקה "
+        "נמוך יותר.\n\n"
+        "**חיסרון**: דורש יותר epochs באימון כדי להתייצב, והתוצאות פחות טובות "
+        "במאגרי אימון קטנים.\n\n"
+        "בפרויקט Real_Time_CV (YOLO26-X) זה קריטי — עשר שכבות ניתוח רצות על CPU "
+        "ולא יכלו לשאת את העלות של NMS על כל פריים."
     ),
     project="Real_Time_CV_Object_Tracking_YOLO26",
-    gotchas="One-to-one דורש יותר epochs להתייצב. בדאטה קטן יכולה להיות ירידה ב-mAP.",
-    followups="איך Hungarian matching עובד?"
+    followups="איך עובד Hungarian matching ומה פונקציית העלות שלו?"
 ))
 
 BANK.append(Q(
     qid="CV-YL-007",
-    chapter=CHAPTERS[0],
+    chapter=CHAPTERS[1],
     title="SPPF ותפקידו",
     difficulty="מתקדם",
-    prompt="מה תפקיד ה-SPPF (Spatial Pyramid Pooling — Fast) בסוף ה-backbone?",
+    prompt="מה תפקיד ה-SPPF (Spatial Pyramid Pooling — Fast) בסוף ה-backbone של YOLO?",
     options=[
-        "מייבא משקלי pretrained.",
-        "מייצר anchors.",
-        "מסיר פיקסלים חריגים.",
-        "מרחיב את ה-receptive field ומאחד semantic context מכמה scales."
+        "טוען משקלים מאומנים מראש.",
+        "מייצר את האנקורים.",
+        "מסנן פיקסלים חריגים.",
+        "מרחיב את שדה הקליטה על ידי ביצוע max-pool בכמה גדלים ומיזוג התוצאות — כך שהרשת רואה אזורים רחבים במקביל ומאגדת מידע סמנטי ממוזג לכל רזולוציה.",
     ],
     correct=3,
     answer=(
-        "**SPP** המקורי הריץ 3 max-pools במקביל בגדלים שונים (5,9,13). "
-        "**SPPF** (YOLOv5+) מריץ אותם ברצף עם אותו kernel — תוצאה מתמטית זהה, פי 2 מהיר.\n\n"
-        "התפקיד: אחרי stride 32 כל פיקסל מכסה 32×32 פיקסלים מקוריים. "
-        "SPPF מוסיף receptive field גדולים יותר (אפקטיבי ~160×160). "
-        "קריטי לחפצים גדולים או לחפצים עם הקשר חשוב."
+        "הבעיה: אחרי stride מצטבר של 32, כל נוירון במפת P5 מכסה 32×32 פיקסלים "
+        "בתמונה המקורית — אבל לפעמים צריך לראות אזור רחב יותר (למשל, להבין רכב "
+        "שתופס 200×200 פיקסלים).\n\n"
+        "**SPP המקורי**: הריץ שלושה max-pool במקביל עם גדלים שונים (5×5, 9×9, "
+        "13×13) ומיזג את הפלטים. שדה הקליטה האפקטיבי גדל ל-160×160 בערך.\n\n"
+        "**SPPF** (שיפור ב-YOLOv5 ואילך): במקום שלושה pool במקביל, מריץ את אותו "
+        "max-pool ברצף שלוש פעמים. מתמטית זהה לחלוטין, אבל פי 2 מהיר בחישוב.\n\n"
+        "התוצאה: שכבה אחת בסוף ה-backbone שמרחיבה דרמטית את שדה הקליטה בלי להוסיף "
+        "פרמטרים — חשוב לזיהוי עצמים גדולים."
     ),
-    gotchas="SPPF מריץ אותו kernel ברצף — לא 3 kernels שונים."
+    gotchas="SPPF מריץ את אותו גרעין ברצף (לא שלושה שונים) — זה מה שהופך אותו למהיר."
 ))
 
 BANK.append(Q(
     qid="CV-YL-008",
-    chapter=CHAPTERS[0],
+    chapter=CHAPTERS[1],
     title="למה YOLO אינו משתמש ב-RPN",
     difficulty="בינוני",
-    prompt="למה YOLO לא משתמש ב-RPN (Region Proposal Network) כמו Faster R-CNN?",
+    prompt="למה YOLO אינו משתמש ברשת הצעת אזורים (RPN) כמו Faster R-CNN?",
     options=[
-        "YOLO מסתמך שתאי הגריד הם אזורים מועמדים טבעיים, מקריב דיוק על חפצים קטנים-צפופים תמורת latency נמוכה.",
-        "YOLO מקבל RPN כקלט חיצוני.",
-        "YOLO אינו מדויק מספיק בלי RPN.",
-        "YOLO מייצר anchors באותה רשת."
+        "YOLO מסתמך על כך שתאי הרשת של ה-feature map הם כבר אזורי מועמדים טבעיים, וכך חוסך את הצעד הנפרד של RPN — במחיר דיוק נמוך יותר לעצמים קטנים וצפופים.",
+        "YOLO מקבל RPN מוכן כקלט חיצוני.",
+        "YOLO לא מדויק מספיק בלי RPN.",
+        "YOLO יוצר anchors באותה רשת.",
     ],
     correct=0,
     answer=(
-        "RPN מייצר ~300 proposals בטופולוגיה two-stage, ואז ROI Align על כל proposal. מדויק אבל יקר.\n\n"
-        "YOLO: P3 × P4 × P5 = 8400 candidates — כיסוי טוב לרוב המקרים.\n\n"
-        "היתרון: single-shot, latency נמוכה. החסרון: density problem עם חפצים קרובים+קטנים.\n\n"
-        "**בפרויקט Turkey Business** נתקלנו בזה — אנשים צפופים ב-Hukumet Meydani. "
-        "שימוש ב-imgsz=640 + sampling של 40s מצמצם את הבעיה."
+        "**RPN ב-Faster R-CNN**: רשת נוספת שיוצרת ~300 הצעות אזורים, ואז עושה "
+        "ROI Align על כל אחת. התוצאה מדויקת אבל יקרה.\n\n"
+        "**הגישה של YOLO**: במקום RPN, סופרים את כל הנקודות במפות P3, P4, P5. "
+        "עם רזולוציות 80×80 + 40×40 + 20×20 מקבלים 8400 מועמדים — מספיק כיסוי "
+        "לרוב המקרים.\n\n"
+        "**יתרון**: צעד יחיד (single-shot), זמן הסקה נמוך מאוד.\n\n"
+        "**חיסרון**: בעיית צפיפות — אם יש 5 אנשים מרוכזים באזור של 10×10 פיקסלים, "
+        "הם נופלים על אותו תא ב-P3 וקשה להפריד ביניהם.\n\n"
+        "בפרויקט Turkey Business נתקלנו בזה ברחובות צפופים של איסטנבול. הפתרון: "
+        "שימוש ב-imgsz=640 (רזולוציה גבוהה) + דגימה כל 40 שניות (אם מחמיצים פריים "
+        "אחד, הפריים הבא יתפוס)."
     ),
     project="Turkey Business"
 ))
 
 BANK.append(Q(
     qid="CV-YL-009",
-    chapter=CHAPTERS[0],
-    title="בחירת imgsz",
+    chapter=CHAPTERS[1],
+    title="בחירת imgsz (גודל קלט)",
     difficulty="בינוני",
-    prompt="איך מחליטים על imgsz בפריסה?",
+    prompt="איך מחליטים על גודל הקלט (imgsz) שמזינים ל-YOLO בחיזוי?",
     options=[
-        "640 תמיד — ברירת המחדל.",
-        "imgsz תלוי בגודל החפץ הקטן ביותר: ב-stride 8 כל 'תא' P3 = 8×8 pixels במקור. אם חפץ קטן יותר — מוחמץ.",
-        "לפי batch size מהווה רק חלק מהתמונה המלאה.",
-        "imgsz גדול תמיד עדיף."
+        "תלוי בגודל ה-batch בלבד.",
+        "640 תמיד — זה ברירת המחדל וזהו.",
+        "imgsz גדול יותר תמיד עדיף ל-accuracy.",
+        "תלוי בגודל העצם הקטן ביותר שצריך לזהות: ב-stride 8 כל תא במפת P3 מכסה 8×8 פיקסלים במקור. עצם קטן מזה יוחמץ. לעצמים קטנים מגדילים imgsz.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**מתמטיקה**: ב-imgsz=640, stride 8 של P3 = 80×80 feature map. כל 'פיקסל' של feature map רואה 8×8 פיקסלים במקור.\n\n"
-        "**Turkey Business (640)**: אנשים בצילום רחוב 30-80 פיקסלים — מזוהים טוב. "
-        "**Real_Time_CV (LPR)**: two-stage — YOLO מוצא רכב, crop, YOLO שני (plate) על ה-crop ב-imgsz 640. "
-        "אם היית רוצה plates ישירות ב-full frame — imgsz=1920+ עם GPU."
+        "**המתמטיקה**: ב-imgsz=640, מפת P3 היא 80×80. כל 'פיקסל' במפה מכסה "
+        "8×8 פיקסלים בתמונה המקורית. אם עצם גדלו רק 5×5 — הוא קטן מתא אחד "
+        "ויוחמץ בסבירות גבוהה.\n\n"
+        "**דוגמאות מהפרויקטים**:\n\n"
+        "Turkey Business (imgsz=640): אנשים ברחוב תופסים 30-80 פיקסלים — מזוהים "
+        "טוב. לא היה צורך ברזולוציה גבוהה יותר.\n\n"
+        "Real_Time_CV (לוחיות רישוי): הלוחית תופסת רק 20×10 פיקסלים בתמונה "
+        "מלאה. הפתרון — גישה דו-שלבית: YOLO ראשון מוצא רכב בתמונה מלאה, חותכים "
+        "את הרכב, ומריצים YOLO שני (שהוכשר במיוחד לוחיות) על החיתוך ב-imgsz=640. "
+        "עכשיו הלוחית תופסת 200×100 פיקסלים בחיתוך — מזוהה בקלות.\n\n"
+        "אם היינו רוצים לזהות לוחיות ישירות בתמונה מלאה ב-640, היינו מחמיצים "
+        "רובן. הפתרון: imgsz=1920 — אבל זה פי 9 בזמן חישוב ובזיכרון."
     ),
     project="Turkey Business + Real_Time_CV",
-    gotchas="imgsz גדול = latency גדל ריבועית (640→1280 = פי 4 זמן), VRAM פי 4.",
-    followups="למה two-stage LPR ולא end-to-end?"
+    gotchas="imgsz גדול מכפיל את זמן ההסקה ריבועית: 640→1280 = פי 4 זמן, פי 4 זיכרון.",
+    followups="למה גישה דו-שלבית עדיפה על חיזוי ישיר לעצמים קטנים?"
 ))
 
 BANK.append(Q(
     qid="CV-YL-010",
-    chapter=CHAPTERS[0],
-    title="conf threshold — משמעות",
+    chapter=CHAPTERS[1],
+    title="סף הביטחון (conf threshold)",
     difficulty="בסיסי",
-    prompt="מה התפקיד של conf threshold ב-inference?",
+    prompt="מה התפקיד של סף הביטחון (conf threshold) בחיזוי?",
     options=[
         "קובע את קצב הלמידה.",
-        "מסנן predictions עם ביטחון נמוך מה-threshold — לא משפיע על אימון, רק על post-processing.",
-        "לרוב על color thresholding, תלוי בscenario.",
-        "נקבע ב-training."
+        "נקבע באימון ולא ניתן לשינוי.",
+        "מסנן בשלב החיזוי חיזויים שציון הביטחון שלהם נמוך מהסף — לא משפיע על האימון כלל, רק על מה שהמודל 'מציע' לשלב הבא.",
+        "קובע את הרזולוציה של הקלט.",
     ],
-    correct=1,
+    correct=2,
     answer=(
-        "conf threshold הוא hyperparameter ב-inference בלבד. מסנן predictions עם conf < threshold.\n\n"
-        "**ברירת מחדל Ultralytics**: 0.25-0.5. "
-        "**Turkey Business** (conf=0.30): בגלל re-ID ו-anomaly gate שבהמשך, עדיף recall גבוה ו-FP שמסוננים בשלב 2. "
-        "**RoadGuard** (conf גבוה 0.5-0.6): כל detection מוביל להחלטת סוכן — FP עולים במעורבות אנושית."
+        "סף הביטחון הוא היפרפרמטר בחיזוי בלבד. הוא מסנן חיזויים שהציון שלהם "
+        "(conf = objectness × class_probability) נמוך מהסף. ברירת המחדל ב-Ultralytics: "
+        "0.25. תלוי מאוד בסוג המשימה:\n\n"
+        "**Turkey Business** (conf=0.30): בחרנו סף נמוך יחסית כי אחרי הזיהוי יש "
+        "שלבים נוספים — חתימת מראה לזיהוי חוזר, שער אנומליה. עדיף recall גבוה "
+        "וחיזויי שווא יסוננו בהמשך.\n\n"
+        "**RoadGuard** (conf=0.5-0.6): כאן סף גבוה יותר. כל זיהוי שמגיע לצד הסוכן "
+        "יוצר עומס (סוכן שמחליט אם להעלות לטיפול דחוף). חיזוי שווא עולה במעורבות "
+        "אנושית — עדיף precision גבוה.\n\n"
+        "**כלל אצבע**: אם יש פייפליין רב-שלבי שמנפה הלאה — סף נמוך (0.25-0.3). "
+        "אם החלטה נסגרת כאן ואין סינון הלאה — סף גבוה (0.5+)."
     ),
     project="Turkey Business + RoadGuard",
-    followups="איך תקבע conf ב-production? על דאטה validation או על פידבק אמיתי?"
+    followups="איך קובעים את הסף הנכון? בדיקה על מאגר validation?"
 ))
 
 
@@ -294,810 +632,996 @@ BANK.append(Q(
 
 BANK.append(Q(
     qid="CV-MT-001",
-    chapter=CHAPTERS[1],
-    title="IoU — הגדרה",
+    chapter=CHAPTERS[2],
+    title="נוסחת IoU",
     difficulty="בסיסי",
-    prompt="מהי הנוסחה של IoU בין bbox חזוי ל-ground truth?",
+    prompt="מהי נוסחת IoU (Intersection over Union) בין תיבה חזויה לתיבת אמת?",
     options=[
-        "|B_p| / |B_g|",
-        "|B_p ∩ B_g| / |B_p ∪ B_g|",
-        "1 − (distance between centers)",
-        "|B_p ∩ B_g| / |B_p|"
+        "גודל החפיפה חלקי גודל התיבה החזויה.",
+        "גודל החפיפה חלקי גודל האיחוד של שתי התיבות.",
+        "המרחק בין מרכזי התיבות חלקי 100.",
+        "היחס בין שטחי התיבות.",
     ],
     correct=1,
     answer=(
-        "IoU (Intersection over Union, Jaccard index) = שטח החפיפה / שטח האיחוד. טווח 0-1.\n\n"
-        "**COCO default**: TP דורש IoU ≥ 0.5. autonomous driving לרוב 0.7+.\n\n"
-        "**חישוב**:\n"
-        "inter = max(0, min(x2_p,x2_g) − max(x1_p,x1_g)) × max(0, min(y2_p,y2_g) − max(y1_p,y1_g))\n"
-        "union = area_p + area_g − inter\n"
-        "IoU = inter / union"
+        "IoU הוא המדד הסטנדרטי להשוות בין שתי תיבות:\n\n"
+        "IoU = שטח החפיפה / שטח האיחוד\n\n"
+        "הטווח: 0 (אין חפיפה כלל) עד 1 (חפיפה מושלמת).\n\n"
+        "בפרקטיקה מוגדר סף (לרוב 0.5): אם IoU של חיזוי עם תיבת אמת עובר את הסף "
+        "— החיזוי נחשב חיובי אמיתי (TP). אחרת — חיובי שגוי (FP).\n\n"
+        "בתחום נהיגה אוטונומית מחמירים יותר (0.7 ואפילו 0.8). במאגרים ציבוריים "
+        "(COCO) לרוב 0.5 ומעלה."
     ),
-    gotchas="IoU לא מעניש רחוק — שני boxes ללא חפיפה הם IoU=0 בלי קשר למרחק. לכן CIoU ב-loss.",
-    followups="מה זה GIoU? למה CIoU הוא ברירת המחדל ב-YOLOv8?"
+    code="# חישוב IoU בפייתון\nx1_i = max(x1_p, x1_g); y1_i = max(y1_p, y1_g)\nx2_i = min(x2_p, x2_g); y2_i = min(y2_p, y2_g)\ninter = max(0, x2_i-x1_i) * max(0, y2_i-y1_i)\nunion = area_p + area_g - inter\niou = inter / union",
+    gotchas="IoU לא מעניש מרחק כשאין חפיפה כלל — שתי תיבות רחוקות מאוד הן IoU=0 בדיוק כמו תיבות שנוגעות. לכן ב-loss משתמשים ב-CIoU או GIoU."
 ))
 
 BANK.append(Q(
     qid="CV-MT-002",
-    chapter=CHAPTERS[1],
-    title="mAP — mean vs Average",
+    chapter=CHAPTERS[2],
+    title="מה זה mAP",
     difficulty="בינוני",
-    prompt="מה מייצגות המילים 'mean' ו-'Average' במדד mAP?",
+    prompt="מה משמעות האותיות 'mean' ו-'Average' במדד mAP (mean Average Precision)?",
     options=[
-        "mean = ממוצע של precision, Average = ממוצע של recall.",
-        "שניהם אותו דבר.",
-        "Average = שטח מתחת לעקומת PR של קלאס יחיד (AP לקלאס); mean = ממוצע ה-AP על פני הקלאסים.",
-        "mean = על תמונות, Average = על bboxes."
+        "שניהם אותו דבר — רק ניסוח משוכפל.",
+        "mean = על תמונות, Average = על תיבות.",
+        "mean = ממוצע precision, Average = ממוצע recall.",
+        "Average = השטח מתחת לעקומת Precision-Recall של קלאס יחיד (AP לקלאס); mean = ממוצע ערכי AP על פני כל הקלאסים.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**AP (Average Precision)** לקלאס יחיד = השטח מתחת לעקומת P-R. מחושב ע\"י P,R בהרבה thresholds, יצירת עקומה, אינטגרל.\n\n"
-        "**mAP** = ממוצע פשוט של AP על כל הקלאסים.\n\n"
-        "**mAP@0.5** = AP עם IoU threshold 0.5 (מקלה). **mAP@0.5:0.95** = ממוצע של AP ב-10 IoU thresholds (מדד הרשמי של COCO).\n\n"
-        "במאמרים, 'mAP' סתם = mAP@0.5:0.95."
+        "**AP (Average Precision) של קלאס יחיד**: סוקרים את כל החיזויים של אותו "
+        "קלאס ממויינים לפי ביטחון, מחשבים precision ו-recall בכל סף, ומחשבים את "
+        "השטח מתחת לעקומה. התוצאה: מספר יחיד בין 0 ל-1.\n\n"
+        "**mAP**: ממוצע פשוט של ה-AP על כל הקלאסים במאגר.\n\n"
+        "**סוגי mAP**:\n"
+        "- **mAP@0.5**: דורש IoU≥0.5 לסיווג חיזוי כ-TP. מקל. נהוג ב-PASCAL VOC.\n"
+        "- **mAP@0.5:0.95**: ממוצע של 10 ערכי mAP בספי IoU של 0.5, 0.55, ..., 0.95. "
+        "קשה משמעותית. זה המדד הרשמי של COCO וזה מה שמדווחים במאמרים.\n\n"
+        "כאשר מישהו אומר רק 'mAP' הכוונה לרוב ל-mAP@0.5:0.95."
     ),
-    gotchas="COCO משתמש ב-101-point interpolation (pycocotools).",
-    followups="למה mAP@0.5:0.95 קשה יותר? איזה class הכי מוריד mAP אצלך?"
+    gotchas="COCO משתמש ב-101-point interpolation (דרך pycocotools). PASCAL VOC השתמש ב-11-point — פחות מדויק.",
+    followups="למה mAP@0.5:0.95 קשה משמעותית? באילו ספים רוב המודלים מתחילים להיכשל?"
 ))
 
 BANK.append(Q(
     qid="CV-MT-003",
-    chapter=CHAPTERS[1],
-    title="Precision vs Recall",
+    chapter=CHAPTERS[2],
+    title="Precision מול Recall",
     difficulty="בסיסי",
-    prompt="מה ההגדרה של Precision ב-object detection?",
+    prompt="מה ההגדרה של Precision בזיהוי עצמים?",
     options=[
-        "TP / (TP+FP) — 'מה אחוז ה-detections שלי אמיתיים'.",
-        "TP / (TP+FN) — 'מה אחוז החפצים האמיתיים תפסתי'.",
-        "TP / FP.",
-        "mAP."
+        "TP חלקי (TP + FP) — מייצג את האחוז של הזיהויים שאמיתיים.",
+        "TP חלקי (TP + FN) — מייצג את האחוז של העצמים האמיתיים שנתפסו.",
+        "TP חלקי FP — יחס בין זיהויים נכונים לשגויים.",
+        "סכום כל המדדים חלקי 4.",
     ],
     correct=0,
     answer=(
-        "**Precision** = TP / (TP+FP) — 'כמה מה-detections שלי אמיתיים'. גבוה = לא מזהה שטויות.\n"
-        "**Recall** = TP / (TP+FN) — 'כמה מהאמיתיים תפסתי'. גבוה = לא מחמיץ.\n\n"
-        "**Trade-off**: conf נמוך → Recall↑ אבל גם הרבה FP → Precision↓.\n\n"
+        "**Precision** = TP / (TP + FP) = 'מה אחוז הזיהויים שלי אמיתיים'. "
+        "גבוה = לא מזהה דברים שלא קיימים.\n\n"
+        "**Recall** = TP / (TP + FN) = 'מה אחוז העצמים האמיתיים תפסתי'. "
+        "גבוה = לא מחמיץ עצמים.\n\n"
+        "קיימת התנגדות טבעית: הורדת סף הביטחון מעלה recall (תופס יותר) אבל גם "
+        "מכניסה הרבה חיזויי שווא (מוריד precision). העלאת הסף ההפך.\n\n"
         "**איך לבחור**:\n"
-        "- אבטחה/fire alerts (Real_Time_CV): Precision גבוה (FP עולה בהודעה שגויה)\n"
-        "- crowd counting (Turkey Business): Recall גבוה (re-ID יסנן FP)\n"
-        "- RoadGuard: מאוזן (FP מגיע לאופרטור, FN מחמיץ בור)"
+        "- Real_Time_CV — שכבת גילוי שריפה: precision גבוה חשוב. אזעקה שווא "
+        "מרגיזה משתמשים.\n"
+        "- Turkey Business — ספירת אנשים: recall גבוה. אדם שלא נספר — אבוד "
+        "לתמיד. חיזוי שווא יסונן ע\"י שלב re-ID שבא אחרי.\n"
+        "- RoadGuard — נזקי כביש: מאוזן. חיזוי שווא עולה זמן סוכן/אדם; החמצה "
+        "עולה בטיחות."
     ),
     project="Real_Time_CV + Turkey Business + RoadGuard",
-    gotchas="בעסק: 'Recall of 90% at Precision 95%' זה ניסוח פרקטי, לא mAP."
+    gotchas="בעסק נהוג לדבר במונחים של 'Recall 90% at Precision 95%' — לא ב-mAP בודד."
 ))
 
 BANK.append(Q(
     qid="CV-MT-004",
-    chapter=CHAPTERS[1],
-    title="NMS — אלגוריתם",
+    chapter=CHAPTERS[2],
+    title="אלגוריתם NMS",
     difficulty="בינוני",
     prompt="מהו השלב הראשון ב-NMS (Non-Max Suppression) הקלאסי?",
     options=[
-        "מחיקה של כל הboxes עם conf<threshold.",
-        "מיון boxes לפי confidence יורד.",
-        "חישוב IoU בין כל הזוגות.",
-        "בחירה אקראית של box."
+        "בחירה אקראית של תיבה אחת.",
+        "חישוב IoU בין כל הזוגות של התיבות.",
+        "מחיקה מראש של כל התיבות עם ציון נמוך מ-0.5.",
+        "מיון כל התיבות לפי ציון הביטחון, מהגבוה לנמוך.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**אלגוריתם NMS**:\n"
-        "1. מיון boxes לפי conf יורד.\n"
-        "2. לקחת את הראשון.\n"
-        "3. מחיקה של כל box אחר עם IoU ≥ threshold לזה שנבחר.\n"
-        "4. חזרה ל-2 עם הנותרים.\n\n"
-        "**ברירת מחדל**: IoU threshold = 0.45-0.5 (YOLOv8 = 0.7 ב-inference).\n\n"
-        "**Soft-NMS**: במקום למחוק, מוריד conf חופפים (לינארית/גאוסיאני). לצפיפויות גבוהות.\n"
-        "**Class-aware NMS**: NMS בנפרד לכל class."
+        "**אלגוריתם NMS המלא**:\n"
+        "1. מיון כל התיבות לפי ציון הביטחון יורד.\n"
+        "2. לקיחת התיבה עם הציון הכי גבוה.\n"
+        "3. מחיקת כל תיבה אחרת שה-IoU שלה עם הנבחרת גדול מהסף (לרוב 0.45-0.5).\n"
+        "4. חוזרים לצעד 2 עם התיבות הנותרות עד שהרשימה ריקה.\n\n"
+        "סף ה-IoU הוא היפרפרמטר: סף נמוך (0.3) מסיר הרבה תיבות, פחות כפילויות. "
+        "סף גבוה (0.7) נדרש בצפיפות גבוהה — שני אנשים סמוכים יכולים לגרום לתיבות "
+        "שחופפות ב-0.5, ואתה לא רוצה למחוק אחד מהם.\n\n"
+        "**Soft-NMS** (שיפור): במקום למחוק תיבות חופפות, מוריד להן את הציון "
+        "בצורה רציפה. שימושי בצפיפות גבוהה.\n\n"
+        "**Class-aware NMS**: מריץ NMS בנפרד לכל קלאס — רכב ורגלי שחופפים הם "
+        "שני חיזויים תקפים, לא כפילות."
     ),
-    gotchas="NMS רץ על CPU בברירת מחדל ב-Ultralytics — bottleneck אם יש אלפי predictions.",
-    followups="מה זה WBF (Weighted Boxes Fusion)? במה הוא עדיף על NMS?"
+    gotchas="NMS רץ על CPU בברירת מחדל ב-Ultralytics — יכול להיות צוואר בקבוק כשיש אלפי חיזויים על פריים.",
+    followups="מהו WBF (Weighted Boxes Fusion) ובמה הוא עדיף על NMS?"
 ))
 
 BANK.append(Q(
     qid="CV-MT-005",
-    chapter=CHAPTERS[1],
-    title="Confusion Matrix ב-detection",
+    chapter=CHAPTERS[2],
+    title="מטריצת בלבול בזיהוי",
     difficulty="בינוני",
-    prompt="איך מייצגים Confusion Matrix ב-detection (שהיא יותר מורכבת מ-classification)?",
+    prompt="איך בונים מטריצת בלבול (confusion matrix) בזיהוי עצמים, שהיא בעיה מורכבת יותר מסיווג?",
     options=[
-        "אפשר אבל דורש refactor מלא של ה-pipeline.",
-        "בונים שני confusion matrices — אחד ל-location אחד ל-class.",
-        "Matrix (K+1)×(K+1) עם background כשורה/עמודה אחרונה; TP matched במתמטיקה, FP/FN ב-background שורה/עמודה.",
-        "סופרים רק TP לכל class."
+        "מטריצה בגודל (K+1)×(K+1) עם רקע כשורה ועמודה אחרונה; חיזויי TP משויכים בתא של (קלאס אמת, קלאס חזוי). חיזויים בלי תיבת אמת תואמת נכנסים לעמודת הרקע (FP). תיבות אמת שלא נמצאו נכנסות לשורת הרקע (FN).",
+        "בונים שתי מטריצות נפרדות — אחת לסיווג ואחת ללוקליזציה.",
+        "אי אפשר — מטריצת בלבול היא רק לסיווג.",
+        "סופרים רק TP לכל קלאס ומציגים במטריצה אלכסונית.",
     ],
-    correct=2,
+    correct=0,
     answer=(
-        "**הקונספט**: (K+1)×(K+1), K=classes, השורה/עמודה האחרונה = background.\n"
-        "- [true_cls, pred_cls] += 1 לכל הזוגות matched (IoU≥thr)\n"
-        "- [true_cls, background] += 1 ל-GT שלא נמצאו = FN\n"
-        "- [background, pred_cls] += 1 ל-predictions בלי GT תואם = FP\n\n"
-        "**RoadGuard**: 4 קלאסים (D00, D10, D20, D40) + background. תמיד בדקנו את הקלאס שמתבלבל עם אחרים — "
-        "D10 ו-D20 קרובים (שניהם cracks), שלא תלמד אותם נכון אם הדאטה לא מאוזן."
+        "בסיווג פשוט כל קלט מקבל תווית אחת. בזיהוי יש גם מיקום (תיבה) וגם קלאס — "
+        "והחיזוי יכול להיות במיקום שגוי, או בקלאס שגוי, או לא קיים כלל.\n\n"
+        "**המטריצה**: (K+1)×(K+1) כאשר K = מספר הקלאסים. השורה/עמודה האחרונה "
+        "היא 'רקע'.\n\n"
+        "הכללים:\n"
+        "- חיזוי שמתאים לתיבת אמת (IoU≥הסף) מאותו קלאס: TP. מוסיפים ל-[אמת, חזוי].\n"
+        "- חיזוי עם IoU≥הסף לתיבת אמת מקלאס אחר: confusion, מוסיפים ל-[אמת_של_התיבה, קלאס_חזוי].\n"
+        "- חיזוי בלי תיבת אמת תואמת: FP. מוסיפים ל-[רקע, חזוי].\n"
+        "- תיבת אמת שלא נמצאה: FN. מוסיפים ל-[אמת, רקע].\n\n"
+        "**בפרויקט RoadGuard**: 4 קלאסים (D00, D10, D20, D40) + רקע. הבדיקה "
+        "הקבועה הראתה ש-D10 ו-D20 מתבלבלים הרבה — שניהם סוגי סדקים. נדרש יותר "
+        "דאטה להפרדה ביניהם."
     ),
-    project="RoadGuard",
-    followups="מה הקלאס שהכי מתבלבל עם אחרים בפרויקט שלך ולמה?"
+    project="RoadGuard"
 ))
 
 BANK.append(Q(
     qid="CV-MT-006",
-    chapter=CHAPTERS[1],
-    title="MOTA — מדד tracking",
+    chapter=CHAPTERS[2],
+    title="MOTA — מדד איכות למעקב",
     difficulty="מתקדם",
-    prompt="מה כולל המדד MOTA לtracking?",
+    prompt="מה כולל המדד MOTA (Multi-Object Tracking Accuracy)?",
     options=[
-        "בעיקר mAP לכל frame, אבל לא רק.",
-        "מספר ה-tracks מהווה רק חלק מהתמונה המלאה.",
-        "MOTA = 1 − (FN + FP + IDSW) / Σ GT. מחשיב גם detection errors וגם ID switches.",
-        "אורך ממוצע של track הוא המרכיב העיקרי, לצד גורמים נוספים."
+        "mAP פשוט לכל פריים.",
+        "רק מספר המסלולים.",
+        "אורך ממוצע של מסלול.",
+        "סכום של שלוש שגיאות: חיזויי שווא, תיבות שהוחמצו, והחלפות זהות — חלקי סך העצמים האמיתיים. הנוסחה: MOTA = 1 - (FN + FP + IDSW) / Σ GT.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**MOTA** (Multi-Object Tracking Accuracy):\n"
-        "MOTA = 1 − (FN + FP + IDSW) / Σ GT\n\n"
-        "- FN = חפץ אמיתי שלא זוהה\n"
-        "- FP = זוהה חפץ שלא קיים\n"
-        "- IDSW = track שינה ID על אותו חפץ — הבעיה הכואבת ב-Turkey Business (אותו אדם נספר כמה פעמים)\n\n"
-        "**HOTA** (חדש, 2020): מפצל ל-DetA (detection) ו-AssA (association). פחות biased.\n"
-        "**MOTP** = ממוצע IoU של matched pairs. נפרד מ-MOTA."
+        "הנוסחה: MOTA = 1 - (FN + FP + IDSW) / סך תיבות אמת.\n\n"
+        "**שלושת סוגי השגיאות**:\n"
+        "- FN: עצם אמת שלא זוהה בפריים.\n"
+        "- FP: חיזוי שלא תואם לעצם אמת.\n"
+        "- IDSW (ID Switch): מסלול שינה את מזהה העצם שלו באמצע — שגיאה שכואבת במיוחד "
+        "בפרויקט Turkey Business, כי אותו אדם נספר כמה פעמים.\n\n"
+        "**חלופות מודרניות**:\n"
+        "- **MOTP**: ממוצע IoU של הזיווגים הנכונים. מדד דיוק מרחבי נפרד.\n"
+        "- **HOTA**: פיצול ל-DetA (איכות זיהוי) + AssA (איכות שיוך). נחשב פחות "
+        "מוטה מ-MOTA. נהיה הסטנדרט החדש ב-benchmarks.\n"
+        "- **IDF1**: F1 על זיווג זהויות לאורך זמן. מגיב חזק לאיכות של שימור מסלול."
     ),
     project="Real_Time_CV + Turkey Business",
-    gotchas="MOTA יכול להיות שלילי (יותר שגיאות מ-GT).",
-    followups="מה זה IDF1 ולמה הוא לעתים מעניין יותר מ-MOTA?"
+    gotchas="MOTA יכול להיות שלילי אם יש יותר שגיאות מעצמים אמיתיים. לא אינטואיטיבי.",
+    followups="למה HOTA פחות מוטה מ-MOTA?"
 ))
 
 BANK.append(Q(
     qid="CV-MT-007",
-    chapter=CHAPTERS[1],
-    title="AP by size — small/medium/large",
+    chapter=CHAPTERS[2],
+    title="AP לפי גודל עצם",
     difficulty="בינוני",
-    prompt="מה הם הספים של COCO ל-AP_small, AP_medium, AP_large?",
+    prompt="מה הם הספים של COCO לחלוקת AP לעצמים small, medium, large?",
     options=[
-        "<10, 10-100, >100 פיקסלים.",
-        "<100, 100-500, >500 pixels.",
-        "small < 32² px², medium 32²-96², large ≥ 96². (מדידת area לא linear dimension).",
-        "קיים, אבל רק ב-edge cases נדירים."
+        "קטן מ-100, 100-500, מעל 500 פיקסלים.",
+        "קטן מ-10, 10-100, מעל 100 פיקסלים.",
+        "אין חלוקה ב-COCO.",
+        "שטח קטן מ-32² פיקסלים = small; 32²-96² = medium; מעל 96² = large. חשוב: השטח (area), לא אורך הצלע.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**הספים** (area ב-pixels², לתמונה 640×640):\n"
-        "- small: area < 32² = 1024 px² (≈ 32×32)\n"
+        "הספים בפיקסלים רבועיים (area):\n"
+        "- small: area < 32² = 1024 px² (בערך 32×32)\n"
         "- medium: 32² ≤ area < 96²\n"
         "- large: area ≥ 96² = 9216 px²\n\n"
-        "**במצלמות רחוב מלמעלה**:\n"
-        "- אדם רחוק: 15×25 = 375 px² → small\n"
-        "- רכב רחוק: 40×25 = 1000 px² → small\n"
-        "- אדם קרוב: 80×160 = 12800 px² → large\n\n"
-        "**Turkey Business + Real_Time_CV**: AP_small הוא המדד שמשנה. "
-        "YOLOv8s עם imgsz=640 נותן AP_small ~25-30 בלבד, AP_large 50+."
+        "**למה זה חשוב למצלמות רחוב**:\n"
+        "אדם רחוק במצלמת רחוב מלמעלה תופס 15×25 = 375 פיקסלים — small.\n"
+        "רכב רחוק: 40×25 = 1000 פיקסלים — עדיין small.\n"
+        "אדם קרוב למצלמה: 80×160 = 12,800 פיקסלים — large.\n\n"
+        "המשמעות: AP_small הוא המדד המשמעותי בפרויקטים כמו Turkey Business ו-Real_Time_CV. "
+        "YOLOv8s עם imgsz=640 נותן בערך AP_small=25-30 בלבד, AP_large מעל 50. "
+        "אם המטרה שלך היא עצמים רחוקים — או מגדילים imgsz, או משתמשים במודל גדול יותר."
     ),
-    project="Turkey Business + Real_Time_CV"
+    project="Turkey Business + Real_Time_CV",
+    followups="מה הטריק של inference ב-tiles (חלוקת התמונה לחתיכות חופפות) לשיפור AP_small?"
 ))
 
 BANK.append(Q(
     qid="CV-MT-008",
-    chapter=CHAPTERS[1],
-    title="KS vs AUC",
+    chapter=CHAPTERS[2],
+    title="KS מול AUC",
     difficulty="מתקדם",
-    prompt="למה לדווח גם AUC וגם KS (Kolmogorov-Smirnov) למסווג?",
+    prompt="למה לדווח גם AUC וגם מבחן KS (Kolmogorov-Smirnov) על מסווג?",
     options=[
-        "שניהם אותו דבר — כפילות.",
+        "שניהם אותו דבר, כפילות.",
         "KS חליפי ל-mAP.",
-        "AUC מודד sortable separability; KS = max|F_pos(t)−F_neg(t)| נותן את המרחק בפועל בין ההתפלגויות ואת ה-threshold האופטימלי.",
-        "AUC רק לbinary."
+        "AUC מודד עד כמה המסווג ממיין נכון (יכולת דירוג); KS מודד עד כמה ההתפלגויות של החיוביים והשליליים מופרדות בפועל ומציע את הסף האופטימלי להחלטה.",
+        "AUC רק לבינארי, KS למרובה קלאסים.",
     ],
     correct=2,
     answer=(
-        "**AUC** = הסתברות שהמסווג ידרג positive גבוה יותר מ-negative אקראית. AUC=0.9 מעולה — סדר טוב.\n"
-        "**KS** = מרחק מקסימלי בין ה-CDFs של החיובים מול השליליים. KS=0.666 = threshold מפריד 66.6% של החיובים מה-66.6% של השליליים.\n\n"
-        "למה שניהם? AUC יכול להיות 0.9 עם KS=0.4 — ממיין טוב אבל אין חיתוך מוחלט.\n\n"
-        "**Beirut**: מסווג של בניינים חשודים לנזק. AUC=0.901 מאשר שה-ranking טוב. KS=0.666 אומר שיש overlap — בניינים 'חשודים' שלא ניתנים להפרדה ויזואלית."
+        "**AUC (Area Under ROC)**: ההסתברות שהמסווג ידרג דוגמה חיובית גבוה יותר "
+        "מדוגמה שלילית אקראית. AUC=0.9 = דירוג טוב מאוד.\n\n"
+        "**KS (Kolmogorov-Smirnov)**: המרחק המקסימלי בין פונקציית ההתפלגות המצטברת "
+        "של הדוגמאות החיוביות לשליליות. KS=0.666 = קיים סף שמפריד 66.6% מהחיוביים "
+        "מ-66.6% מהשליליים.\n\n"
+        "**למה שניהם**: יכול להיות AUC=0.9 ו-KS=0.4 — כלומר דירוג מעולה אבל אין "
+        "סף ברור שמפריד היטב. KS אומר לך את היכולת לקבוע סף פרודוקטיבי.\n\n"
+        "**בפרויקט Beirut Street View**: מסווג לבנייני נזק מבוסס CLIP + regression "
+        "לוגיסטי. דיווחנו AUC=0.901 (דירוג טוב) וגם KS=0.666 (יש סף שימושי אבל "
+        "עדיין יש חפיפה — בניינים חשודים שקשה להפריד ויזואלית). שני המדדים משלימים "
+        "את התמונה."
     ),
     project="Beirut Street-View",
-    gotchas="KS רגיש לגדלי מדגם. עם <100 דגימות בכל קבוצה הוא רעשן."
+    gotchas="KS רגיש לגודל המדגם. עם פחות מ-100 דוגמאות בכל קבוצה — רועש מדי."
 ))
 
 BANK.append(Q(
     qid="CV-MT-009",
-    chapter=CHAPTERS[1],
-    title="ROC מול PR — מתי איזה",
+    chapter=CHAPTERS[2],
+    title="ROC מול Precision-Recall",
     difficulty="מתקדם",
-    prompt="מתי PR curve עדיף על ROC curve?",
+    prompt="מתי עקומת Precision-Recall עדיפה על עקומת ROC?",
     options=[
-        "בכל פעם שהimgsz גדול מ-640.",
-        "כשיש class imbalance קיצוני — ROC מראה FPR נמוך (TN גדול בדנומינטור) גם כשבפועל יש הרבה FP.",
-        "ל-multi-class מהווה רק חלק מהתמונה המלאה.",
-        "ל-regression מהווה רק חלק מהתמונה המלאה."
+        "כשיש חוסר איזון קיצוני בקלאסים — ROC מציג FPR נמוך (כי יש הרבה שליליים אמיתיים בדנומינטור) גם כשיש בפועל הרבה חיזויי שווא; PR שומר משמעות ב-precision ו-recall.",
+        "רק כשהמאגר קטן.",
+        "רק בסיווג מרובה קלאסים.",
+        "רק כשמשתמשים ב-GPU.",
     ],
-    correct=1,
+    correct=0,
     answer=(
-        "**הבעיה**: ROC = TPR מול FPR. FPR = FP / (FP + TN). כשיש המון TN, FPR קטן גם עם הרבה FP.\n\n"
-        "**דוגמה**: 10,000 frames ללא אנומליה, 100 אנומליות. המסווג מסמן 500 כ-אנומליה (100 TP + 400 FP).\n"
-        "- FPR = 400 / 10,000 = 4% — נראה טוב.\n"
-        "- Precision = 100 / 500 = 20% — בפועל גרוע!\n\n"
-        "**Turkey Business anomaly gate**: class imbalance. PR-AUC הוא המדד האמיתי שם."
+        "**הבעיה עם ROC בחוסר איזון**: ROC בונה TPR מול FPR. FPR = FP / (FP + TN). "
+        "כשיש המון שליליים אמיתיים (TN), הדנומינטור ענק, ו-FPR נשאר קטן גם כשיש "
+        "המון חיזויי שווא.\n\n"
+        "**דוגמה ממחישה**: 10,000 פריימים בלי אנומליה, 100 אנומליות אמיתיות. "
+        "המסווג מסמן 500 פריימים כאנומליה (מתוכם 100 TP + 400 FP).\n"
+        "- FPR = 400 / 10,000 = 4% — נשמע מצוין.\n"
+        "- Precision = 100 / 500 = 20% — מציאותית — גרוע!\n\n"
+        "**Turkey Business — שער אנומליה**: כל פריים הוא מועמד לאנומליה, אבל אנומליות "
+        "אמיתיות הן אחוז זעיר. כאן PR-AUC הוא המדד האמיתי שמשקף מה יקרה בפועל.\n\n"
+        "**Beirut — סיווג בניינים חשודים**: חוסר איזון פחות קיצוני (~5% חשודים). "
+        "כאן AUC עדיין שימושי, אבל PR נותן תמונה משלימה חשובה.\n\n"
+        "**המלצה כללית**: כשיחס חיובי:שלילי הוא פחות מ-1:10 — PR יותר חשוב מ-ROC."
     ),
-    project="Turkey Business",
-    followups="מה זה Average Precision כ-approximation של שטח PR?"
+    project="Turkey Business + Beirut"
 ))
 
 BANK.append(Q(
     qid="CV-MT-010",
-    chapter=CHAPTERS[1],
+    chapter=CHAPTERS[2],
     title="GroupKFold — מתי דרוש",
     difficulty="מתקדם",
-    prompt="מתי GroupKFold עדיף על KFold רגיל?",
+    prompt="מתי GroupKFold עדיף על KFold רגיל ב-cross-validation?",
     options=[
         "GroupKFold מהיר יותר.",
-        "GroupKFold הוא default ב-sklearn.",
-        "GroupKFold מייצר פחות folds.",
-        "כשיש structured correlation (time, geography, user, session) שלא מבוזרת ב-KFold — מייצרת data leakage."
+        "GroupKFold הוא ברירת המחדל של sklearn.",
+        "GroupKFold מייצר פחות חלוקות.",
+        "כשיש מבנה של קבוצות בדאטה (רצפי זמן, תמונות מאותו מקור, סשנים של אותו משתמש) שעלול ליצור 'דליפת מידע' ב-KFold רגיל שיפזר דוגמאות דומות בין train ל-test.",
     ],
     correct=3,
     answer=(
-        "**הבעיה**: Data Leakage. frames רצופים, sessions של אותו משתמש, תמונות מאותו מקור — near-duplicates.\n\n"
-        "**KFold רגיל**: יפזר אותם בין train/test → המודל ראה תמונה כמעט זהה → accuracy מנופחת.\n"
-        "**GroupKFold**: group שלם נשאר בחטיבה אחת → CV מציאותי.\n\n"
-        "**Beirut**: Mapillary sequence = רצף frames. group=sequence. AUC=0.901 מציאותי.\n"
-        "**RoadGuard**: אותו עקרון עם reports מאותו submission user."
+        "**הבעיה — דליפת מידע (data leakage)**: פריימים סמוכים מאותו סרטון, "
+        "תמונות מאותה גלריה, או מדידות מאותו משתמש הם 'כמעט כפילויות'. אם "
+        "KFold רגיל יפזר אותן בין train ל-test — המודל 'רואה' תמונה כמעט זהה "
+        "באימון ובבדיקה, ומקבל דיוק מנופח שלא יכליל לדוגמאות חדשות אמיתיות.\n\n"
+        "**הפתרון — GroupKFold**: קבוצה שלמה נשארת באותה חלוקה. אם group=sequence_id, "
+        "כל הפריימים מרצף אחד ייכנסו או ל-train או ל-test — לא לשניהם.\n\n"
+        "**בפרויקט Beirut**: הדאטה מכיל 43,611 תמונות ב-Mapillary, מאורגנות ברצפי "
+        "צילום (מכונית שצילמה ברצף). הגדרנו group=sequence_id. מסווג CLIP + regression "
+        "לוגיסטי הראה AUC=0.901 — מציאותי, לא מנופח.\n\n"
+        "**בפרויקט RoadGuard**: אותו עקרון — reports מאותו משתמש לא פוזרו בין "
+        "train ל-test. אחרת המודל היה לומד 'סגנון הצילום של המשתמש' ולא 'סוג הנזק'."
     ),
-    project="Beirut Street-View + RoadGuard",
-    gotchas="StratifiedGroupKFold (sklearn 1.0+) שומר גם class balance.",
-    followups="איך תזהה data leakage בפרויקט חדש?"
+    project="Beirut + RoadGuard",
+    gotchas="StratifiedGroupKFold (sklearn 1.0+) שומר גם על איזון קלאסים בין חלוקות — שימושי כשיש חוסר איזון + קבוצות.",
+    followups="איך מזהים דליפת מידע בפרויקט שהתחלת בו עכשיו?"
 ))
 
 
 # ==========================================================================
-# Chapter 3: Training, Finetuning & Augmentation (10 questions)
+# Chapter 3: Training, Finetuning, Augmentation (10 questions)
 # ==========================================================================
 
 BANK.append(Q(
     qid="CV-TR-001",
-    chapter=CHAPTERS[2],
-    title="Transfer Learning — freeze או unfreeze",
+    chapter=CHAPTERS[3],
+    title="Transfer Learning — להקפיא או לא",
     difficulty="בסיסי",
-    prompt="מתי כדאי להקפיא את ה-backbone בtransfer learning?",
+    prompt="מתי כדאי להקפיא את ה-backbone באימון מסוג transfer learning?",
     options=[
-        "כאשר conf threshold נמוך מ-0.4.",
-        "כשהדאטה שלך קטן ודומה לדאטה של ה-pretrained; פותחים הכל כשהדומיין שונה סמנטית או שיש עשרות אלפי תמונות.",
-        "רק כשמדובר במודלים שאומנו מאפס (without pretrained weights).",
-        "לרוב על GPU, תלוי בscenario."
+        "תמיד — להקפיא זה תמיד עדיף.",
+        "אף פעם לא להקפיא.",
+        "רק כשיש GPU חזק.",
+        "כשהמאגר קטן יחסית והדומיין שלו דומה לדומיין של המודל המאומן מראש; פותחים את ה-backbone כשהדומיין שונה סמנטית או שיש עשרות אלפי תמונות שיכולות לאמן אותו מחדש.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**Freeze backbone**: מאמן רק ה-head. יתרון: מהיר, פחות overfitting.\n"
-        "**Unfreeze full**: מאמן הכל. יתרון: המודל מסתגל לדומיין.\n\n"
-        "**RoadGuard**: YOLOv8n על RDD2022. דאטה ~10K, classes דומים ל-COCO. התחלה frozen → unfreeze אחרי 20 epochs (gradual).\n"
-        "**Turkey Business**: pretrained COCO מצוין — classes (person, vehicle) הם אותם. לא finetune בכלל.\n"
-        "**Beirut**: CLIP frozen + logistic regression בראש. אופטימלי כשהדאטה קטן ו-CLIP חזק."
+        "**להקפיא את ה-backbone**: מאמנים רק את ה-head. יתרונות: מהיר, פחות "
+        "overfitting במאגרים קטנים, דורש פחות GPU.\n\n"
+        "**לפתוח את הכל**: מאמנים את כל הרשת. יתרונות: המודל מסתגל לדומיין שונה.\n\n"
+        "**דוגמאות מהפרויקטים**:\n\n"
+        "RoadGuard (נזקי כביש): YOLOv8n עם אימון על מאגר RDD2022 (כ-10K תמונות), "
+        "קלאסים של נזקי כביש שדומים פחות לקלאסים של COCO. התחלנו עם backbone "
+        "קפוא, אחרי 20 epochs פתחנו את כל הרשת (unfreeze הדרגתי).\n\n"
+        "Turkey Business: אנשים ורכבים — בדיוק הקלאסים של COCO. השתמשנו ב-YOLOv8s "
+        "המקורי בלי finetune כלל.\n\n"
+        "Beirut (בנייני נזק): מאגר קטן (~2000 תמונות מתויגות). השתמשנו ב-CLIP "
+        "קפוא + regression לוגיסטי מעליו. דרך מקובלת כשהמאגר קטן וה-feature "
+        "extractor (CLIP) כבר חזק."
     ),
     project="All",
-    gotchas="ב-PyTorch: freeze = set requires_grad=False + לא להכניס ל-optimizer param_groups."
+    gotchas="ב-PyTorch להקפאה: param.requires_grad = False + לא להכניס ל-optimizer param_groups."
 ))
 
 BANK.append(Q(
     qid="CV-TR-002",
-    chapter=CHAPTERS[2],
-    title="Mosaic augmentation",
+    chapter=CHAPTERS[3],
+    title="Mosaic Augmentation",
     difficulty="בינוני",
-    prompt="מה Mosaic augmentation עושה?",
+    prompt="מה עושה Mosaic Augmentation?",
     options=[
-        "מסובב כל תמונה ב-90°.",
-        "מוסיף רעש לבן.",
-        "מעביר RGB לאפור.",
-        "לוקח 4 תמונות random, מורכיב ל-2×2 grid ומשתמש בהרכב כתמונת אימון אחת."
+        "מסובב כל תמונה בזווית של 90 מעלות.",
+        "מוסיף רעש לבן לפיקסלים.",
+        "מעביר את התמונה מ-RGB לגווני אפור.",
+        "בוחר 4 תמונות אקראיות מהמאגר, חותך חלקים מהן ומרכיב אותן כרשת 2×2 לתמונת אימון אחת. התיבות התוחמות מעודכנות בהתאם. התוצאה: המודל רואה אפקטיבית פי 4 עצמים בכל batch, כולל עצמים בשוליים.",
     ],
     correct=3,
     answer=(
         "**המנגנון**:\n"
-        "1. בחר 4 תמונות random.\n"
-        "2. חתוך כל אחת.\n"
-        "3. הדבק ב-2×2 grid.\n"
-        "4. חשב bboxes מחדש.\n"
-        "5. resize ל-imgsz.\n\n"
+        "1. בוחרים 4 תמונות אקראיות מהמאגר.\n"
+        "2. חותכים כל אחת באזור אקראי.\n"
+        "3. מרכיבים ברשת 2×2 לתמונה אחת.\n"
+        "4. התיבות התוחמות של כל תמונה מתוקנות לקואורדינטות החדשות, כולל חיתוך "
+        "של עצמים שנופלים חלקית מחוץ למסגרת.\n"
+        "5. הכל עובר resize לגודל imgsz הסופי.\n\n"
         "**יתרונות**:\n"
-        "- Batch effective = 4x\n"
-        "- חפצים באזורים שוליים (רוב ה-datasets מרכזיים)\n"
-        "- חפצים small — נוצרים טבעית\n\n"
-        "**מכבים ב-10 epochs אחרונים** (close_mosaic=10) כדי שהמודל יראה תמונות 'רגילות'.\n\n"
-        "**אזהרה ל-Real_Time_CV**: Mosaic לא עובד על tracking — training על תמונות בודדות, val על video."
+        "- batch effective פי 4 (תמונה אחת שנטענת = 4 תמונות לוגיות).\n"
+        "- עצמים בשוליים — רוב המאגרים ממרכזים עצמים, Mosaic מראה הקשר של שוליים.\n"
+        "- עצמים קטנים — נוצרים באופן טבעי כשחותכים תמונה מלאה ומכווצים.\n\n"
+        "**מכבים ב-10 ה-epochs האחרונים** (close_mosaic=10) כדי שהמודל יראה תמונות "
+        "אמיתיות לפני סיום האימון ויתאזן.\n\n"
+        "**אזהרה ל-tracking**: Mosaic אינו מתאים לאימון של מעקב על וידאו — כל "
+        "פריים חייב להישמר בשלמותו כדי ללמוד את התנועה בין פריימים."
     ),
     project="Real_Time_CV",
-    gotchas="Ultralytics: close_mosaic=10 = מכבה ב-10 epochs אחרונים.",
-    followups="מה זה mixup ולמה Ultralytics משאיר אותו על 0 default?"
+    gotchas="ב-Ultralytics: close_mosaic=10 = מכבה ב-10 epochs האחרונים. ברירת המחדל.",
+    followups="מה זה Mixup ולמה הוא default 0 ב-Ultralytics?"
 ))
 
 BANK.append(Q(
     qid="CV-TR-003",
-    chapter=CHAPTERS[2],
-    title="טיפול ב-class imbalance",
+    chapter=CHAPTERS[3],
+    title="חוסר איזון בקלאסים",
     difficulty="מתקדם",
-    prompt="מה הגישה הנפוצה להתמודד עם class imbalance ב-detection?",
+    prompt="מה הגישה הנפוצה להתמודדות עם חוסר איזון בקלאסים בזיהוי עצמים?",
     options=[
-        "מתעלמים.",
-        "בעיקר data augmentation, אבל לא רק.",
-        "שילוב של weighted loss/focal loss, minority-class augmentation, ו-per-class thresholds ב-inference.",
-        "GPU יותר חזק הוא המרכיב העיקרי, לצד גורמים נוספים."
+        "מתעלמים — המודל יסתדר לבד.",
+        "רק augmentation רגיל מספיק.",
+        "רק GPU יותר חזק.",
+        "שילוב: weighted loss או focal loss, augmentation מוגבר לקלאסים מיעוט, וספי ביטחון שונים לכל קלאס בשלב החיזוי.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**גישות עיקריות**:\n"
-        "1. **Weighted loss**: cls_pw=[1,1,1,10] למחצלאים נדירים.\n"
-        "2. **Focal Loss**: FL = -α(1-p)^γ log(p). γ=2 ממקד על hard examples.\n"
-        "3. **Augmentation ייעודי**: aug אגרסיבי רק על minority classes.\n"
-        "4. **Per-class threshold**: conf=0.3 ל-rare class, 0.5 ל-majority.\n\n"
-        "**RoadGuard בפועל**: השתמשת ב-policy.yaml עם thresholds שונים — D40 (pothole) עם conf=0.3 (drag), D00 (common crack) עם 0.5. "
-        "במקום לשנות אימון — שינית את ה-decision layer."
+        "**הגישות המקובלות**:\n\n"
+        "1. **Weighted loss**: נותנים משקל גבוה יותר לקלאסים הנדירים. ב-Ultralytics "
+        "יש אופציה cls_pw = [1, 1, 1, 10] (המיעוט נחשב פי 10).\n\n"
+        "2. **Focal Loss**: נוסחה שמדגישה דוגמאות קשות ומדכאת דוגמאות קלות. "
+        "FL = -α(1-p)^γ log(p) עם γ=2 תמקד את הלמידה על דוגמאות שהמודל עדיין לא "
+        "שלט בהן.\n\n"
+        "3. **Augmentation ממוקד**: אגרסיבי רק לקלאסים בודדים. למשל copy-paste "
+        "של תיבות של הקלאס הנדיר על תמונות של קלאסים נפוצים.\n\n"
+        "4. **ספי ביטחון מותאמים אישית**: במקום conf=0.5 לכולם — 0.3 לקלאס נדיר, "
+        "0.6 לקלאס נפוץ.\n\n"
+        "**בפרויקט RoadGuard**: במאגר RDD2022 יש ארבעה קלאסים של נזקים. D00 "
+        "(סדקים אורכיים) היה נפוץ פי 10 מ-D40 (בורות). במקום לשנות את האימון, "
+        "שינינו את policy.yaml — סף נמוך יותר ל-D40 בשלב ההחלטה של הסוכן. "
+        "טריק מוצלח שדרש עבודה מינימלית."
     ),
     project="RoadGuard",
-    followups="מה זה Class Balanced Loss? מתי עדיף על focal?"
+    followups="מה זה Class Balanced Loss ומתי הוא עדיף על Focal?"
 ))
 
 BANK.append(Q(
     qid="CV-TR-004",
-    chapter=CHAPTERS[2],
-    title="Cosine LR schedule",
+    chapter=CHAPTERS[3],
+    title="Cosine Learning Rate",
     difficulty="בינוני",
-    prompt="מה היתרון של cosine LR schedule על step drops?",
+    prompt="מה היתרון של cosine learning rate schedule על צעדים סקאלריים (step drops)?",
     options=[
-        "cosine קבוע לאורך האימון.",
-        "cosine עולה לאורך האימון.",
-        "שינוי חלק מאט ציקוים של instabilities ('שוק') ב-BN statistics שצעדים סקאלרים (lr /= 10) יוצרים.",
-        "LR יורד לינארית בcosine."
+        "קצב הלמידה קבוע לאורך האימון.",
+        "קצב הלמידה עולה לאורך האימון.",
+        "בצעדים סקאלריים יש ירידות חדות שיוצרות 'זעזוע' בסטטיסטיקות של Batch Norm. שינוי חלק של cosine מאפשר מעבר עדין בלי אי-יציבות.",
+        "קצב הלמידה נשאר כמו warmup לנצח.",
     ],
     correct=2,
     answer=(
         "**הנוסחה**:\n"
         "lr(t) = lr_0 × ((1 + cos(π·t/T)) / 2) × (1-lrf) + lrf·lr_0\n\n"
-        "**Warmup** (3 epochs): lr=0 → lr_0 לינארי. נחוץ כי:\n"
-        "1. BN statistics לא יציבות בהתחלה\n"
-        "2. Gradient explosion ב-pretrained + random-init head\n\n"
-        "**Step vs cosine**: Step (lr /= 10 כל 30 epochs) יוצר shocks. Cosine חלק → אין instabilities.\n\n"
-        "**RoadGuard**: אימון YOLOv8n על RDD2022 ~100 epochs, lr0=0.01, lrf=0.01."
+        "כאשר T = מספר epochs כולל, lrf = יחס סופי (לרוב 0.01 = המודל יסיים עם "
+        "1% מהקצב ההתחלתי).\n\n"
+        "**Warmup** (3 epochs ב-YOLOv8): lr עולה לינארית מאפס ל-lr_0. נחוץ כי:\n"
+        "- Batch Norm עדיין לא ייצב את הסטטיסטיקות שלה בהתחלה.\n"
+        "- משקלים מאומנים מראש + head מאותחל אקראית יוצרים גרדיאנטים גדולים שיכולים להתפוצץ.\n\n"
+        "**Step drops לעומת cosine**: צעד (lr /= 10 כל 30 epochs) יוצר 'שוק' "
+        "מערכתי — הסטטיסטיקות של BN לא מעודכנות לקצב החדש ונדרש זמן התאוששות. "
+        "Cosine זורם חלק — בלי אי-יציבויות.\n\n"
+        "**ב-RoadGuard**: אימון YOLOv8n על RDD2022 ב-100 epochs, lr0=0.01, "
+        "lrf=0.01. הקצב הסופי 0.0001 — מאפשר finetune עדין של התוצאה."
     ),
     project="RoadGuard",
-    gotchas="ב-fine-tuning (לא מאפס), lr0 צריך להיות נמוך יותר (0.001)."
+    gotchas="ב-finetuning (לא מאפס) lr0 צריך להיות נמוך יותר — 0.001 במקום 0.01, אחרת תהרוס את המשקלים המאומנים מראש."
 ))
 
 BANK.append(Q(
     qid="CV-TR-005",
-    chapter=CHAPTERS[2],
+    chapter=CHAPTERS[3],
     title="Early Stopping — patience",
     difficulty="בסיסי",
-    prompt="מהו התפקיד של patience ב-early stopping?",
+    prompt="מה תפקיד הפרמטר patience ב-early stopping?",
     options=[
-        "קבוע של epochs.",
-        "מחליט מתי לעצור random.",
-        "מספר epochs ללא שיפור ב-fitness לפני עצירה.",
-        "נכון חלקית — early stopping ב-YOLO תלוי בגרסה."
+        "קובע כמה epochs לאמן בסך הכל.",
+        "אין early stopping ב-YOLO.",
+        "מחליט באופן אקראי מתי לעצור.",
+        "מספר ה-epochs ללא שיפור ב-fitness לפני שהאימון נעצר אוטומטית.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**המנגנון**: Ultralytics עוקב אחרי 'fitness' (weighted metrics). אם אין שיפור ב-patience epochs (default 50), עצור.\n\n"
-        "**Fitness** = 0.1·mAP50 + 0.9·mAP@0.5:0.95.\n\n"
-        "**המלצה**:\n"
-        "- patience=30-50 לאימון מאפס\n"
-        "- 10-15 לfine-tuning\n\n"
-        "**RoadGuard**: patience=30, RDD2022 מתכנס ב-~80 epochs — אימון נעצר באמצע דרך אם אין שיפור."
+        "**המנגנון ב-Ultralytics**: אחרי כל epoch מחשבים fitness (שילוב מדדים, "
+        "בעיקר mAP@0.5:0.95). אם אין שיפור ב-patience epochs רצופים — עוצרים.\n\n"
+        "**נוסחת fitness ב-YOLOv8**: 0.1·mAP@0.5 + 0.9·mAP@0.5:0.95.\n\n"
+        "**המלצות לערך של patience**:\n"
+        "- אימון מאפס על מאגר גדול: 30-50.\n"
+        "- finetune: 10-15 (מתכנס מהר, אין טעם לחכות הרבה).\n"
+        "- ברירת המחדל: 50.\n\n"
+        "**בפרויקט RoadGuard**: השתמשנו ב-patience=30. אימון YOLOv8n על RDD2022 "
+        "התכנס בערך ב-80 epochs מתוך 100 מוקצים — נעצר אוטומטית ב-epoch 80.\n\n"
+        "**יתרון**: חוסכים זמן GPU ומונעים overfitting (המשך אימון אחרי שהמדד "
+        "עצר לעלות יכול להזיק)."
     ),
     project="RoadGuard",
-    followups="מה זה best.pt מול last.pt? למה Ultralytics שומר שניהם?"
+    followups="מה ההבדל בין best.pt ל-last.pt? למה Ultralytics שומר את שניהם?"
 ))
 
 BANK.append(Q(
     qid="CV-TR-006",
-    chapter=CHAPTERS[2],
-    title="HSV augmentation",
+    chapter=CHAPTERS[3],
+    title="HSV Augmentation",
     difficulty="מתקדם",
-    prompt="למה HSV augmentation חשוב במיוחד לדאטה מכמה מצלמות שונות?",
+    prompt="למה HSV augmentation חשוב במיוחד כשהדאטה מגיע ממצלמות שונות?",
     options=[
-        "כי HSV פורמט קל יותר לאמן.",
-        "כל מצלמה עם חתימת צבע שונה (white balance, exposure). בלי HSV aug המודל לומד את הצבע של המצלמה, לא של החפץ.",
-        "לרוב ל-classification, תלוי בscenario.",
-        "לא חשוב."
+        "כי HSV הוא פורמט יותר קל לאימון.",
+        "רק לסיווג תמונות, לא לזיהוי עצמים.",
+        "לא חשוב במיוחד.",
+        "לכל מצלמה יש איזון לבן (white balance) וחשיפה שונים. בלי HSV augmentation, המודל לומד את הצבע המייחד של המצלמה במקום את הצבע של העצם.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**הבעיה**: Beirut מכיל 43,611 תמונות מכמה מצלמות (GoPro, iPhones, dedicated cams), על פני 10 שנים.\n\n"
-        "**בלי HSV aug**: המודל ילמד ש-iPhone5 מ-2015 = damaged, או ש-GoPro = buildings.\n\n"
-        "**HSV ב-Ultralytics**:\n"
-        "- hsv_h=0.015 (H shift ±1.5%)\n"
-        "- hsv_s=0.7 (S scale ±70%)\n"
-        "- hsv_v=0.4 (V scale ±40%)\n\n"
-        "**Beirut**: CLIP כבר invariant ל-HSV כי אומן על מיליארד תמונות — לכן עקפת את זה לגמרי.\n"
-        "**RoadGuard**: נזק מצולם באור יום/לילה, עם flash/בלי → HSV aug חיוני."
+        "**הבעיה**: מאגר Beirut מכיל 43,611 תמונות ממצלמות שונות (GoPro, iPhone, "
+        "מצלמות ייעודיות של Mapillary) שצולמו לאורך 10 שנים. לכל מצלמה יש חתימה "
+        "צבעונית משלה — צבע האיזון הלבן, טווח דינמי, חמימות.\n\n"
+        "**בלי HSV augmentation**: המודל יכול ללמוד 'iPhone 5 מ-2015 = נזק', או "
+        "'GoPro = בניין'. הוא לא ילמד את הדפוס האמיתי של נזק אלא את החתימה של "
+        "המכשיר.\n\n"
+        "**HSV augmentation ב-Ultralytics**:\n"
+        "- hsv_h = 0.015 (שינוי hue ±1.5%)\n"
+        "- hsv_s = 0.7 (שינוי saturation ±70%)\n"
+        "- hsv_v = 0.4 (שינוי value/brightness ±40%)\n\n"
+        "אגרסיבי אבל נכון למאגרים מגוונים.\n\n"
+        "**ב-Beirut בפועל**: CLIP כבר למד איזון מיליארדי תמונות באימון — הוא "
+        "invariant ל-HSV. לכן השתמשנו בו קפוא ודילגנו על augmentation מורכב.\n\n"
+        "**ב-RoadGuard**: תמונות של נזקי כביש מצולמות באור יום, לילה, עם פלאש, "
+        "בלי פלאש. HSV augmentation חיוני כדי שהמודל לא ילמד את תאורת הצילום."
     ),
     project="Beirut + RoadGuard",
-    gotchas="HSV aug לא עובד על אינפרא-אדום. שם צריכים augmentations שונים."
+    gotchas="HSV augmentation לא עוזר לצילומי אינפרא-אדום או תרמיים — שם צריך גישה אחרת."
 ))
 
 BANK.append(Q(
     qid="CV-TR-007",
-    chapter=CHAPTERS[2],
-    title="Copy-Paste augmentation",
+    chapter=CHAPTERS[3],
+    title="Copy-Paste Augmentation",
     difficulty="מתקדם",
-    prompt="מתי Copy-Paste augmentation עוזר הכי הרבה?",
+    prompt="מתי copy-paste augmentation עוזר במיוחד?",
     options=[
-        "בכל scenario שבו המודל אומן עם batch size גדול מ-32.",
-        "לרוב על video, תלוי בscenario.",
-        "למחצלאים נדירים (minority classes) עם segmentation masks זמינים — מכפיל דוגמאות.",
-        "על COCO הוא המרכיב העיקרי, לצד גורמים נוספים."
+        "תמיד — לכל סוג מאגר.",
+        "רק על וידאו.",
+        "רק על מאגר COCO.",
+        "לקלאסים נדירים כשיש masks של סגמנטציה — מכפיל את מספר הדוגמאות של הקלאס המיעוטי על ידי הדבקת עצמים אמיתיים על תמונות חדשות.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**המנגנון**: דוחף חפץ (עם mask) מ-image_source ל-image_target. דורש segmentation mask, לא רק bbox.\n\n"
-        "**איפה הכי עוזר**: minority classes. Copy-paste של pothole (D40) מ-10 תמונות על 100 תמונות חדשות = 100 דוגמאות חדשות.\n\n"
-        "**Ultralytics**: copy_paste=0.5 פירושו 50% מה-batches.\n\n"
-        "**הבעיה עם צילומי רחוב חיים (Turkey Business, Real_Time_CV)**: יוצר תמונות לא-מציאותיות (אדם 'מרחף' על כביש).\n\n"
-        "**המלצה**: copy-paste מעולה עם אובייקטים static (road damage), גרוע עם דינמיים."
+        "**המנגנון**: בוחרים עצם עם mask של סגמנטציה מתמונה א', ומדביקים אותו "
+        "על תמונה ב'. העצם נשתל במיקום אקראי, עם התאמות לאור ורקע.\n\n"
+        "**דרישה קריטית**: צריך segmentation mask, לא רק תיבה תוחמת. כי מעתיקים "
+        "את הצורה המדויקת של העצם, לא ריבוע.\n\n"
+        "**איפה עוזר הכי הרבה**: קלאסים מיעוטיים. דוגמה: במאגר של נזקי כביש יש רק "
+        "10 תמונות עם בור (pothole). copy-paste של הבור על 100 תמונות אחרות = "
+        "100 דוגמאות נוספות, בחינם.\n\n"
+        "**ב-Ultralytics**: הפרמטר copy_paste=0.5 פירושו שב-50% מה-batches מבוצע "
+        "copy-paste.\n\n"
+        "**הבעיה בפרויקטים של מצלמות חיות**: copy-paste יוצר תמונות לא-מציאותיות. "
+        "אדם שמודבק על מסלול המראה כאילו הוא מרחף. למאגרים סטטיים (נזק כביש, "
+        "מסמכים) זה עובד מצוין; למאגרים דינמיים (רחוב חי) זה מזיק יותר מעוזר.\n\n"
+        "**עבור RoadGuard**: יכול להועיל לקלאס D40 (בורות, מיעוטי) — אבל דורש "
+        "להוסיף ידנית segmentation masks ל-RDD2022 (המאגר מכיל רק תיבות תוחמות)."
     ),
     project="RoadGuard",
-    gotchas="RDD2022 לא מכיל segmentation masks — רק bboxes. דורש הוספת masks ידנית."
+    gotchas="בלי masks אי אפשר — copy-paste עם תיבות תוחמות ייצור 'ריבועים' לא טבעיים שהרשת תזהה במהירות כדוגמאות מזויפות."
 ))
 
 BANK.append(Q(
     qid="CV-TR-008",
-    chapter=CHAPTERS[2],
+    chapter=CHAPTERS[3],
     title="חלוקת train/val/test",
     difficulty="בינוני",
-    prompt="מהי חלוקה סטנדרטית של dataset?",
+    prompt="מהי חלוקה סטנדרטית של מאגר לאימון, אימות ובדיקה?",
     options=[
-        "33% לכל אחד.",
-        "80/10/10 או 70/15/15. val ל-early stopping + hyperparam selection, test רק בסוף.",
-        "train ו-val מהווה רק חלק מהתמונה המלאה.",
-        "הכל לאימון."
+        "שליש לכל אחד (33/33/33).",
+        "הכל לאימון, אין חלוקה.",
+        "רק train ו-val בלי test.",
+        "בדרך כלל 70/15/15 או 80/10/10: train ללמידה, val לקבלת החלטות (early stopping, בחירת היפרפרמטרים), test רק בסוף כמדד חד-פעמי.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**70/15/15 או 80/10/10**: תלוי בגודל. קטן (<5K) → 80/10/10. גדול (>50K) → 70/15/15.\n\n"
-        "**הקאש של val ו-test**:\n"
-        "- **val**: מוערך כל epoch. משפיע על החלטות (LR, early stopping, best.pt).\n"
-        "- **test**: פעם אחת בסוף. UNBIASED estimate.\n\n"
-        "**סיני קרדינלי**: אל תעשה hyperparameter tuning על test.\n\n"
-        "**RoadGuard**: 73 synthetic scenarios + 27 labeled = 100 tests ל-agent layer. פרקטיקה מצוינת.\n"
-        "**Beirut**: 5-fold CV משלב train/val, test על 2024 images (temporal split)."
+        "**70/15/15 או 80/10/10**: תלוי בגודל המאגר. מאגר קטן (<5K) → 80/10/10 "
+        "(צריך train גדול יחסית). מאגר גדול (>50K) → 70/15/15 (test יכול להיות "
+        "גדול יותר באופן אבסולוטי).\n\n"
+        "**תפקיד כל חלק**:\n"
+        "- **train**: המודל לומד ממנו.\n"
+        "- **val**: מוערך אחרי כל epoch. משפיע על החלטות (קצב למידה, early stopping, "
+        "בחירת best.pt). המודל 'רואה' אותו באופן עקיף.\n"
+        "- **test**: בדיקה חד-פעמית בסוף הפיתוח. אמדן אמיתי של איך המודל יתפקד "
+        "בעולם.\n\n"
+        "**חוק הברזל**: אל תעשה tuning של היפרפרמטרים על test. זה 'מלמד' את המודל "
+        "את בחירותיך והתוצאה תהיה אופטימיסטית מדי.\n\n"
+        "**בפרויקט RoadGuard**: מעבר לחלוקה הרגילה בנינו 73 תרחישים סינתטיים + "
+        "27 תרחישים מתויגים ידנית = 100 test cases לשכבת הסוכן. פרקטיקה מצוינת "
+        "— מכסה edge cases שדאטה אמיתי לא מכיל.\n\n"
+        "**בפרויקט Beirut**: השתמשנו ב-5-fold CV (משלב train/val באופן מסובב), "
+        "ו-test אמיתי על תמונות משנת 2024 בלבד (temporal split — לא היו בשום fold)."
     ),
     project="RoadGuard + Beirut",
-    followups="מה זה temporal split? למה ב-Beirut זה עדיף על random?"
+    followups="מה זה temporal split ולמה הוא מציאותי יותר מ-random split?"
 ))
 
 BANK.append(Q(
     qid="CV-TR-009",
-    chapter=CHAPTERS[2],
-    title="YOLOv8 Loss — שלושה חלקים",
+    chapter=CHAPTERS[3],
+    title="Loss ב-YOLOv8",
     difficulty="מתקדם",
-    prompt="מה שלושת ה-losses ב-YOLOv8?",
+    prompt="מהם שלושת רכיבי ה-Loss ב-YOLOv8?",
     options=[
         "L1, L2, L∞.",
-        "BCE, MSE, MAE.",
-        "rms, smoothed, total.",
-        "box_loss (CIoU), cls_loss (BCE), dfl_loss (Distribution Focal Loss)."
+        "רק Cross-Entropy.",
+        "MSE, BCE, MAE.",
+        "box loss (CIoU לתיבה), classification loss (BCE לסיווג), ו-DFL (Distribution Focal Loss לדיוק פיקסלי של הקואורדינטות).",
     ],
     correct=3,
     answer=(
-        "**box_loss (CIoU)**: CIoU = 1 − IoU + ρ²/c² + αv. יתרון על IoU: גם boxes ללא חפיפה מקבלים gradient.\n\n"
-        "**cls_loss (BCE)**: Binary Cross Entropy, one-vs-all לכל class.\n\n"
-        "**dfl_loss (Distribution Focal Loss)**: חדשנות YOLOv8. חוזה התפלגות על 16 bins של coord במקום ערך יחיד. מאפשר precision sub-pixel.\n\n"
-        "**Default weights**: box=7.5, cls=0.5, dfl=1.5. localization קריטי > classification."
+        "**box loss (CIoU)**: Complete IoU. הנוסחה:\n"
+        "CIoU = 1 - IoU + ρ²/c² + αv\n"
+        "שני מרכיבים מעבר ל-IoU רגיל: מרחק בין מרכזי התיבות, ויחס ממדים. יתרון "
+        "על IoU פשוט: גם כשאין חפיפה כלל, יש גרדיאנט שמכוון את המודל לכיוון הנכון.\n\n"
+        "**classification loss (BCE)**: Binary Cross Entropy, אחד נגד כל השאר (one-vs-all) "
+        "לכל קלאס.\n\n"
+        "**DFL (Distribution Focal Loss)**: חידוש של YOLOv8. במקום לחזות ערך יחיד "
+        "של קואורדינטה, חוזה התפלגות על 16 bins. התוצאה: דיוק של פחות מפיקסל "
+        "(sub-pixel).\n\n"
+        "**משקלים ברירת מחדל ב-Ultralytics**:\n"
+        "- box = 7.5\n"
+        "- cls = 0.5\n"
+        "- dfl = 1.5\n\n"
+        "המשקלים משקפים סדר חשיבות: לוקליזציה קריטית, סיווג חשוב פחות (כי רוב "
+        "הקלאסים קלים להפרדה במאגרים מקובלים).\n\n"
+        "**סה\"כ**: loss_total = box_weight · L_box + cls_weight · L_cls + dfl_weight · L_dfl"
     ),
-    gotchas="YOLOv8n שומר אותם weights כמו v8x — לא מאוזן לגודל.",
-    followups="מה זה Varifocal Loss ולמה YOLOv8 לא עבר עליו?"
+    gotchas="YOLOv8n (nano) שומר את אותם משקלים כמו YOLOv8x — לא מאוזן לפי גודל מודל. אפשרות לשפר.",
+    followups="מה זה Varifocal Loss ולמה YOLOv8 לא עבר אליו?"
 ))
 
 BANK.append(Q(
     qid="CV-TR-010",
-    chapter=CHAPTERS[2],
-    title="TTA — Test Time Augmentation",
+    chapter=CHAPTERS[3],
+    title="Test Time Augmentation (TTA)",
     difficulty="בינוני",
-    prompt="מה TTA עושה?",
+    prompt="מה עושה TTA (Test Time Augmentation)?",
     options=[
         "שכבה במודל.",
-        "אלגוריתם NMS חדש.",
-        "מאיץ training.",
-        "מריץ את המודל על augmented versions של הקלט (flipped, multi-scale) ומאחד predictions."
+        "אלגוריתם NMS מוחלף.",
+        "מאיץ את האימון פי 3.",
+        "בזמן חיזוי מריץ את המודל על כמה גרסאות של אותה תמונה (מראה, גדלים שונים) ומאחד את התוצאות ב-NMS. משפר ב-0.5-1.5 נקודות mAP במחיר פי 2-5 בזמן חיזוי.",
     ],
     correct=3,
     answer=(
-        "**המנגנון ב-Ultralytics**: `model.predict(img, augment=True)`.\n"
-        "בפנים: 3 versions — original, flipped horizontal, multi-scale. NMS מסנן.\n\n"
+        "**המנגנון ב-Ultralytics**: model.predict(img, augment=True).\n\n"
+        "מה שקורה בפנים:\n"
+        "1. מריצים חיזוי על התמונה המקורית.\n"
+        "2. מריצים על גרסה ממורכזת אופקית (horizontal flip).\n"
+        "3. מריצים על שני גדלים שונים (imgsz·0.83 ו-imgsz).\n"
+        "4. מאחדים את כל החיזויים דרך NMS.\n\n"
+        "**יתרון**: +0.5-1.5 נקודות mAP.\n"
+        "**חיסרון**: פי 2-5 בזמן חיזוי.\n\n"
         "**מתי כדאי**:\n"
-        "- Competition/benchmark (+0.5-1.5 mAP)\n"
-        "- Offline batch inference\n"
-        "- הערכה סופית\n\n"
-        "**מתי לא**: real-time, production (פי 2-5 בזמן).\n\n"
-        "**Beirut**: אפשר TTA — 43K images offline batch. יקבלו top-K דיוק גבוה."
+        "- תחרות או benchmark (כל נקודה עולה).\n"
+        "- הסקה offline על batch גדול.\n"
+        "- הערכה סופית של מודל לפני החלטות.\n\n"
+        "**מתי לא**:\n"
+        "- חיזוי בזמן אמת (אי אפשר לשלם פי 5 בזמן).\n"
+        "- production עם אילוצי latency.\n\n"
+        "**בפרויקט Beirut**: יכולנו להשתמש ב-TTA — 43K תמונות, batch offline. "
+        "היה יכול להעלות את הדיוק של מסווג הנזק ב-1-2 נקודות AUC."
     ),
-    project="Beirut (יכול להועיל)",
-    followups="מה זה Ensemble ב-detection? איך תממש ensemble של 3 YOLOs?"
+    project="Beirut",
+    followups="איך מממשים ensemble של 3 מודלי YOLO שונים?"
 ))
 
 
 # ==========================================================================
-# Chapter 4: Real-time inference & optimization (10 questions)
+# Chapter 4: Real-time Inference & Optimization (10 questions)
 # ==========================================================================
 
 BANK.append(Q(
     qid="CV-RT-001",
-    chapter=CHAPTERS[3],
-    title="ONNX — מה זה",
+    chapter=CHAPTERS[4],
+    title="מה זה ONNX",
     difficulty="בינוני",
-    prompt="מה זה ONNX?",
+    prompt="מה זה ONNX (Open Neural Network Exchange)?",
     options=[
-        "פורמט מאוחד לגרף חישוב של רשת — מייצג operators וטנסורים עצמאית מ-framework.",
         "פורמט תמונה.",
         "שכבה במודל.",
-        "סוג של quantization."
+        "סוג של quantization.",
+        "פורמט אחיד לתיאור גרף החישוב של רשת נוירונים — מייצג שכבות וטנסורים באופן שאינו תלוי בספרייה. PyTorch, TensorFlow ו-sklearn יכולים לייצא אליו; onnxruntime ומנועים מותאמים (TensorRT, OpenVINO, CoreML) יכולים להריץ.",
     ],
-    correct=0,
+    correct=3,
     answer=(
-        "**הרעיון**: הפרדה בין 'מי אימן' ל-'מי מריץ'. PyTorch train → ONNX → Run בכל מקום (browser, iPhone, Jetson).\n\n"
-        "**Export מ-Ultralytics**:\n"
+        "**הרעיון המרכזי**: הפרדה בין 'מי אימן' ל-'מי מריץ'. לאמן ב-PyTorch, להריץ "
+        "בדפדפן, במכשיר מובייל, במצלמה חכמה, או בשרת — הכל דרך קובץ ONNX יחיד.\n\n"
+        "**Export ב-Ultralytics**:\n"
         "```python\n"
         "model.export(format='onnx', opset=17, dynamic=True, simplify=True)\n"
         "```\n\n"
-        "**RoadGuard** exports ל-onnxruntime-web (JavaScript) שרץ בדפדפן. yolov8n.onnx ~12MB.\n"
-        "**Real_Time_CV** exports ל-OpenVINO (משתמש ב-ONNX כ-intermediate)."
+        "- **opset=17**: גרסת השכבות הנתמכות. גבוה יותר = פונקציות חדשות, אבל "
+        "דורש runtime עדכני.\n"
+        "- **dynamic=True**: batch ו-imgsz יכולים להשתנות בזמן חיזוי (חשוב בדפדפן "
+        "שלא יודע מראש את גודל הפריים).\n"
+        "- **simplify=True**: מריץ onnx-simplifier שמוחק פעולות מיותרות.\n\n"
+        "**RoadGuard מייצא ל-onnxruntime-web** (גרסת JavaScript) שרצה בדפדפן של "
+        "האזרח. הקובץ יוצא בגודל של כ-12 מגה.\n\n"
+        "**Real_Time_CV מייצא ל-OpenVINO** (שמשתמש ב-ONNX כשפה ביניים, ואז מקמפל "
+        "לפורמט IR מותאם למעבדי Intel)."
     ),
     project="RoadGuard + Real_Time_CV",
-    gotchas="onnxruntime-web תומך רק בחלק מ-operators. custom layer → export נכשל.",
-    followups="מה זה ONNX opset? איך תדע איזה לבחור?"
+    gotchas="onnxruntime-web תומך רק בחלק מהשכבות — אם יש שכבה custom ב-PyTorch, הייצוא נכשל."
 ))
 
 BANK.append(Q(
     qid="CV-RT-002",
-    chapter=CHAPTERS[3],
+    chapter=CHAPTERS[4],
     title="OpenVINO על CPU",
     difficulty="מתקדם",
-    prompt="איך OpenVINO משיג speedup של פי 5-10 מול PyTorch CPU?",
+    prompt="איך OpenVINO משיג האצה של פי 5-10 על CPU לעומת PyTorch רגיל?",
     options=[
-        "INT8 quantization מהווה רק חלק מהתמונה המלאה.",
-        "CPU חדש יותר.",
-        "graph-level fusion (Conv+BN+ReLU → one op) + INT8 quant + VNNI instructions של Intel.",
-        "דורש GPU."
+        "רק בזכות quantization ל-INT8.",
+        "בזכות מעבד CPU חדש יותר.",
+        "דורש GPU.",
+        "שילוב של שלוש טכניקות: איחוד שכבות (Conv+BN+ReLU הופכים לפעולה אחת), quantization ל-INT8, ושימוש בהוראות CPU ייעודיות של Intel (AVX-512, VNNI).",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**OpenVINO Toolkit** (Intel): compiler ו-runtime ל-Intel hardware.\n\n"
+        "**OpenVINO** (של Intel): compiler ו-runtime מותאמים למעבדי Intel (CPU, "
+        "iGPU, NPU).\n\n"
         "**השלבים**:\n"
-        "1. ONNX → OpenVINO IR (.xml + .bin)\n"
-        "2. Graph optimizations: fusion של Conv+BN+Activation\n"
-        "3. Quantization (אופציונלי): INT8 במקום FP32 — פי 2-3 במהירות\n"
-        "4. Runtime: oneDNN (Intel MKL) עם AVX-512/VNNI\n\n"
-        "**VNNI** = INT8 dot product ב-hardware. פי 4 מהיר מ-fp32.\n\n"
-        "**Real_Time_CV**: YOLO26-X ~70M params. PyTorch CPU ~5 FPS. OpenVINO INT8 ~15-20 FPS על Intel Core i5."
+        "1. **ONNX → OpenVINO IR**: קובץ .xml + .bin מותאם.\n"
+        "2. **Graph optimization**: איחוד פעולות. Conv + BN + Activation הופכים "
+        "לפעולה יחידה במקום שלוש. חוסך קריאות/כתיבות לזיכרון.\n"
+        "3. **Quantization ל-INT8** (אופציונלי): מ-FP32 ל-INT8, 4 פעמים פחות זיכרון "
+        "ו-2-3 פעמים מהיר יותר.\n"
+        "4. **Runtime execution**: משתמש ב-oneDNN (Intel MKL) עם הוראות AVX-512 "
+        "ו-VNNI.\n\n"
+        "**VNNI** (Vector Neural Network Instructions): הוראות CPU של Intel שמבצעות "
+        "חישוב INT8 ישירות בחומרה. פי 4 מהיר מ-FP32.\n\n"
+        "**בפרויקט Real_Time_CV**: YOLO26-X עם כ-70M פרמטרים. ב-PyTorch CPU זה "
+        "בערך 5 FPS. עם OpenVINO INT8 — 15-20 FPS על Intel Core i5 דור 11 ומעלה.\n\n"
+        "**המשמעות**: אפשר להריץ 10 שכבות ניתוח על CPU פשוט בזמן אמת, בלי GPU."
     ),
     project="Real_Time_CV",
-    gotchas="INT8 calibration דורש 100-500 תמונות representative.",
-    followups="מה זה QAT (Quantization-Aware Training)?"
+    gotchas="Quantization ל-INT8 דורש calibration על 100-500 תמונות מייצגות. בלי calibration נכון — יש ירידה של 1-5 נקודות mAP."
 ))
 
 BANK.append(Q(
     qid="CV-RT-003",
-    chapter=CHAPTERS[3],
-    title="FP32 vs FP16 vs INT8",
+    chapter=CHAPTERS[4],
+    title="FP32 מול FP16 מול INT8",
     difficulty="בינוני",
-    prompt="מה ההבדל בגודל byte בין FP32, FP16 ו-INT8?",
+    prompt="מה גודל הזיכרון של משקל יחיד ב-FP32, FP16 ו-INT8 בהתאמה?",
     options=[
-        "4, 2, 1 bytes per weight בהתאמה.",
-        "8, 4, 2 bytes.",
-        "2, 1, 0.5 bytes.",
-        "הם זהים חוץ מהappendix של הloss function."
+        "4 בתים, 2 בתים, 1 בית.",
+        "8, 4, 2 בתים.",
+        "2, 1, 0.5 בתים.",
+        "שלושתם 4 בתים.",
     ],
     correct=0,
     answer=(
-        "**FP32**: 4 bytes, accuracy מלאה, לאט.\n"
-        "**FP16**: 2 bytes, range מצומצם (-65504 עד 65504), tensor cores פי 2-3 מהיר, drop <0.5 mAP.\n"
-        "**BF16**: 2 bytes אבל range של FP32 — עדיף ל-training.\n"
-        "**INT8**: 1 byte, דורש calibration, drop של 0.5-2 mAP.\n\n"
-        "**בפועל**:\n"
-        "- GPU (NVIDIA): FP16 default. INT8 עם TensorRT.\n"
+        "**FP32** (Float 32 bit): 4 בתים. הדיוק המלא, אבל איטי ובזיכרון גבוה.\n\n"
+        "**FP16** (Half Precision): 2 בתים. טווח מצומצם (-65504 עד 65504). "
+        "הטנזור cores של NVIDIA פי 2-3 מהיר, ירידה של פחות מ-0.5 נקודות mAP.\n\n"
+        "**BF16** (Brain Float 16): 2 בתים אבל עם טווח של FP32. עדיף ל-training.\n\n"
+        "**INT8**: בית יחיד. דורש calibration (חישוב scale ו-zero point לכל שכבה). "
+        "ירידה של 0.5-2 נקודות mAP.\n\n"
+        "**המלצות**:\n"
+        "- GPU (NVIDIA): FP16 ברירת מחדל לחיזוי. INT8 עם TensorRT.\n"
         "- CPU (Intel): INT8 עם VNNI הוא המנצח.\n"
-        "- Mobile/Browser: INT8 הכרחי.\n\n"
-        "**RoadGuard**: yolov8n.onnx FP32 ~12MB, INT8 ~3MB."
+        "- Mobile/Browser: INT8 הכרחי (צוואר בקבוק בזיכרון ורוחב פס).\n\n"
+        "**דוגמה מעשית מ-RoadGuard**: yolov8n.onnx ב-FP32 גודלו 12 מגה. אחרי "
+        "quantization ל-INT8 הוא יורד ל-3 מגה — חשוב לטעינה על רשת 3G בטלפון ישן."
     ),
     project="RoadGuard + Real_Time_CV",
-    gotchas="INT8 calibration על דאטה לא-ייצוגית = accuracy drop חזק."
+    gotchas="Calibration על דאטה שאינו מייצג → ירידה חזקה ב-accuracy. חשוב לקחת דוגמאות מהtest set האמיתי."
 ))
 
 BANK.append(Q(
     qid="CV-RT-004",
-    chapter=CHAPTERS[3],
-    title="Batch size — throughput vs latency",
+    chapter=CHAPTERS[4],
+    title="Batch size — throughput מול latency",
     difficulty="בינוני",
-    prompt="איך batch size משפיע על throughput ו-latency ב-inference?",
+    prompt="איך גודל ה-batch משפיע על throughput ו-latency בחיזוי?",
     options=[
-        "Batch תמיד מוריד latency.",
-        "Batch לא משפיע.",
-        "Batch מעלה throughput (GPU utilization) אבל מעלה latency לתמונה ספציפית (מחכה לאחרות).",
-        "Batch מעלה שניהם."
+        "גודל batch תמיד מוריד latency.",
+        "גודל batch לא משפיע על כלום.",
+        "גודל batch תמיד מעלה את שניהם.",
+        "batch גדול מעלה throughput (יעילות GPU) אבל מעלה latency לתמונה בודדת (צריכה להמתין לאחרות). בזמן אמת צריך batch=1; ב-batch processing אפשר batch גדול.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**Throughput** (FPS) = images/second.\n"
-        "**Latency** = time for one image.\n\n"
-        "**Batch 1**: latency 50ms, throughput 20 FPS.\n"
-        "**Batch 32**: latency 300ms, throughput 100+ FPS.\n\n"
-        "**הבחירה**:\n"
-        "- Real-time streaming (Turkey Business, Real_Time_CV): batch=1.\n"
-        "- Batch processing (Beirut 43K images): batch=32-64.\n"
-        "- Interactive (RoadGuard): batch=1 או 4.\n\n"
-        "**Trick**: dynamic batching בserver — אוסף 4 requests ב-100ms ומריץ כ-batch."
+        "**Throughput**: כמה תמונות לשנייה המערכת מסוגלת לעבד בסך הכל.\n"
+        "**Latency**: כמה זמן לוקח לתמונה בודדת לקבל תשובה.\n\n"
+        "דוגמה:\n"
+        "- batch=1: latency 50ms, throughput 20 FPS.\n"
+        "- batch=32: latency 300ms (תמונה ראשונה ב-batch מחכה ל-31 האחרות), "
+        "throughput 100+ FPS.\n\n"
+        "**איך לבחור**:\n"
+        "- **Real-time streaming** (Turkey Business, Real_Time_CV): batch=1 "
+        "חיוני. כל פריים חייב תגובה מיד.\n"
+        "- **Batch processing** (Beirut, 43K תמונות): batch=32-64 מנצל את ה-GPU "
+        "אופטימלית. חוסך שעות עבודה.\n"
+        "- **Interactive** (RoadGuard, המשתמש מחכה): batch=1 או 4. המטרה: תגובה "
+        "ב-<500ms.\n\n"
+        "**טריק מתקדם — dynamic batching בשרת**: FastAPI אוסף 4 בקשות ב-100ms "
+        "ומריץ כ-batch. מאזן בין throughput (יותר בקשות בחשבון שעה) ל-latency "
+        "(הבקשה הראשונה מחכה קצת)."
     ),
     project="Turkey Business + Beirut + RoadGuard",
-    followups="מה זה dynamic axes ב-ONNX ולמה זה חשוב ל-batch inference?"
+    followups="מהו dynamic axes ב-ONNX ולמה הוא חשוב ל-batch inference?"
 ))
 
 BANK.append(Q(
     qid="CV-RT-005",
-    chapter=CHAPTERS[3],
+    chapter=CHAPTERS[4],
     title="TensorRT — למה מהיר",
     difficulty="מתקדם",
-    prompt="איך TensorRT משיג פי 5-10 מהירות מ-PyTorch על אותו GPU?",
+    prompt="איך TensorRT משיג האצה של פי 5-10 על PyTorch באותו GPU של NVIDIA?",
     options=[
-        "נשלט ע\"י CUDA.",
-        "compression הוא המרכיב העיקרי, לצד גורמים נוספים.",
-        "אינו מהיר יותר.",
-        "kernel fusion + per-layer tactics sweep + precision mixing + memory reuse + sparsity."
+        "הוא לא באמת מהיר יותר — שיווק.",
+        "רק בזכות CUDA.",
+        "רק בזכות דחיסה.",
+        "שילוב של: איחוד שכבות ל-kernel CUDA יחיד, סריקה אוטומטית של ~30 מימושים לכל שכבה ובחירת המהיר, ניהול זיכרון חכם (pool אחד), תמיכה ב-sparsity.",
     ],
     correct=3,
     answer=(
-        "**TensorRT הוא compiler specific ל-NVIDIA**:\n\n"
-        "1. **Kernel fusion**: Conv+BN+ReLU → one CUDA kernel.\n"
-        "2. **Layer tactics**: סורק 30+ CUDA implementations לכל layer ובחר הטוב.\n"
-        "3. **Memory reuse**: pool אחד שנפח ומתשחרר.\n"
-        "4. **INT8 calibration**: מובנה.\n"
-        "5. **Sparsity (Ampere+)**: 50% weights אפסים → פי 2 מהיר.\n\n"
-        "**תוצאה**: YOLOv8n PyTorch GPU 3060 = 10ms. TensorRT FP16 = 2-3ms. INT8 = 1-1.5ms.\n\n"
-        "**Trade-off**: build time 5-30min, engine GPU-specific."
+        "**TensorRT** הוא compiler ייעודי ל-GPU של NVIDIA:\n\n"
+        "1. **Kernel fusion**: Conv+BN+ReLU הם שלוש פעולות ב-PyTorch. TensorRT "
+        "ממזג לקרנל CUDA יחיד — חוסך שתי קריאות/כתיבות לזיכרון.\n\n"
+        "2. **Layer tactics**: לכל שכבה יש 30+ מימושי CUDA שונים. TensorRT סורק "
+        "את כולם בזמן build ובוחר את המהיר ביותר לאותו גודל ואותו GPU.\n\n"
+        "3. **Memory pool**: במקום alloc/free לכל פעולה, TensorRT מקצה pool אחד "
+        "גדול ומשתמש בו לכל הזמן.\n\n"
+        "4. **INT8 calibration**: מובנה, יעיל מאוד.\n\n"
+        "5. **Sparsity** (Ampere ומעלה): אם 50% מהמשקלים אפסים (structured sparsity) "
+        "— הוא פי 2 מהיר.\n\n"
+        "**תוצאות מעשיות**: YOLOv8n ב-PyTorch GPU 3060 רץ ב-10ms. ב-TensorRT "
+        "FP16 — 2-3ms. ב-TensorRT INT8 — 1-1.5ms.\n\n"
+        "**Trade-offs**:\n"
+        "- זמן build: 5-30 דקות (סריקת tactics).\n"
+        "- הקובץ המקומפל הוא ל-GPU ספציפי — engine של RTX 3090 לא ירוץ על A100."
     ),
-    gotchas="Engine חייב להיבנות על GPU היעד. RTX 3090 engine לא ירוץ על A100.",
-    followups="מה זה polygraphy? איך תדבג accuracy drop של TensorRT?"
+    gotchas="אם אתה בונה engine על GPU אחד ומריץ על אחר — הוא לא יעבוד. חייב build-per-GPU.",
+    followups="מה זה polygraphy ואיך משתמשים בו לדיבוג של ירידה ב-accuracy אחרי quantization?"
 ))
 
 BANK.append(Q(
     qid="CV-RT-006",
-    chapter=CHAPTERS[3],
-    title="Streamlit למודל YOLO",
+    chapter=CHAPTERS[4],
+    title="מגבלות של Streamlit",
     difficulty="בינוני",
-    prompt="מה הבעיה המרכזית של Streamlit ב-production עם YOLO?",
+    prompt="מה הבעיה המרכזית של Streamlit בפריסת production עם YOLO?",
     options=[
-        "לא תומך ב-video.",
-        "אינו תומך בPython.",
-        "Streamlit לא scale — כל user = session חדש = YOLO instance חדש. גם HLS latency 10-30s.",
-        "GPU works מהווה רק חלק מהתמונה המלאה."
+        "לא תומך בפייתון.",
+        "לא תומך בווידאו.",
+        "עובד רק על GPU.",
+        "הוא לא סקיילאבילי — כל משתמש יוצר session חדש עם מופע YOLO נפרד. 100 משתמשים = 100 מופעים בזיכרון. בנוסף ל-HLS יש latency של 10-30 שניות, ודליפות זיכרון ב-VideoCapture.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**הבעיות**:\n"
-        "1. **single-session**: 100 users = 100 YOLO instances = GPU/CPU מרסק.\n"
-        "2. **HLS latency**: frames 3-10s ישנים.\n"
-        "3. **Memory leak**: VideoCapture objects לא משתחררים.\n\n"
-        "**הפתרון ב-Turkey Business** (לאחר שעברת ממנו):\n"
-        "- **Collector**: VM GCP עם YOLO אחד 24/7 → Firestore.\n"
-        "- **Dashboard**: HTML+JS + Firestore onSnapshot.\n"
-        "- **Live streams**: iframes ישירות ל-YouTube.\n\n"
-        "**המסקנה**: Streamlit מעולה ל-prototype, לא production."
+        "**הבעיות ב-production**:\n"
+        "1. **Single-session**: Streamlit מריץ את הקוד מחדש לכל משתמש. 100 משתמשים "
+        "= 100 מופעי YOLO בזיכרון + 100 חיבורי stream — CPU ו-RAM מתמלאים.\n"
+        "2. **HLS latency**: ה-stream לא מתעדכן בזמן אמת — הפריימים הם 3-10 שניות "
+        "ישנים. לא מתאים לאפליקציה 'חיה'.\n"
+        "3. **Memory leak**: cv2.VideoCapture לא משוחרר כשמשתמש עוזב.\n\n"
+        "**הפתרון ב-Turkey Business** (לאחר מעבר מ-Streamlit):\n"
+        "- **Collector**: מכונה קטנה בענן (GCP e2-micro) שמריצה YOLO אחד, 24/7, "
+        "ומזינה את התוצאות לFirestore.\n"
+        "- **Dashboard**: HTML ו-JS פשוטים + Firestore onSnapshot. אין חיזוי "
+        "מבוזר לכל משתמש.\n"
+        "- **Live streams**: iframes ישירים ל-YouTube, מראים תמונה חיה אמיתית.\n\n"
+        "**התוצאה**: משתמש 1 או משתמש 1000 — אותו עומס על המערכת. נסבל גם כשיש "
+        "טראפיק, לעומת Streamlit שהיה קורס.\n\n"
+        "**המסקנה**: Streamlit מעולה ל-prototype מהיר, לא ל-production מרובה משתמשים."
     ),
     project="Turkey Business",
-    followups="למה WebRTC עדיף על HLS ל-real-time?"
+    followups="למה WebRTC עדיף על HLS לזרמים בזמן אמת?"
 ))
 
 BANK.append(Q(
     qid="CV-RT-007",
-    chapter=CHAPTERS[3],
-    title="Profiling inference pipeline",
+    chapter=CHAPTERS[4],
+    title="Profiling של חיזוי",
     difficulty="מתקדם",
-    prompt="איך לאתר bottleneck ב-inference pipeline?",
+    prompt="איך מאתרים bottleneck בפייפליין של חיזוי?",
     options=[
-        "נחש.",
-        "torch.profiler או cProfile + מדידה time per stage: video read, preprocess, inference, NMS, postprocess.",
-        "לשדרג GPU.",
-        "טיימר בקוד הוא המרכיב העיקרי, לצד גורמים נוספים."
+        "פשוט מנחשים.",
+        "משדרגים את ה-GPU.",
+        "רק טיימר ידני בקוד.",
+        "כלי ייעודי כמו torch.profiler או cProfile, ומדידה של זמן לכל שלב בנפרד: קריאת וידאו, preprocess, חיזוי, NMS, postprocess.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**Stages לנתח** (per frame):\n"
-        "1. Video read — לפעמים bottleneck אם stream איטי.\n"
-        "2. Preprocess — resize, BGR→RGB (10-30% מהזמן).\n"
-        "3. Inference — המודל.\n"
-        "4. NMS — יכול להיות 20-30% אם אלפי predictions!\n"
-        "5. Postprocess — resize boxes, draw.\n\n"
-        "**Code**:\n"
+        "**השלבים שיש לבדוק** (לכל פריים):\n"
+        "1. קריאת וידאו — לפעמים איטי אם ה-stream חלש.\n"
+        "2. Preprocess — resize, BGR→RGB, חלוקה ב-255. לפעמים 10-30% מהזמן.\n"
+        "3. חיזוי (המודל עצמו).\n"
+        "4. NMS — יכול להיות 20-30% כשיש אלפי חיזויים!\n"
+        "5. Postprocess — resize של תיבות חזרה לרזולוציה מקורית, ציור.\n\n"
+        "**ב-PyTorch**:\n"
         "```python\n"
         "from torch.profiler import profile, ProfilerActivity\n"
         "with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:\n"
         "    results = model(frame)\n"
         "print(prof.key_averages().table(sort_by='cpu_time_total'))\n"
         "```\n\n"
-        "**Real_Time_CV**: 10 layers tree. לעיתים layer מסוים (pose) איטי משמעותית — חשוב מדידה per layer."
+        "**ב-Python כללי**:\n"
+        "```python\n"
+        "import cProfile\n"
+        "cProfile.run('main()', 'output.prof')\n"
+        "# python -m snakeviz output.prof\n"
+        "```\n\n"
+        "**בפרויקט Real_Time_CV**: יש עשר שכבות ניתוח. לפעמים שכבה ספציפית "
+        "(pose estimation) איטית משמעותית מהשאר. חשוב למדוד לכל שכבה בנפרד — "
+        "לא סך הכל. לעיתים הצוואר הוא ב-MediaPipe hand landmarks שרץ על CPU עם "
+        "קוד Python ולא מקבל האצה."
     ),
     project="Real_Time_CV",
-    gotchas="Profiler מוסיף overhead — אל תפרופיל בinner loop של production."
+    gotchas="הProfiler בעצמו מוסיף overhead — לא לפרופל בלולאת production פעילה."
 ))
 
 BANK.append(Q(
     qid="CV-RT-008",
-    chapter=CHAPTERS[3],
-    title="Streamlit vs FastAPI vs Gradio",
+    chapter=CHAPTERS[4],
+    title="Streamlit מול FastAPI מול Gradio",
     difficulty="בסיסי",
-    prompt="מתי לבחור FastAPI על Streamlit?",
+    prompt="מתי בוחרים FastAPI על פני Streamlit?",
     options=[
-        "שווים לרוב, אבל שונים ב-memory usage.",
-        "Streamlit הוא המרכיב העיקרי, לצד גורמים נוספים.",
-        "ההבדל הוא רק בזמן ה-inference, לא ב-accuracy.",
-        "כש-production נדרש: API decoupled, אימות, async, performance."
+        "שניהם שווי ערך.",
+        "אין הבדל בינם.",
+        "רק כשאין גישה ל-Python.",
+        "כשנדרש production מלא: API מנותק מה-frontend, אימות משתמשים, תמיכה ב-async, ביצועים תחת עומס.",
     ],
     correct=3,
     answer=(
-        "**Streamlit**: prototypes מהירים, dashboards פנימיים.\n"
-        "**Gradio**: ML demos, HuggingFace Spaces.\n"
-        "**FastAPI**: production APIs, microservices, frontend decoupled.\n\n"
-        "**הפרויקטים שלך**:\n"
-        "- Turkey Business: Streamlit prototype → עברת ל-HTML+Firestore.\n"
-        "- RoadGuard: FastAPI ל-API + webapp פרידה. production-ready.\n"
-        "- Real_Time_CV: Jupyter notebook — pattern של interactive demo.\n"
-        "- Beirut: Jupyter + Plotly להצגה."
+        "**Streamlit**: מעולה ל-prototype מהיר, dashboards פנימיים. 100 שורות "
+        "Python = dashboard עובד. חסרונות: single-session, run-from-scratch על "
+        "כל אינטראקציה, לא API-ready.\n\n"
+        "**Gradio**: אידיאלי לדמו של מודלי ML, אינטגרציה עם HuggingFace Spaces. "
+        "Queue management, shareable URL דרך gradio.live. פחות מותאם אישית מ-Streamlit.\n\n"
+        "**FastAPI**: לApiim של production, microservices, frontend מנותק. תמיכה "
+        "ב-async, תיעוד OpenAPI אוטומטי, ביצועים של Starlette/Uvicorn. חיסרון: "
+        "אין UI מובנה, דורש להצמיד React/Vue.\n\n"
+        "**בחירות שנעשו בפרויקטים**:\n"
+        "- Turkey Business: התחיל ב-Streamlit, עבר ל-HTML+Firestore כשצמחו משתמשים.\n"
+        "- RoadGuard: FastAPI ל-API + webapp PWA נפרד — מוכן ל-production.\n"
+        "- Real_Time_CV: Jupyter notebook עם תאים חיים — דפוס של דמו אינטראקטיבי.\n"
+        "- Beirut: Jupyter + Plotly לחקר."
     ),
     project="All",
-    followups="איך תממש queue של requests ב-FastAPI עם GPU inference?"
+    followups="איך מממשים queue של בקשות ב-FastAPI עם GPU inference?"
 ))
 
 BANK.append(Q(
     qid="CV-RT-009",
-    chapter=CHAPTERS[3],
-    title="Model serving frameworks",
+    chapter=CHAPTERS[4],
+    title="Serving Frameworks",
     difficulty="מתקדם",
-    prompt="איזה serving framework עדיף ל-multi-model על GPU?",
+    prompt="איזה serving framework עדיף לפריסה של כמה מודלים במקביל על אותו GPU?",
     options=[
         "BentoML.",
-        "לרוב FastAPI, תלוי בscenario.",
+        "רק FastAPI.",
         "TorchServe.",
-        "NVIDIA Triton Inference Server."
+        "NVIDIA Triton Inference Server — תומך PyTorch/TF/ONNX/TensorRT/OpenVINO, dynamic batching, concurrent execution, ו-ensemble chains.",
     ],
     correct=3,
     answer=(
-        "**BentoML**: Python-first, packaging+deploy. Good for Python teams.\n"
-        "**TorchServe**: Meta, טוב ל-PyTorch ישיר.\n"
-        "**Triton** (The Big Boy): תומך PyTorch, TF, ONNX, TensorRT, OpenVINO. Dynamic batching, concurrent multi-model על GPU, ensemble chains, gRPC+HTTP.\n\n"
-        "**הפרויקטים שלך**: עדיין לא בסקייל שמצדיק Triton. RoadGuard עם 10+ citizens ליום — FastAPI מספיק. ב-100+ בדקה: Triton הבחירה."
+        "**BentoML**: פייתון-ראשון, אריזה ופריסה. טוב לצוותים שכולם Python. מאפשר "
+        "הגדרת service עם decorators, אריזה ל-'Bento' שאפשר להריץ ב-Docker/k8s/"
+        "Sagemaker.\n\n"
+        "**TorchServe**: פרויקט של Meta, מתאים לPyTorch ישיר. Handler system שקל "
+        "להוסיף לו preprocessing custom. פחות עשיר ב-features מ-Triton.\n\n"
+        "**NVIDIA Triton** (הכי עוצמתי):\n"
+        "- תמיכה ב-PyTorch, TensorFlow, ONNX, TensorRT, OpenVINO.\n"
+        "- Dynamic batching: אוסף בקשות ל-batch אופטימלי.\n"
+        "- Concurrent model execution: כמה מודלים באותו GPU בבת אחת.\n"
+        "- Ensemble chains: שרשרת של מודלים (YOLO → tracker → classifier).\n"
+        "- gRPC ו-HTTP APIs, protobuf לתקשורת יעילה.\n\n"
+        "**הפרויקטים שלי**: עדיין לא בסקאלה שמצדיקה Triton. RoadGuard עם 10-100 "
+        "אזרחים ביום — FastAPI מספיק. ב-100+ אזרחים בדקה — Triton היה הבחירה.\n\n"
+        "**שיקול מעשי**: Triton דורש learning curve. לא להעביר פרויקט אליו לפני "
+        "שיש עומס אמיתי."
     ),
-    followups="איך Triton עושה dynamic batching?"
+    followups="איך Triton עושה dynamic batching? מה preferred_batch_size מול max_batch_size?"
 ))
 
 BANK.append(Q(
     qid="CV-RT-010",
-    chapter=CHAPTERS[3],
-    title="Docker image ל-CV",
+    chapter=CHAPTERS[4],
+    title="Docker לפרויקט CV",
     difficulty="מתקדם",
-    prompt="מהו best practice לבניית Docker image ל-YOLO inference?",
+    prompt="מה best practice לבניית Docker image ל-YOLO inference?",
     options=[
-        "FROM ubuntu:latest",
-        "בעיקר Windows base, אבל לא רק.",
-        "FROM python:3.11-slim (או nvidia/cuda אם GPU) + multi-stage build + pre-download משקלים בבuild stage.",
-        "בעיקר Python slim, אבל לא רק."
+        "FROM ubuntu:latest עם הכל מותקן.",
+        "רק base של Windows.",
+        "רק python:3.11-slim בלי GPU.",
+        "Multi-stage build: FROM python:3.11-slim (או nvidia/cuda אם יש GPU), קומפילציה ב-builder, ואז העתקה ל-runtime image דק. הורדה של משקלי המודל בזמן build כדי להימנע מעיכוב בהפעלה ראשונה.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**Multi-stage Dockerfile**:\n"
+        "**Multi-stage Dockerfile לדוגמה**:\n"
         "```dockerfile\n"
         "FROM python:3.11-slim AS builder\n"
         "RUN pip install --no-cache-dir torch==2.1 ultralytics\n"
         "\n"
         "FROM python:3.11-slim AS runtime\n"
-        "COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages\n"
+        "COPY --from=builder /usr/local/lib/python3.11/site-packages \\\n"
+        "  /usr/local/lib/python3.11/site-packages\n"
         "COPY weights/yolov8n.pt /app/weights/\n"
         "COPY src/ /app/src/\n"
+        "WORKDIR /app\n"
         "CMD [\"uvicorn\", \"src.main:app\", \"--host\", \"0.0.0.0\"]\n"
         "```\n\n"
-        "**Pitfalls**:\n"
-        "- GPU image גדול (nvidia/cuda:12-base = 500MB)\n"
-        "- Ultralytics downloads on first run — pre-download בbuild stage\n"
-        "- CUDA version mismatch\n"
-        "- libGL דרוש ל-OpenCV\n\n"
-        "**RoadGuard**: deploy על Oracle A1.Flex (ARM). Docker ARM build — `--platform=linux/arm64`."
+        "**המלכודות**:\n"
+        "1. **image גדול מדי**: nvidia/cuda:12-base שוקל 500 מגה. כדאי runtime tag דק.\n"
+        "2. **Ultralytics מוריד משקלים בהרצה ראשונה** — להעדיף הורדה מראש ב-builder.\n"
+        "3. **CUDA version mismatch**: אם ה-host עם CUDA 11 וה-image עם CUDA 12 — crash.\n"
+        "4. **Pillow + OpenCV** דורשים libgl1-mesa-glx ב-slim base (apt-get install).\n"
+        "5. **pip cache**: --no-cache-dir באמת חוסך 200 מגה.\n\n"
+        "**RoadGuard**: פריסה על Oracle A1.Flex שהוא ARM. build של Docker חייב "
+        "--platform=linux/arm64 ו-wheels של torch מותאמים.\n\n"
+        "**Turkey Business collector**: GCP e2-micro הוא x86_64. image בגודל "
+        "כ-1GB עם PyTorch CPU בלבד (בלי CUDA, חוסך עוד 200MB)."
     ),
     project="RoadGuard + Turkey Business",
-    gotchas="מודל הוא layer של Docker — rebuild בכל שינוי משקלים. שקול download בstart-up.",
-    followups="מה זה BuildKit?"
+    gotchas="המודל הוא layer של Docker — rebuild שלם בכל שינוי משקלים. שקול להוריד בהרצה במקום build.",
+    followups="מה זה BuildKit ואיך מאיץ multi-stage builds?"
 ))
 
 
@@ -1107,305 +1631,371 @@ BANK.append(Q(
 
 BANK.append(Q(
     qid="CV-TK-001",
-    chapter=CHAPTERS[4],
-    title="SORT — שני רכיבים",
+    chapter=CHAPTERS[5],
+    title="שני רכיבי SORT",
     difficulty="בינוני",
-    prompt="מהם שני הרכיבים המרכזיים של SORT?",
+    prompt="מהם שני הרכיבים המרכזיים של אלגוריתם SORT?",
     options=[
-        "YOLO + classifier.",
-        "Kalman filter הוא המרכיב העיקרי, לצד גורמים נוספים.",
-        "Kalman filter (חוזה את המיקום הבא) + Hungarian algorithm (matching אופטימלי בין predictions ל-detections).",
-        "Hungarian הוא המרכיב העיקרי, לצד גורמים נוספים."
+        "YOLO + סיווג.",
+        "רק Kalman filter.",
+        "רק Hungarian.",
+        "Kalman filter (חוזה את המיקום הבא של כל מסלול) + Hungarian algorithm (משייך באופן אופטימלי בין מסלולים קיימים לזיהויים חדשים).",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**SORT** (Bewley et al. 2016):\n\n"
-        "1. **Kalman predict**: לכל track, constant velocity model חוזה bbox הבא.\n"
-        "2. **Detect**: YOLO נותן detections חדשות.\n"
-        "3. **Hungarian matching**: cost = 1 − IoU.\n"
-        "4. **Update**: matched → Kalman update. Unmatched det → new track. Unmatched track → aging.\n\n"
-        "**יתרונות**: מהיר, real-time, לא דורש network נוסף.\n\n"
+        "**SORT** (Simple Online Realtime Tracker):\n\n"
+        "1. **Kalman predict**: לכל מסלול קיים, מודל מהירות קבועה חוזה את מיקום "
+        "העצם בפריים הבא.\n"
+        "2. **Detect**: YOLO (או מודל דומה) נותן זיהויים חדשים.\n"
+        "3. **Hungarian matching**: פתרון בעיית שיוך אופטימלית — אילו זיהויים "
+        "משויכים לאילו מסלולים. פונקציית עלות: 1 - IoU.\n"
+        "4. **Update**: \n"
+        "   - שיוך תקף → עדכון Kalman עם המיקום החדש.\n"
+        "   - זיהוי ללא שיוך → יצירת מסלול חדש.\n"
+        "   - מסלול ללא שיוך → הזדקנות (נמחק אחרי N פריימים).\n\n"
+        "**יתרונות**: מהיר, פשוט, לא דורש רשת נוספת.\n\n"
         "**חסרונות**:\n"
-        "- **ID Switch** בחסימות ארוכות — בעיה ב-Turkey Business crowds.\n"
-        "- **אין appearance** — רק גיאומטריה. אנשים חוצים → יכולים להחליף IDs.\n\n"
-        "הפתרון: DeepSORT (מוסיף CNN embedding) או ByteTrack."
+        "- **ID Switch בחסימות**: אם אדם נעלם מאחורי רכב ל-2 שניות, המסלול נמחק, "
+        "וכשהוא חוזר — מזהה אותו בתור אדם חדש. בעיה מוכרת בפרויקט Turkey Business "
+        "עם קהל צפוף.\n"
+        "- **אין appearance**: רק גיאומטריה. שני אנשים חוצים אחד את השני — יכולים "
+        "להחליף זהויות.\n\n"
+        "הפתרון לשתי הבעיות: DeepSORT (מוסיף CNN embedding של מראה) או ByteTrack."
     ),
     project="Turkey Business",
-    followups="מה זה Mahalanobis distance ב-Kalman? למה עדיף על Euclidean?"
+    followups="מה זה Mahalanobis distance ב-Kalman filter ולמה הוא עדיף על Euclidean?"
 ))
 
 BANK.append(Q(
     qid="CV-TK-002",
-    chapter=CHAPTERS[4],
+    chapter=CHAPTERS[5],
     title="DeepSORT — מה מוסיף",
     difficulty="מתקדם",
     prompt="מה DeepSORT הוסיף על SORT?",
     options=[
-        "שכבה classification.",
-        "לרוב Kalman גדול יותר, תלוי בscenario.",
-        "שינוי loss.",
-        "CNN embedding network (appearance features) לmatching לפי IoU + cosine similarity + gallery לre-identification אחרי חסימה."
+        "שכבת סיווג נוספת.",
+        "רק Kalman גדול יותר.",
+        "שינוי פונקציית ההפסד.",
+        "רשת קונבולוציונית שמחלצת embedding של מראה (appearance) מכל זיהוי. השיוך משלב IoU (גיאומטריה) עם cosine similarity (מראה), וגלריה שומרת את האמבדינגים האחרונים לכל מסלול לזיהוי מחדש אחרי חסימה ארוכה.",
     ],
     correct=3,
     answer=(
-        "**DeepSORT** (Wojke et al. 2017):\n\n"
-        "**הרכיב החדש**: Re-ID network — CNN קטן (או OSNet) שלוקח crop ומחזיר embedding (128-512 dim).\n\n"
+        "**הרכיב החדש**: Re-ID network — רשת קונבולוציונית קטנה (או OSNet) שלוקחת "
+        "חיתוך של כל זיהוי ומחזירה וקטור embedding (128 עד 512 ממדים).\n\n"
         "**המשחק**:\n"
-        "1. Kalman predict.\n"
-        "2. Detect + extract embedding.\n"
-        "3. **Matching cascade**: first לפי age. לכל age:\n"
-        "   Cost = λ·cos_dist(embed_track, embed_det) + (1−λ)·Mahalanobis(Kalman_pred, det)\n"
-        "4. לאחר cascade, IoU matching לunmatched (fallback).\n\n"
-        "**Gallery**: לכל track, 100 embeddings אחרונים. match → השווה mean cos_dist.\n\n"
-        "**Turkey Business**: השתמשת ב-OSNet x0.25 (קטן, CPU-friendly) לre-ID."
+        "1. Kalman predict (כמו SORT).\n"
+        "2. Detect + חילוץ embedding של מראה.\n"
+        "3. **Matching cascade**: משייכים קודם לפי גיל המסלול. לכל גיל:\n"
+        "   עלות = λ · cos_dist(embed_מסלול, embed_זיהוי) + (1-λ) · Mahalanobis_dist\n"
+        "4. אחרי ה-cascade, IoU matching לשאריות (fallback).\n\n"
+        "**גלריה לכל מסלול**: 100 האמבדינגים האחרונים. בשיוך משווים את האמבדינג "
+        "החדש לממוצע/מינימום של הגלריה.\n\n"
+        "**היתרון**: אחרי חסימה של 5 שניות, אם האדם חוזר — האמבדינג דומה לאחד "
+        "בגלריה → מקבל את אותו מזהה. לא נוצר מסלול חדש.\n\n"
+        "**בפרויקט Turkey Business**: השתמשנו ב-OSNet x0.25 (גרסה קלה) ל-Re-ID — "
+        "מהיר מספיק ל-CPU, ואיכות טובה לדגימה כל 40 שניות."
     ),
     project="Turkey Business + Real_Time_CV",
-    gotchas="Cosine similarity רגיש ל-normalization. תמיד L2-normalize.",
-    followups="למה OSNet x0.25 ולא full?"
+    gotchas="cosine similarity רגיש לנרמול — חובה לנרמל L2 לפני השוואה.",
+    followups="למה בחרנו OSNet x0.25 ולא full? כמה accuracy נאבד?"
 ))
 
 BANK.append(Q(
     qid="CV-TK-003",
-    chapter=CHAPTERS[4],
+    chapter=CHAPTERS[5],
     title="ByteTrack — מה החידוש",
     difficulty="מתקדם",
     prompt="מה החידוש של ByteTrack?",
     options=[
-        "יותר layers.",
-        "בעיקר גודל מודל, אבל לא רק.",
-        "לרוב Kalman גדול יותר, תלוי בscenario.",
-        "שומר גם low-conf detections בשלב matching שני — tracks שומרים חיים גם באובסקרציה קלה."
+        "יותר שכבות.",
+        "רק גודל מודל גדול יותר.",
+        "רק Kalman גדול יותר.",
+        "שמירת גם הזיהויים בציון ביטחון נמוך לשלב matching שני — כך שמסלולים שורדים גם בחסימות קלות שבהן הזיהוי נחלש.",
     ],
     correct=3,
     answer=(
-        "**ByteTrack** (Zhang et al. 2022):\n\n"
-        "**הinsight**: ב-tracking, detections במהלך חסימה יורדים ב-conf. SORT/DeepSORT דוחה → track אובד → ID switch.\n\n"
-        "**הרעיון**: לשמור גם low-conf detections (0.1-0.3).\n\n"
+        "**ההבנה**: בזמן חסימה הזיהויים של העצם יורדים בציון הביטחון. SORT/DeepSORT "
+        "דוחים זיהויים עם conf<0.3 → המסלול אובד → החלפת זהות.\n\n"
+        "**הרעיון**: לשמור גם זיהויים בציון נמוך (0.1-0.3) ולשלב אותם ב-matching "
+        "cascade.\n\n"
         "**המשחק**:\n"
-        "1. High (>0.5) + Low (0.1-0.5) detections.\n"
-        "2. Stage 1: Kalman + Hungarian על tracks × High.\n"
-        "3. Stage 2: Hungarian על unmatched tracks × Low.\n"
-        "4. Unmatched High → new tracks. Unmatched Low → discarded.\n\n"
-        "**Metrics**: +5-10 MOTA, +10-15 IDF1 על DeepSORT.\n\n"
-        "**יתרון**: לא דורש Re-ID network — מהיר יותר."
+        "1. זיהויים High (>0.5) + Low (0.1-0.5) מה-detector.\n"
+        "2. שלב 1: Kalman + Hungarian על מסלולים × High.\n"
+        "3. שלב 2: Hungarian על מסלולים שלא שויכו × Low (לשמר חיים של מסלולים "
+        "למרות זיהוי חלש).\n"
+        "4. זיהויי High בלי שיוך → מסלולים חדשים. זיהויי Low בלי שיוך → זרוקים.\n\n"
+        "**מדדים**: על MOT17/MOT20, ByteTrack השיג +5-10 נקודות MOTA, +10-15 "
+        "נקודות IDF1 על DeepSORT.\n\n"
+        "**יתרון מעשי**: אין צורך ב-Re-ID network — מהיר יותר, פשוט יותר.\n\n"
+        "**בפרויקט Real_Time_CV**: ByteTrack הוא ברירת המחדל של שכבת Paths. טוב "
+        "לאנשים שנעלמים לחצי שנייה ואז חוזרים."
     ),
     project="Real_Time_CV + Turkey Business",
-    gotchas="Low-conf threshold חשוב — 0.1 רעש, 0.3 מפספס tracking.",
-    followups="מתי ByteTrack לא מספיק ואיך תשלב Re-ID?"
+    gotchas="הסף ה-low קריטי: 0.1 = יותר מדי רעש, 0.3 = מפספס tracking בחסימות. 0.15-0.2 אידיאלי.",
+    followups="מתי ByteTrack לא מספיק ואיך משלבים אותו עם Re-ID?"
 ))
 
 BANK.append(Q(
     qid="CV-TK-004",
-    chapter=CHAPTERS[4],
-    title="Hungarian algorithm",
+    chapter=CHAPTERS[5],
+    title="Hungarian Algorithm",
     difficulty="מתקדם",
-    prompt="מה מבטיח Hungarian algorithm ב-matching?",
+    prompt="מה מבטיח אלגוריתם Hungarian בבעיית שיוך?",
     options=[
-        "sum אופטימלי של costs ב-O(n³) על bipartite assignment.",
-        "greedy מהווה רק חלק מהתמונה המלאה.",
-        "random.",
-        "בעיקר sum מינימלי, אבל לא רק."
+        "שיוך אופטימלי (סכום עלויות מינימלי) על bipartite assignment בזמן O(n³).",
+        "רק פתרון חמדן (greedy) מהיר.",
+        "שיוך אקראי.",
+        "רק סכום מינימלי של כל העלויות.",
     ],
     correct=0,
     answer=(
-        "**הבעיה**: n tracks, m detections, cost[i][j]. מצא assignment שממזער סכום cost.\n\n"
-        "**Hungarian** (Kuhn 1955): O(n³). שלבים:\n"
-        "1. הפחת min של כל שורה.\n"
-        "2. הפחת min של כל עמודה.\n"
-        "3. כסה אפסים במינימום קווים.\n"
-        "4. אם קווים < n: התאם ועבור ל-3. אחרת: optimal assignment.\n\n"
-        "**בפועל**:\n"
+        "**הבעיה**: יש n מסלולים, m זיהויים, ומטריצת עלויות cost[i][j]. למצוא "
+        "שיוך שממזער את סכום העלויות של כל הזוגות.\n\n"
+        "**Hungarian algorithm**: פתרון אופטימלי ב-O(n³). השלבים:\n"
+        "1. הפחת את המינימום של כל שורה.\n"
+        "2. הפחת את המינימום של כל עמודה.\n"
+        "3. כסה את כל האפסים במספר קטן של קווים.\n"
+        "4. אם מספר הקווים = n → שיוך אופטימלי מוכן. אחרת — התאם את המטריצה "
+        "וחזור לשלב 3.\n\n"
+        "**בפועל ב-Python**:\n"
         "```python\n"
         "from scipy.optimize import linear_sum_assignment\n"
         "row_idx, col_idx = linear_sum_assignment(cost_matrix)\n"
         "```\n\n"
-        "**SORT/DeepSORT/ByteTrack** — כולם משתמשים.\n\n"
-        "**הערת מורכבות**: O(n³) נורא עם 1000 tracks. אבל בtracking: לרוב n=10-50."
+        "**השימוש ב-tracking**: SORT/DeepSORT/ByteTrack כולם משתמשים באותה "
+        "פונקציה. cost_matrix היא 1-IoU (או שילוב עם cosine distance).\n\n"
+        "**מורכבות O(n³)**: עם 1000 מסלולים מתחיל להיות איטי. למזלנו ב-tracking "
+        "של מצלמת רחוב יש לרוב 10-50 מסלולים באותו פריים — מהיר מאוד."
     ),
-    followups="איך לעשות matching כשיש costs אינסופיים (gating)?"
+    followups="איך מטפלים בעלויות אינסופיות (gating) בבעיית שיוך?"
 ))
 
 BANK.append(Q(
     qid="CV-TK-005",
-    chapter=CHAPTERS[4],
-    title="Re-ID — איזה loss",
+    chapter=CHAPTERS[5],
+    title="Loss לאימון Re-ID",
     difficulty="מתקדם",
     prompt="איזה loss מאמן Re-ID network?",
     options=[
-        "BCE.",
+        "רק Binary Cross Entropy.",
         "MSE.",
-        "Triplet Loss או Contrastive/ArcFace — embedding space מפריד identities גם שלא נראו באימון.",
-        "Cross-entropy רגיל."
+        "Cross-entropy רגיל מספיק.",
+        "Triplet Loss או Contrastive/ArcFace — בונה embedding space שמפריד זהויות שלא נראו באימון (open-set).",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**הבעיה הייחודית**: בinference רואים person חדש שלא היה ב-training (open-set). classifier רגיל לא מתמודד.\n\n"
-        "**Triplet Loss** (Schroff 2015):\n"
-        "L = max(0, d(a,p) − d(a,n) + margin)\n"
-        "- a=anchor, p=positive (same person), n=negative (different)\n"
-        "- **Hard negative mining**: הקרוב ביותר בבatch.\n\n"
-        "**ArcFace** (2019): angular margin ב-softmax. embedding ב-hypersphere.\n\n"
-        "**OSNet** (Turkey Business, Real_Time_CV): cross-entropy + triplet. embedding dim=512, L2 normalized.\n\n"
-        "**המסקנה**: Re-ID למד similarity metric, לא prediction."
+        "**הייחודיות של Re-ID**: בזמן חיזוי רואים אדם חדש שלא היה בכלל באימון "
+        "(open-set). classifier רגיל מאומן על רשימה סגורה של זהויות — לא יוכל "
+        "להתמודד עם אנשים חדשים.\n\n"
+        "**Triplet Loss**:\n"
+        "L = max(0, d(a, p) - d(a, n) + margin)\n"
+        "- a = anchor (embedding)\n"
+        "- p = positive (אותו אדם, תמונה אחרת)\n"
+        "- n = negative (אדם אחר)\n"
+        "- d = מרחק L2 או cosine\n\n"
+        "המטרה: d(a,n) > d(a,p) + margin. הרשת לומדת להרחיק זהויות ולקרב את אותה "
+        "זהות.\n\n"
+        "**Hard negative mining**: בכל batch, בוחרים את ה-negative הכי קשה "
+        "להפרדה — מאיץ למידה.\n\n"
+        "**ArcFace**: שיפור משמעותי. מוסיף 'שוליים זוויתיים' ב-softmax. יוצר "
+        "embeddings שיושבים על hypersphere עם clusters הדוקים לזהויות.\n\n"
+        "**OSNet** (שימושי ב-Turkey Business ו-Real_Time_CV): מאומן עם cross-entropy "
+        "על זהויות באימון + triplet על זוגות. ממד embedding 512, L2 normalized.\n\n"
+        "**המסקנה**: Re-ID לומד מטריקת דמיון (similarity metric), לא פונקציית "
+        "סיווג. שתי תמונות של אדם חדש לגמרי → cos_sim > 0.85 אם אותו אדם."
     ),
     project="Turkey Business + Real_Time_CV",
-    followups="מה זה Contrastive Loss?"
+    followups="מה זה Contrastive Loss ובמה שונה מ-Triplet?"
 ))
 
 BANK.append(Q(
     qid="CV-TK-006",
-    chapter=CHAPTERS[4],
-    title="ID Switch — סיבות",
+    chapter=CHAPTERS[5],
+    title="סיבות ל-ID Switch",
     difficulty="בינוני",
-    prompt="מה הסיבה העיקרית ל-ID Switch ב-tracking?",
+    prompt="מה הסיבה העיקרית להחלפות זהות (ID Switch) ב-tracking?",
     options=[
-        "conf גבוה מדי.",
+        "conf גבוה מדי ב-YOLO.",
         "מסגרת 4K.",
         "אנטנה.",
-        "חסימות ארוכות (track נמחק אחרי N frames חסרים) או Hungarian swap ב-crossing paths."
+        "חסימות ארוכות שגורמות למחיקת מסלול, או Hungarian swap כשעצמים חוצים אחד את השני.",
     ],
     correct=3,
     answer=(
         "**הסיבות**:\n\n"
-        "1. **Occlusion**: track 'אובד' אחרי N frames. כשחוזר → new ID.\n"
-        "   - פתרון: patience ארוך + Re-ID gallery.\n\n"
-        "2. **Crossing paths**: 2 אנשים מצטלבים, Hungarian מבצע swap.\n"
-        "   - פתרון: Re-ID embedding.\n\n"
-        "3. **Detection noise**: conf נמוך → track יאבד.\n"
-        "   - פתרון: ByteTrack (שומר low-conf).\n\n"
-        "**Turkey Business**:\n"
-        "- Sample-based (40s) — 'tracking' הוא spot counting.\n"
-        "- **Appearance re-ID** בין samples: 'returning visitor' ב-re-ID stats.\n"
-        "- Key: sampling רחוק מלמנוע ID switches קצרים."
+        "1. **Occlusion (חסימה ארוכה)**:\n"
+        "   - המסלול 'אובד' אחרי N פריימים ללא זיהוי.\n"
+        "   - כשהעצם חוזר → מסלול חדש → זהות חדשה.\n"
+        "   - **פתרון**: patience ארוך יותר + גלריית Re-ID (משייכים מחדש אם "
+        "האמבדינג דומה).\n\n"
+        "2. **Crossing paths**:\n"
+        "   - שני אנשים חוצים זה את זה. בפריים של החצייה, Hungarian מבצע swap — "
+        "Track1 → Det2 ו-Track2 → Det1.\n"
+        "   - **פתרון**: Re-ID embedding — המראה של כל מסלול שונה, מגן מפני swap.\n\n"
+        "3. **רעש בזיהוי**:\n"
+        "   - conf נמוך באזור מסוים — YOLO מחמיץ את העצם פריים או שניים → patience "
+        "נשבר → המסלול נמחק.\n"
+        "   - **פתרון**: ByteTrack (שומר זיהויים בציון נמוך).\n\n"
+        "**בפרויקט Turkey Business**:\n"
+        "- המערכת מבוססת דגימה כל 40 שניות — 'tracking' הוא בעצם ספירה נקודתית, "
+        "לא מעקב רציף.\n"
+        "- Re-ID בין דגימות: 'מבקר חוזר' = זיהוי שהאמבדינג שלו תואם לאחד בגלריה.\n"
+        "- הדגימה הרחוקה מראש מונעת רוב ה-ID switches הקצרים."
     ),
     project="Turkey Business",
-    followups="איך תמדוד IDSW count? מהו קצב acceptable?"
+    followups="איך למדוד קצב IDSW ומהו קצב מקובל במצלמת רחוב?"
 ))
 
 BANK.append(Q(
     qid="CV-TK-007",
-    chapter=CHAPTERS[4],
-    title="Sample-based counting vs continuous tracking",
+    chapter=CHAPTERS[5],
+    title="דגימה מול מעקב רציף",
     difficulty="מתקדם",
-    prompt="מה היתרון של sample-based counting על continuous tracking במצלמות רחוב?",
+    prompt="מה היתרון של ספירה מבוססת דגימה (sample-based) על מעקב רציף במצלמות רחוב?",
     options=[
         "מדויק יותר.",
         "יקר יותר.",
-        "יעיל על hardware מוגבל — כל sample עצמאי, לא דורש ongoing tracker, fits ב-e2-micro free tier.",
-        "על GPU הוא המרכיב העיקרי, לצד גורמים נוספים."
+        "רק על GPU.",
+        "יעיל על חומרה מוגבלת: כל דגימה עצמאית, אין overhead של tracker רציף, מתאים למגבלות של מכונה קטנה כמו GCP e2-micro בחינם.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**GPU costs**: Continuous tracking על 4 cameras × 30 FPS × 24h. YOLOv8s CPU ~5 FPS. לא עובד.\n"
-        "Sample every 40s = 0.1 FPS. קל.\n\n"
-        "**Trade-offs**:\n"
-        "**Sample-based**:\n"
-        "- ✓ עלות zero (free tier e2-micro)\n"
-        "- ✓ פשוט\n"
-        "- ✗ אינדיקציה רק point-in-time\n"
-        "- ✗ 'counting' approximate\n\n"
-        "**הפתרון**: Re-ID בין samples. כל detection ב-sample מקבל appearance signature (OSNet embedding). 'returning visitor' = match.\n\n"
-        "**Turkey Business**: counts + 'returning visitors ratio'. מספיק לניתוח business activity."
+        "**חישוב ההצדקה**: מעקב רציף על 4 מצלמות × 30 פריימים לשנייה × 24 שעות "
+        "ביממה. YOLOv8s על CPU = בערך 5 FPS על pipeline. לא עובד בזמן אמת.\n"
+        "דגימה כל 40 שניות = 0.1 פריים לשנייה — קל מאוד.\n\n"
+        "**Trade-offs**:\n\n"
+        "**מבוסס דגימה**:\n"
+        "- עלות אפסית (free tier של GCP e2-micro).\n"
+        "- פשוט — batch job כל 40 שניות.\n"
+        "- חיסרון: מראה רק snapshot, לא זרימה רציפה.\n"
+        "- הספירה היא אומדן: אדם שהופיע בין דגימות לא נספר.\n\n"
+        "**רציף**:\n"
+        "- מדויק לגמרי.\n"
+        "- נתוני זרימה (כניסה/יציאה לשנייה).\n"
+        "- חיסרון: GPU יקר, מורכב.\n\n"
+        "**הפתרון בפרויקט**: Re-ID בין דגימות. כל זיהוי מקבל חתימת מראה (OSNet "
+        "embedding) שנשמרת ב-Firestore. הדגימה הבאה משווה חתימות חדשות מול "
+        "הגלריה — 'returning visitor' = התאמה. התוצאה: counts + יחס מבקרים חוזרים. "
+        "לא מדויק סטטיסטית (40 שניות זה הרבה), אבל מספיק לניתוח מסחרי של פעילות "
+        "באזור."
     ),
     project="Turkey Business",
-    followups="איך תבדוק אם 40s הוא ה-interval הנכון?"
+    followups="איך בודקים שהמרווח של 40 שניות הוא הנכון? מה ה-signal-to-noise tradeoff?"
 ))
 
 BANK.append(Q(
     qid="CV-TK-008",
-    chapter=CHAPTERS[4],
-    title="Line Crossing counter",
+    chapter=CHAPTERS[5],
+    title="מונה Line Crossing",
     difficulty="בינוני",
-    prompt="איך סופרים in/out של קו virtual ב-tracking?",
+    prompt="איך סופרים כניסה/יציאה של עצמים שחוצים קו דמיוני?",
     options=[
-        "YOLO מזהה קווים.",
-        "עבור track, חשב f(cx,cy) = a·cx+b·cy+c; crossing = sign change בין frames צמודים. כיוון לפי normal של הקו.",
-        "סופר כל מי שחוצה bbox.",
-        "כל X frames הוא המרכיב העיקרי, לצד גורמים נוספים."
+        "YOLO מזהה קווים באופן אוטומטי.",
+        "סופר כל מי שחוצה bbox באופן כלשהו.",
+        "רק פעם ב-X פריימים.",
+        "לכל מסלול מחשבים f(x,y) = ax+by+c; כשסימן הפונקציה מתחלף בין שני פריימים סמוכים — זיהו חצייה. כיוון החצייה נקבע לפי ה-normal של הקו.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**מתמטיקה**: קו = a·x + b·y + c = 0. f(x,y) > 0 צד אחד, < 0 השני.\n\n"
-        "**המנגנון**:\n"
-        "1. לכל frame, חשב f(cx, foot_y) עבור 'foot of bbox'.\n"
-        "2. שמור f הקודם.\n"
-        "3. אם sign(f_now) != sign(f_prev): crossing!\n"
-        "4. כיוון לפי sign transition.\n\n"
-        "**Code**:\n"
+        "**המתמטיקה**: קו מוגדר כ-a·x + b·y + c = 0. לכל נקודה (x0, y0):\n"
+        "- f(x0,y0) > 0 → צד אחד של הקו.\n"
+        "- f(x0,y0) < 0 → הצד השני.\n"
+        "- f(x0,y0) = 0 → על הקו בדיוק.\n\n"
+        "**המנגנון לכל מסלול**:\n"
+        "1. בכל פריים, חישוב f(cx, foot_y) עבור foot של ה-bbox (מרכז x, תחתית y).\n"
+        "2. שמירת ערך f מהפריים הקודם.\n"
+        "3. אם sign(f_now) ≠ sign(f_prev) → חצייה!\n"
+        "4. כיוון החצייה נקבע לפי המעבר של הסימן — אם prev < 0 ו-now > 0 → ימינה "
+        "(לפי ההגדרה של ה-normal).\n\n"
+        "**קוד פשוט**:\n"
         "```python\n"
         "for track in tracks:\n"
-        "    cx, cy = track.bbox[0]+track.bbox[2]/2, track.bbox[3]\n"
+        "    cx = track.bbox[0] + track.bbox[2] / 2\n"
+        "    cy = track.bbox[3]  # foot of bbox\n"
         "    sign_now = a*cx + b*cy + c\n"
         "    if track.prev_sign and sign(sign_now) != sign(track.prev_sign):\n"
         "        if track.prev_sign < 0: counter_in += 1\n"
         "        else: counter_out += 1\n"
         "    track.prev_sign = sign_now\n"
         "```\n\n"
-        "**Edge cases**: Track חדש → אל תספור. Foot of bbox חשוב (לא center)."
+        "**מקרי קצה**: מסלול חדש (prev_sign = None) → לא סופרים. שימוש ב-foot "
+        "של ה-bbox חשוב — לא מרכז, כי הראש של אדם יכול להיות מעל הקו כשהרגל לא חצתה עדיין."
     ),
     project="Real_Time_CV",
-    gotchas="Angled line — השתמש בכיוון ההנורמל, לא רק דלתא y."
+    gotchas="קו שאינו אופקי/אנכי — חשוב להשתמש ב-normal של הקו לקביעת כיוון, לא רק בהפרש y."
 ))
 
 BANK.append(Q(
     qid="CV-TK-009",
-    chapter=CHAPTERS[4],
+    chapter=CHAPTERS[5],
     title="Fragmentation (FM)",
     difficulty="מתקדם",
     prompt="מה מודד FM (Fragmentation) ב-tracking?",
     options=[
-        "מספר ה-frames.",
-        "אחוז FP.",
-        "המספר של פעמים track 'נשבר-חזר' לאותה GT. שונה מ-IDSW (שם track אחר גנב ID).",
-        "accuracy הוא המרכיב העיקרי, לצד גורמים נוספים."
+        "מספר הפריימים במאגר.",
+        "אחוז חיזויי שווא.",
+        "רק accuracy.",
+        "כמה פעמים מסלול 'נשבר' ו-'חזר' לאותה תיבת אמת. שונה מ-IDSW — שם מסלול אחר גנב את הזהות.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**FM** (Li 2008): בכל GT trajectory, סופר כמה פעמים matched track 'נעלם' ו-'חזר' לאותה GT.\n\n"
-        "**דוגמה Turkey Business**:\n"
-        "- אדם GT נראה frames 0-50 ו-80-100.\n"
-        "- Track A (ID=5) 0-50, Track B (ID=23) 80-100.\n"
-        "- IDSW: 0 (אף track לא גנב ID).\n"
-        "- FM: 1 (ה-GT נקטע פעם).\n\n"
-        "**יחסית ל-IDSW**: FM יכול להיות גבוה גם כש-IDSW אפס.\n"
-        "- IDSW חשוב ל-re-identification.\n"
-        "- FM חשוב ל-counting accuracy.\n\n"
-        "**Real_Time_CV (Paths layer)**: FM גבוה על tracks של אנשים = שביל 'משתבר'. חוויה לא מקצועית."
+        "**הגדרה**: בכל מסלול של תיבת אמת (GT trajectory), סופרים כמה פעמים "
+        "הטרקר 'נעלם' (hypothesis ended) ו-'חזר' (new hypothesis started) שמתאים "
+        "לאותו GT.\n\n"
+        "**דוגמה מ-Turkey Business**:\n"
+        "- אדם GT נראה בפריימים 0-50 ו-80-100 (חסימה בפריימים 51-79).\n"
+        "- הטרקר מייצר: Track A (מזהה 5) בפריימים 0-50, Track B (מזהה 23) "
+        "בפריימים 80-100.\n"
+        "- IDSW = 0 (שום מסלול לא 'גנב' זהות).\n"
+        "- FM = 1 (ה-GT נקטע פעם אחת).\n\n"
+        "**יחסית ל-IDSW**: FM יכול להיות גבוה גם כש-IDSW = 0. שני מדדים שונים:\n"
+        "- **IDSW** חשוב ל-re-identification (צ'יפ עקב).\n"
+        "- **FM** חשוב לדיוק ספירה. אם FM גבוה, אותו אדם נספר כמה פעמים כי "
+        "המסלול נשבר — למרות ש-IDSW = 0.\n\n"
+        "**ב-Real_Time_CV, שכבת Paths**: FM גבוה על מסלולי אנשים = שבילים "
+        "'משתברים' על מסך. חוויה לא מקצועית. הפתרון: patience ארוך יותר לטרקר "
+        "(trade-off: מסלולים 'רפאים' שלא קיימים כבר)."
     ),
     project="Turkey Business + Real_Time_CV",
-    followups="יחס IDF1 ל-MOTA — למה IDF1 מענייש FM חזק יותר?"
+    followups="מה היחס בין IDF1 ל-MOTA ולמה IDF1 מענייש FM יותר חזק?"
 ))
 
 BANK.append(Q(
     qid="CV-TK-010",
-    chapter=CHAPTERS[4],
+    chapter=CHAPTERS[5],
     title="Kalman constant velocity",
     difficulty="מתקדם",
-    prompt="מתי המודל constant velocity של SORT נכשל?",
+    prompt="מתי המודל של מהירות קבועה ב-SORT נכשל?",
     options=[
-        "רק כשהinference רץ ב-FP32 ללא quantization עובד.",
-        "על אנשים הוא המרכיב העיקרי, לצד גורמים נוספים.",
-        "פתרון פחות חשוב מגורמים אחרים.",
-        "כשהחפץ מאיץ פתאום (רכב פונה, אדם עוצר) או תנועה לא-לינארית או camera motion."
+        "תמיד עובד — אין מצב שלא.",
+        "רק על אנשים.",
+        "אין פתרון חליפי.",
+        "כשהעצם מאיץ פתאום (רכב פונה, אדם עוצר), בתנועות לא-לינאריות, או כשהמצלמה עצמה זזה.",
     ],
     correct=3,
     answer=(
-        "**המודל** (constant velocity):\n"
+        "**המודל הבסיסי**:\n"
         "state = [cx, cy, s, r, dcx, dcy, ds]\n"
-        "ההנחה: velocities קבועים.\n\n"
+        "- cx, cy: מרכז התיבה.\n"
+        "- s: שטח.\n"
+        "- r: יחס ממדים.\n"
+        "- dcx, dcy, ds: מהירויות (הנחה: קבועות).\n\n"
         "**נכשל כש**:\n"
-        "1. רכב פונה — velocity משתנה → IoU נמוך → unmatched.\n"
-        "2. אדם משנה כיוון.\n"
-        "3. Camera motion (drone, PTZ).\n\n"
+        "1. רכב שפונה — המהירות משתנה → תחזית שגויה → IoU נמוך → unmatched.\n"
+        "2. אדם שמשנה כיוון.\n"
+        "3. תנועה של המצלמה עצמה (drone, PTZ).\n\n"
         "**פתרונות**:\n"
-        "- **Constant acceleration model**: הוסף derivatives שניים.\n"
-        "- **IMM** (Interacting Multiple Models): 3 Kalmans במקביל.\n"
-        "- **LSTM-based**: מאומן על trajectories.\n\n"
-        "**Turkey Business**: Sample-based — constant velocity לא רלוונטי בכלל.\n"
-        "**Real_Time_CV**: 30 FPS — constant velocity טוב ב-5 frames."
+        "- **Constant acceleration model**: הוסף נגזרות שניות ל-state.\n"
+        "- **IMM (Interacting Multiple Models)**: שלושה Kalmans במקביל — מהירות קבועה, "
+        "תאוצה קבועה, פנייה. שוקל את הצפי של כל אחד.\n"
+        "- **Learning-based**: LSTM שמאומן על trajectories של אנשים.\n\n"
+        "**בפרויקט Turkey Business**: מבוסס דגימה — constant velocity לא רלוונטי "
+        "בכלל. בין דגימות העצם זז הרבה.\n\n"
+        "**בפרויקט Real_Time_CV**: 30 FPS רציף — constant velocity טוב ב-5-10 "
+        "פריימים (0.17-0.33 שנייה) כי התנועה באמת רציפה באופן טבעי בפרק זמן קצר כזה."
     ),
-    project="Turkey Business + Real_Time_CV",
-    followups="מתי Extended Kalman (EKF) נדרש? למה Unscented (UKF) עדיף?"
+    project="Real_Time_CV + Turkey Business",
+    followups="מתי Extended Kalman (EKF) נדרש ולמה Unscented Kalman (UKF) לפעמים עדיף?"
 ))
 
 
@@ -1415,306 +2005,367 @@ BANK.append(Q(
 
 BANK.append(Q(
     qid="CV-ST-001",
-    chapter=CHAPTERS[5],
-    title="HLS vs RTSP vs WebRTC",
+    chapter=CHAPTERS[6],
+    title="HLS מול RTSP מול WebRTC",
     difficulty="בינוני",
     prompt="מה היתרון המרכזי של HLS על RTSP?",
     options=[
         "HLS מהיר יותר.",
-        "ההבדל קטן (<1%) ומתבטא רק ב-edge cases.",
         "HLS חדש יותר.",
-        "HLS רץ over HTTP/HTTPS (firewall-friendly, native browsers), RTSP דורש UDP ports שלא עוברים NAT."
+        "אין הבדל אמיתי.",
+        "HLS רץ מעל HTTP רגיל (חוצה firewall, נתמך ישירות בדפדפנים). RTSP דורש פתיחת פורטי UDP — בעייתי מאחורי NAT.",
     ],
     correct=3,
     answer=(
-        "**HLS**: Video מחולק ל-chunks .ts (2-10s). Playlist .m3u8. native Safari/iOS. latency 10-30s.\n"
-        "**RTSP**: Real-time, <1s latency. חסרון: UDP, NAT-unfriendly, דורש ffmpeg.\n"
-        "**WebRTC**: peer-to-peer, <500ms. חסרון: מורכב, דורש signaling server.\n\n"
-        "**Turkey Business**:\n"
-        "- IBB + Konya → HLS (standard municipal).\n"
-        "- YouTube Live (TH/JP/US) → HLS.\n"
-        "- Latency לא קריטי (sample every 40s).\n\n"
-        "**Real_Time_CV**: 30 FPS → HLS low-latency mode (LLHLS) או RTSP."
+        "**HLS** (HTTP Live Streaming): וידאו מחולק לקטעי .ts של 2-10 שניות. "
+        "קובץ playlist .m3u8 מפרט את סדר הקטעים. נתמך באופן native ב-Safari, "
+        "iOS, וכל דפדפן מודרני עם hls.js.\n"
+        "- latency: 10-30 שניות (חיסרון).\n"
+        "- יתרון: עובד מעל HTTP — חוצה firewall.\n\n"
+        "**RTSP** (Real-Time Streaming Protocol): latency נמוך (<1 שנייה).\n"
+        "- חיסרון: UDP, לא עובר NAT, דורש ffmpeg לפענוח בדפדפן.\n\n"
+        "**WebRTC**: peer-to-peer, latency מינימלי (<500ms).\n"
+        "- חיסרון: מורכב, דורש signaling server, STUN/TURN.\n\n"
+        "**הבחירות בפרויקטים**:\n"
+        "- Turkey Business: HLS (סטנדרט של מצלמות עיריית איסטנבול ו-YouTube Live). "
+        "latency לא קריטי כי דגימה כל 40 שניות.\n"
+        "- Real_Time_CV: 30 FPS דורש latency נמוך. משתמש ב-HLS Low-Latency או "
+        "RTSP."
     ),
     project="Turkey Business + Real_Time_CV",
-    followups="מה זה LL-HLS? איך משיג <3s?"
+    followups="מה זה LL-HLS (Low-Latency HLS) ואיך הוא משיג <3 שניות latency?"
 ))
 
 BANK.append(Q(
     qid="CV-ST-002",
-    chapter=CHAPTERS[5],
-    title="Frame sampling strategies",
+    chapter=CHAPTERS[6],
+    title="אסטרטגיות דגימת פריימים",
     difficulty="בינוני",
-    prompt="מה ההבדל בין fixed-rate ל-event-driven sampling?",
+    prompt="מה ההבדל בין דגימה בקצב קבוע (fixed-rate) לבין דגימה מונעת-אירוע (event-driven)?",
     options=[
-        "לרוב FPS קבוע, תלוי בscenario.",
-        "Fixed: every N frames/T seconds. Event: trigger רק על motion detection (background subtraction). Event חוסך inference על frames ריקים.",
-        "לרוב event-driven, תלוי בscenario.",
-        "הם בעצם אותו אלגוריתם עם interface שונה."
+        "שניהם זהים.",
+        "רק event-driven עובד בפועל.",
+        "רק FPS קבוע.",
+        "Fixed-rate: פריים כל T שניות קבועות. Event-driven: הפעלה רק כשיש תנועה (background subtraction). חוסך חיזוי על פריימים ריקים.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**Fixed-rate** (Turkey Business: every 40s):\n"
-        "- ✓ פשוט, deterministic.\n"
-        "- ✗ מבזבז inference על empty scenes.\n\n"
-        "**Event-driven**:\n"
-        "- **Background subtraction** (MOG2, KNN): pixels שזזו.\n"
-        "  threshold >1% image זז → inference.\n"
-        "- **Optical flow** (Lucas-Kanade): מדד תנועה מדויק.\n\n"
-        "**הSweet spot**: combine. BG-sub על CPU (זול), אם motion → YOLO. fallback every 60s.\n\n"
-        "**Turkey Business**: בחר fixed-rate כי rural cameras לפעמים ממש ריקות, BG-sub דורש memory, 4am אפילו YOLO empty detections מהירות."
+        "**Fixed-rate sampling** (Turkey Business: כל 40 שניות):\n"
+        "- יתרון: פשוט, דטרמיניסטי, לא תלוי בסצנה.\n"
+        "- חיסרון: מבזבז חיזוי על סצנות ריקות (4 בבוקר).\n\n"
+        "**Event-driven sampling**:\n"
+        "- **Background subtraction** (MOG2, KNN): מזהה אילו פיקסלים זזו. אם יותר "
+        "מ-1% מהתמונה זז → הרץ YOLO.\n"
+        "- **Optical flow** (Lucas-Kanade, Farneback): מדד תנועה מדויק יותר, "
+        "אבל כבד — מריצים רק על אזור רצוי (ROI).\n\n"
+        "**הפשרה האידיאלית**: לשלב. Background subtraction על CPU (זול), אם motion "
+        "זוהתה → YOLO. fallback לדגימה קבועה כל 60 שניות למקרה שה-BG-sub פספס.\n\n"
+        "**Turkey Business בחרנו fixed-rate**:\n"
+        "1. מצלמות rural לפעמים ממש ריקות — BG-sub לא יזהה תנועה זמן ממושך.\n"
+        "2. BG-sub דורש זיכרון לכל מצלמה (רקע שומר היסטוריה) — יקר למכונה קטנה.\n"
+        "3. פשטות deployment.\n"
+        "4. ב-4 בבוקר YOLO מחזיר חיזוי ריק מהר (~30ms) — העלות של הרצה על פריים "
+        "ריק אפסית."
     ),
     project="Turkey Business",
-    followups="איך תממש motion-gated inference? MOG2 parameters שימושיים?"
+    followups="איך מגדירים motion-gated inference? אילו פרמטרים של MOG2 שימושיים?"
 ))
 
 BANK.append(Q(
     qid="CV-ST-003",
-    chapter=CHAPTERS[5],
-    title="מצב לילה — CV",
+    chapter=CHAPTERS[6],
+    title="מצב לילה במצלמות חיות",
     difficulty="מתקדם",
-    prompt="איזה preprocessing עוזר לפעול CV בלילה?",
+    prompt="איזה עיבוד מקדים עוזר להריץ CV בתנאי לילה?",
     options=[
-        "שינוי conf threshold.",
-        "בעיקר GPU חזק יותר, אבל לא רק.",
-        "YOLO לא עובד בלילה.",
-        "Gamma correction (γ=1.5-2.0), CLAHE, או finetune על night data — מאזן distribution shift של IR illumination ומנורות רחוב."
+        "שינוי סף הביטחון.",
+        "רק GPU יותר חזק.",
+        "YOLO פשוט לא עובד בלילה.",
+        "Gamma correction (γ=1.5-2.0) מבהיר אזורים כהים, או CLAHE מאזן ניגודיות אזורית, או finetune על דאטה של לילה — מאזן את שינוי ההתפלגות (distribution shift) הנגרם מתאורה מלאכותית ורעש גבוה.",
     ],
     correct=3,
     answer=(
-        "**הבעיות**:\n"
-        "1. Color distribution shift (COCO רובו day, orange streetlights במקור).\n"
-        "2. Noise (high ISO).\n"
-        "3. Saturated lights (blobs לבנים שנראים כ-persons).\n"
-        "4. Motion blur.\n\n"
+        "**הבעיות של תמונת לילה**:\n"
+        "1. **שינוי בהתפלגות הצבע**: COCO (שעליו YOLO מאומן) רובו תמונות יום "
+        "מאוזנות. לילה: אור כתום דומיננטי (פנסי רחוב), או מונוכרומטי (IR).\n"
+        "2. **רעש גבוה**: חיישן ב-ISO גבוה → גרעיניות → YOLO רואה 'תכונות' שלא "
+        "קיימות.\n"
+        "3. **אורות רוויים**: פנסי רחוב, פנסי רכב → כתמים לבנים שהמודל יכול לטעות "
+        "בהם כאנשים או עצמים.\n"
+        "4. **Motion blur**: צמצם פתוח לאיסוף אור → עצמים מעורפלים.\n\n"
         "**פתרונות**:\n"
-        "- **Finetune** על Cityscapes night או labeled night.\n"
-        "- **Preprocessing**: Gamma correction, CLAHE, Gaussian blur.\n"
-        "- **Augmentation**: באימון — noise, reduce brightness, color jitter extreme.\n\n"
-        "**Turkey Business**: YOLOv8s COCO-pretrained (ללא finetune). המצלמות קבועות → BG-sub עוזר (אנשים כ-delta). README מציג night scenes עובדות.\n\n"
-        "**Real_Time_CV**: Fire detector אומן על fire imagery כולל night. YuNet עם 'far-face rescue' — two scales."
+        "- **Finetune**: על מאגר כמו Cityscapes night או על תמונות לילה שתייגתם.\n"
+        "- **עיבוד מקדים**:\n"
+        "  - Gamma correction (γ=1.5-2.0): מבהיר אזורים כהים.\n"
+        "  - CLAHE (Contrast Limited Adaptive Histogram Equalization): מאזן "
+        "ניגודיות באזורים.\n"
+        "  - Gaussian blur קל להפחתת רעש לפני חיזוי.\n"
+        "- **Augmentation**: באימון — הוספת רעש, הפחתת בהירות, color jitter אגרסיבי.\n\n"
+        "**Turkey Business**: YOLOv8s הבסיסי (בלי finetune). המצלמות קבועות — "
+        "background subtraction עוזר (אנשים מזוהים כשינוי מהרקע הסטטי). README "
+        "מראה שסצנות לילה עובדות בפועל.\n\n"
+        "**Real_Time_CV**: גלאי אש אומן על תמונות אש שכוללות לילה. YuNet לפנים "
+        "עם 'far-face rescue pass' — שני קני מידה."
     ),
     project="Turkey Business + Real_Time_CV",
-    gotchas="Day/night detection הוא meta-problem. שלב classification פשוט (brightness average)."
+    gotchas="זיהוי יום/לילה הוא meta-problem בפני עצמו. אפשר לשלב סיווג פשוט (brightness average) ולנתב למודל המתאים."
 ))
 
 BANK.append(Q(
     qid="CV-ST-004",
-    chapter=CHAPTERS[5],
+    chapter=CHAPTERS[6],
     title="Circuit Breaker ב-streams",
     difficulty="מתקדם",
-    prompt="מה תפקיד Circuit Breaker ב-streaming system?",
+    prompt="מה תפקיד Circuit Breaker במערכת streaming?",
     options=[
-        "stylistic.",
-        "HTTP דורש.",
-        "בeverything הוא המרכיב העיקרי, לצד גורמים נוספים.",
-        "מונע cascading failures — אחרי N failures עוצר requests למנוחה, probe-based recovery."
+        "עניין סגנוני בלבד.",
+        "דרישה של HTTP.",
+        "בכל מקום.",
+        "מונע cascading failures — אחרי N כשלונות רצופים מהפסיק requests למנוחה, ואז מנסה שוב עם probe בודד (half-open). כך כשל של host אחד לא מפיל את כל המערכת ולא גורם לחסימה נוספת.",
     ],
     correct=3,
     answer=(
-        "**Circuit Breaker Pattern** (Nygard 2007):\n\n"
-        "**States**:\n"
-        "- **Closed**: הכל עובד.\n"
-        "- **Open**: אחרי N failures → דוחה requests מיד.\n"
-        "- **Half-open**: אחרי timeout → 1 probe. הצליח → Closed. נכשל → Open.\n\n"
-        "**Turkey Business**:\n"
-        "- 4 consecutive 403/429 → Open.\n"
-        "- 20min rest.\n"
-        "- Single probe → resume.\n\n"
+        "**תבנית Circuit Breaker**:\n\n"
+        "**מצבים**:\n"
+        "- **Closed**: הכל עובד, requests עוברים.\n"
+        "- **Open**: אחרי N כשלונות רצופים → דוחה requests מיד בלי לנסות בכלל.\n"
+        "- **Half-open**: אחרי timeout של מנוחה → שולח probe יחיד. הצליח → Closed. "
+        "נכשל → חזרה ל-Open.\n\n"
+        "**הקונפיגורציה ב-Turkey Business**:\n"
+        "- 4 כשלונות רצופים מסוג 403/429 → Open.\n"
+        "- מנוחה של 20 דקות.\n"
+        "- probe יחיד → resume.\n\n"
         "**למה חיוני**:\n"
-        "- **Rate limits**: אם IBB אישר 100 req/h → continued retry = escalation.\n"
-        "- **Geo-blocking**: אם GCP IP נחסם → אין טעם.\n"
-        "- **Cascading failures**: 4 cameras של host אחד → כולם 403 → בלי breaker = DDoS עצמי → Worse Block.\n\n"
-        "**General pattern**: tenacity (Python), circuitbreaker (Node), resilience4j (Java)."
+        "- **Rate limits**: אם IBB אישר 100 req/h והקוד ימשיך לנסות → escalation "
+        "של החסימה.\n"
+        "- **Geo-blocking**: אם GCP IP נחסם → אין טעם להמשיך לנסות.\n"
+        "- **Cascading failures**: 4 מצלמות של אותו host → כולן 403 → בלי "
+        "breaker = DDoS עצמי → חסימה חמורה יותר.\n\n"
+        "**ספריות מוכנות**:\n"
+        "- tenacity (Python)\n"
+        "- circuitbreaker (Node)\n"
+        "- resilience4j (Java)"
     ),
     project="Turkey Business",
-    followups="מה זה Exponential Backoff? איך משלבים עם Circuit Breaker?"
+    followups="מה זה Exponential Backoff ואיך משלבים אותו עם Circuit Breaker?"
 ))
 
 BANK.append(Q(
     qid="CV-ST-005",
-    chapter=CHAPTERS[5],
-    title="TTL ו-data lifecycle",
+    chapter=CHAPTERS[6],
+    title="TTL ומחזור חיי נתונים",
     difficulty="בינוני",
-    prompt="למה TTL (Time To Live) של 24h חשוב בFirestore לmetric streams?",
+    prompt="למה TTL (Time To Live) של 24 שעות חשוב ב-Firestore לנתוני מדידה?",
     options=[
-        "Firestore דורש.",
-        "Cost control: TTL מוחק אוטומטית → pay-per-day not pay-per-year. גם GDPR-friendly.",
-        "בגלל Security.",
-        "בחירה מהווה רק חלק מהתמונה המלאה."
+        "דרישה של Firestore.",
+        "מטעמי אבטחה.",
+        "רק בחירה סגנונית.",
+        "שליטה בעלות: TTL מוחק אוטומטית — משלם על פי יום, לא על פי שנה. גם תואם GDPR (retention קצר).",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**הcalculation**:\n"
-        "- 4 cameras × 24h / 40s = 8,640 docs/day.\n"
-        "- ללא TTL: 8MB/day × 365 = 2.9GB/year — עוברים free tier.\n"
-        "- עם TTL 24h: <8MB active תמיד.\n\n"
-        "**Cost breakdown Firestore**:\n"
-        "- Reads: $0.06/100K, Writes: $0.18/100K, Storage: $0.18/GB-month.\n"
-        "- 8,640 writes/day = 260K/month = ~$0.47 (free tier covers).\n\n"
-        "**Firebase Storage** (snapshots): 24h lifecycle ב-Storage Rules.\n\n"
+        "**החשבון**:\n"
+        "- 4 מצלמות × 24 שעות / 40 שניות = 8,640 מסמכים ליום.\n"
+        "- בלי TTL: 8MB ליום × 365 ימים = 2.9GB לשנה — חורגים מה-free tier אחרי "
+        "כ-4 חודשים.\n"
+        "- עם TTL 24 שעות: תמיד פחות מ-8MB פעילים.\n\n"
+        "**פירוט עלויות Firestore**:\n"
+        "- קריאות: $0.06 ל-100K.\n"
+        "- כתיבות: $0.18 ל-100K.\n"
+        "- אחסון: $0.18 ל-GB-חודש.\n"
+        "- 8,640 כתיבות ליום = 260K בחודש ≈ $0.47. free tier מכסה 20K ביום.\n\n"
+        "**Firebase Storage** (snapshots של אנומליות): מחזור חיים של 24 שעות "
+        "ב-Storage Rules.\n\n"
         "**Trade-offs**:\n"
-        "- ✗ data lost אחרי 24h. לא אפשרי analytics long-term.\n"
-        "- **פתרון**: daily digest (5:00 UTC batch) שומר summary ב-Cloud Storage נפרד.\n\n"
-        "**RoadGuard**: אותה retention על citizen photos (30 days)."
+        "- חיסרון: הדאטה אובד אחרי 24 שעות. אי אפשר לעשות ניתוח long-term.\n"
+        "- **פתרון**: daily digest — batch בשעה 5 בבוקר UTC שמסכם את היום "
+        "ושומר summary ל-Cloud Storage נפרד (יקר יותר אבל שומר לטווח ארוך).\n\n"
+        "**RoadGuard**: אותה מדיניות על תמונות של אזרחים — 30 יום retention, "
+        "מחיקה אוטומטית אחרי החלטת הסוכן."
     ),
     project="Turkey Business + RoadGuard",
-    followups="מתי BigQuery כדאי על Firestore? איך להעביר data בין השניים?"
+    followups="מתי BigQuery עדיף על Firestore ואיך מעבירים נתונים בין השניים?"
 ))
 
 BANK.append(Q(
     qid="CV-ST-006",
-    chapter=CHAPTERS[5],
-    title="Anomaly detection ב-counts",
+    chapter=CHAPTERS[6],
+    title="זיהוי אנומליה בסדרת ספירות",
     difficulty="מתקדם",
-    prompt="איזה approach פשוט לanomaly detection ב-time series של counts?",
+    prompt="איזו גישה פשוטה מתאימה לזיהוי אנומליה ב-time series של ספירות?",
     options=[
-        "שינוי random.",
-        "Z-score על rolling window — if |value - rolling_mean| > k*rolling_std, אנומליה. גם EWMA למתכנס מהר.",
-        "בעיקר max threshold, אבל לא רק.",
-        "ML model."
+        "שינוי אקראי.",
+        "רק max threshold.",
+        "מודל ML מסובך.",
+        "Z-score עם חלון זמן נע: אם |value - rolling_mean| > k · rolling_std — אנומליה. גם EWMA (ממוצע נע במשקל אקספוננציאלי) להתכנסות מהירה.",
     ],
-    correct=1,
+    correct=3,
     answer=(
-        "**Z-score rolling**:\n"
-        "window = last 60 samples (40 min)\n"
-        "μ = mean, σ = std\n"
-        "if |x-μ| > 3σ: anomaly\n\n"
-        "**יתרונות**: פשוט, אינטואיטיבי, לא דורש training.\n"
+        "**Z-score עם rolling window**:\n"
+        "- window = 60 הדגימות האחרונות (כ-40 דקות ב-Turkey Business).\n"
+        "- μ = ממוצע בחלון, σ = סטיית תקן.\n"
+        "- אם |x - μ| > 3σ → אנומליה.\n\n"
+        "**יתרונות**: פשוט, אינטואיטיבי, לא דורש אימון.\n"
         "**חסרונות**:\n"
-        "- Seasonality (9am rush hour גבוה → z-score יסמן)\n"
-        "- Concept drift\n\n"
-        "**EWMA**: μ_t = α·x_t + (1-α)·μ_{t-1}. מתכנס מהר.\n\n"
-        "**STL (seasonal decomposition)**: splits → trend + seasonal + residual. anomaly על residual.\n\n"
-        "**Turkey Business**: anomaly gate — כנראה z-score/heuristic. snapshot לstorage בanomaly.\n\n"
-        "**Neural** (Isolation Forest, LSTM autoencoder): overkill ל-4 streams."
+        "- **Seasonality**: 9 בבוקר באופן טבעי שיא — z-score יסמן כאנומליה.\n"
+        "- **Concept drift**: אם הבסיס זז לאט-לאט, ה-window לא מעודכן מהר מספיק.\n\n"
+        "**EWMA** (Exponentially Weighted Moving Average): מתכנס מהר יותר לשינויים.\n"
+        "μ_t = α · x_t + (1-α) · μ_{t-1}\n"
+        "σ_t דומה.\n\n"
+        "**STL (Seasonal-Trend decomposition using Loess)**: מפרק את האות לשלושה "
+        "רכיבים — מגמה + מחזוריות + residual. אנומליה מזוהה ב-residual בלבד. טוב "
+        "לדפוסים יומיים.\n\n"
+        "**Turkey Business**: שער אנומליה — כנראה z-score או heuristic פשוט. "
+        "בזמן אנומליה שומרים snapshot ל-storage לבדיקה רטרוספקטיבית.\n\n"
+        "**גישות נוירוניות** (Isolation Forest, LSTM autoencoder): עוצמתיות אבל "
+        "overkill ל-4 מצלמות."
     ),
     project="Turkey Business",
-    followups="מה זה Prophet של Facebook? למה הוא פופולרי ל-time series anomaly?"
+    followups="מה זה Prophet של Facebook ולמה הוא פופולרי ב-time series anomaly?"
 ))
 
 BANK.append(Q(
     qid="CV-ST-007",
-    chapter=CHAPTERS[5],
-    title="YouTube Live as source",
+    chapter=CHAPTERS[6],
+    title="YouTube Live כמקור מצלמה",
     difficulty="בינוני",
-    prompt="מה הקאץ' של שימוש ב-YouTube Live כ-source של מצלמת רחוב?",
+    prompt="מה הקאץ' בשימוש ב-YouTube Live כמקור מצלמת רחוב?",
     options=[
         "קל מאוד, אין בעיות.",
-        "YouTube לא עובד.",
-        "נכון חלקית — ממשק תלוי בגרסה.",
-        "yt-dlp מייצר URL אבל: expires ב-~6h (re-extract), adaptive bitrate varies, region lock, streamer disappears."
+        "YouTube לא עובד כלל.",
+        "אין ממשק גישה.",
+        "yt-dlp מפיק URL של stream אבל ה-URL פג תוקף כל ~6 שעות, ה-bitrate משתנה (adaptive), יש חסימות geo, והבמאי יכול להפסיק לשדר בכל רגע.",
     ],
     correct=3,
     answer=(
-        "**הפרקטיקה**:\n"
+        "**הפרקטיקה הבסיסית**:\n"
         "```bash\n"
         "yt-dlp -g 'https://youtube.com/watch?v=<id>' --live-from-start\n"
         "```\n\n"
-        "**Challenges**:\n"
-        "1. URL expiration (~6h).\n"
-        "2. Live cameras drop (nighttime, maintenance).\n"
-        "3. Adaptive bitrate — yt-dlp בחירה לפעמים שגויה.\n"
-        "4. Region lock — GCP (US) לפעמים חוסם TH/JP.\n\n"
-        "**Turkey Business**:\n"
-        "- CameraPool per country עם bench.\n"
-        "- Miss 3 times → rest 15 min.\n"
-        "- HostBreaker ל-youtube.com אחרי 4 failures → rest 20 min.\n"
-        "- Priority ladder: TR → TH → JP → US."
+        "**האתגרים**:\n"
+        "1. **URL pog תוקף**: YouTube חותם את ה-URL והוא פג אחרי ~6 שעות. ה-collector "
+        "חייב לרענן תקופתית.\n"
+        "2. **מצלמות חיות נופלות**: הזרם נעלם (לילה, תחזוקה). YouTube מחזיר "
+        "'private video' או 'stream ended'.\n"
+        "3. **Adaptive bitrate**: ה-playlist מציע כמה איכויות. yt-dlp בוחר default "
+        "טוב ברוב המקרים אבל לפעמים בוחר משהו לא אופטימלי.\n"
+        "4. **Region lock**: מצלמות ב-US/TH/JP — YouTube לפעמים חוסם גישה מ-GCP "
+        "(US) בלי סיבה ברורה.\n\n"
+        "**הפתרון ב-Turkey Business**:\n"
+        "- CameraPool לכל מדינה עם bench של מצלמות.\n"
+        "- אם מפספסים 3 פעמים רצופות → מנוחה 15 דקות לאותה מצלמה.\n"
+        "- HostBreaker לדומיין של YouTube אחרי 4 כשלונות → מנוחה 20 דקות.\n"
+        "- Priority ladder: תורכיה → תאילנד → יפן → ארה\"ב. אם תורכיה חוזרת "
+        "online — חוזרים אליה."
     ),
     project="Turkey Business",
-    followups="איך תממש health-check של stream?"
+    followups="איך לממש health-check של stream?"
 ))
 
 BANK.append(Q(
     qid="CV-ST-008",
-    chapter=CHAPTERS[5],
-    title="Parking discovery from persistence",
+    chapter=CHAPTERS[6],
+    title="גילוי חניות unsupervised",
     difficulty="מתקדם",
-    prompt="איך לגלות parking spots unsupervised בצילום חי?",
+    prompt="איך מזהים מקומות חניה באופן unsupervised מתוך צילום מצלמת רחוב חי?",
     options=[
-        "מוגדר ידנית.",
-        "YOLO אומן על parking.",
-        "בעיקר PTZ, אבל לא רק.",
-        "Vehicle persistence: vehicle מזוהה באותו bbox (IoU>0.8) למשך N min = 'parked'. מיקום נרשם. cluster של spots שנצפו."
+        "מגדירים ידנית כל מקום חניה.",
+        "YOLO אומן ישירות על מקומות חניה.",
+        "רק עם מצלמת PTZ.",
+        "Vehicle persistence — רכב שמזוהה באותה תיבה תוחמת (IoU>0.8) לאורך N דקות = 'חונה'. המיקום נרשם, וקבוצה של רכבים שונים שחנו שם במהלך יום = מקום חניה.",
     ],
     correct=3,
     answer=(
-        "**המנגנון unsupervised**:\n"
-        "1. לכל track של vehicle, מדוד persistence_ratio (אחוז frames עם IoU>0.8 לbbox ממוצע).\n"
-        "2. parked = persistence_ratio > 0.95 AND duration > 5 min.\n"
-        "3. Clusters של parked locations (DBSCAN) = candidate spots.\n"
-        "4. Validation: אחרי ≥3 vehicles שונים חונים שם ב-24h.\n\n"
-        "**Live occupancy**: vehicle bbox עם IoU>0.5 לspot → occupied.\n\n"
-        "**Edge cases**:\n"
-        "- Illegal parking (crosswalk) ייחשב spot — צריך GIS data.\n"
-        "- Delivery vans (5-10 min) — threshold 20 min.\n"
-        "- Long stays (24h) → BG-sub יטפוס אותו כ-background.\n\n"
-        "**Real_Time_CV — layer Parking**: Classic CV approach, לא neural."
+        "**גילוי unsupervised בשלבים**:\n"
+        "1. לכל מסלול של רכב, מחשבים persistence_ratio (אחוז הפריימים עם IoU>0.8 "
+        "לתיבה הממוצעת של המסלול).\n"
+        "2. parked = persistence_ratio > 0.95 AND duration > 5 דקות.\n"
+        "3. קבוצות של מיקומי parked (clustering ב-DBSCAN) = מקומות חניה מועמדים.\n"
+        "4. Validation: המקום מאושר אחרי שראינו לפחות 3 רכבים שונים חנו בו "
+        "במהלך 24 שעות.\n\n"
+        "**תפוסה חיה**: אחרי שהמקום מוגדר, רכב עם IoU>0.5 למקום → תפוס.\n\n"
+        "**מקרי קצה**:\n"
+        "- חניה לא חוקית (על מעבר חצייה) — תירשם כ'מקום חניה'. הפתרון: שילוב "
+        "עם GIS data (מפות עירוניות).\n"
+        "- משלוחי סחורה (5-10 דקות) — הסף חייב להיות 20+ דקות כדי לא להכליל.\n"
+        "- חניות ארוכות (24 שעות) — background subtraction יטפס אותן כחלק מהרקע "
+        "ו-'יעלימן'. צריך לרענן background learning מדי כמה דקות.\n\n"
+        "**ב-Real_Time_CV — שכבת Parking**: גישת CV קלאסית (BG subtraction + "
+        "persistence). אין רשת נוירונים ייחודית — פשוט, יעיל, שקוף."
     ),
     project="Real_Time_CV",
-    followups="איך zoning של spots (disabled/EV)?"
+    followups="איך לחלק את המקומות לאזורים (חניית נכים, EV charging, לטווח קצר)?"
 ))
 
 BANK.append(Q(
     qid="CV-ST-009",
-    chapter=CHAPTERS[5],
-    title="Background subtraction — MOG2",
+    chapter=CHAPTERS[6],
+    title="Background Subtraction — MOG2",
     difficulty="בינוני",
-    prompt="מתי MOG2 עדיף על KNN ל-background subtraction?",
+    prompt="מתי MOG2 עדיף על KNN ב-background subtraction?",
     options=[
-        "MOG2 תמיד.",
-        "KNN תמיד.",
+        "MOG2 תמיד עדיף.",
+        "KNN תמיד עדיף.",
         "שניהם זהים.",
-        "MOG2 מהיר יותר לscenes semi-static, KNN מדויק יותר במצבים dynamic (shadows, illumination changes)."
+        "MOG2 מהיר יותר לסצנות סטטיות, KNN מדויק יותר במצבים דינמיים (שינויי תאורה, צללים משתנים).",
     ],
     correct=3,
     answer=(
-        "**MOG2** (Zivkovic 2004): לכל pixel, K Gaussian distributions. הגדול של frequent = background.\n"
-        "- ✓ מהיר (O(K)), shadow detection (gray=127).\n"
-        "- ✗ פחות מדויק במצבים dynamic.\n\n"
-        "**KNN** (Zivkovic & van der Heijden 2006): per-pixel KNN על samples היסטוריים.\n"
-        "- ✓ מדויק יותר, לא מניח Gaussian.\n"
-        "- ✗ איטי, memory גדול.\n\n"
-        "**הפרקטיקה**:\n"
+        "**MOG2** (Mixture of Gaussians 2, אלגוריתם ידוע ומבוסס):\n"
+        "- לכל פיקסל מודל של K Gaussians. הגדול של הקבוצות הנפוצות = רקע.\n"
+        "- יתרון: מהיר O(K), זיהוי צללים מובנה (gray = 127 ב-mask).\n"
+        "- חיסרון: פחות מדויק במצבים דינמיים חריפים.\n\n"
+        "**KNN** (אלגוריתם חדש יותר):\n"
+        "- לכל פיקסל, KNN על samples היסטוריים.\n"
+        "- יתרון: מדויק יותר, לא מניח Gaussian, מתאים לשינויי תאורה.\n"
+        "- חיסרון: איטי, דורש הרבה זיכרון.\n\n"
+        "**השימוש ב-OpenCV**:\n"
         "```python\n"
         "sub = cv2.createBackgroundSubtractorMOG2(\n"
         "    history=500, varThreshold=16, detectShadows=True)\n"
         "fg_mask = sub.apply(frame)\n"
+        "# fg_mask: 0=רקע, 127=צל, 255=foreground\n"
         "```\n\n"
-        "**Real_Time_CV**: MOG2 נכון לstreet cameras — BG model יציב. עלים/מים — 'יטולטלו' כ-background ולא יעברו כ-foreground."
+        "**ב-Real_Time_CV**: MOG2 מתאים למצלמות רחוב — מודל רקע יציב. עלים שזזים "
+        "ברוח, מים — 'יטולטלו' ל-background ולא יזוהו כ-foreground. זה בדיוק מה "
+        "שרוצים."
     ),
     project="Real_Time_CV",
-    followups="מה זה ViBe ו-PBAS?"
+    followups="מה זה ViBe ו-PBAS ואיך הם משפרים על MOG2?"
 ))
 
 BANK.append(Q(
     qid="CV-ST-010",
-    chapter=CHAPTERS[5],
-    title="Homography — speed measurement",
+    chapter=CHAPTERS[6],
+    title="Homography — מדידת מהירות",
     difficulty="מתקדם",
-    prompt="איך להמיר displacement של track מ-pixels ל-meters ב-street camera?",
+    prompt="איך מזהים מהירות אמיתית (ק\"מ לשעה) של רכבים במצלמת רחוב מתוך תזוזה של פיקסלים?",
     options=[
-        "YOLO נותן את זה.",
-        "בעיקר GPS, אבל לא רק.",
-        "אפשר אבל יעיל רק על GPU עם tensor cores.",
-        "Homography matrix H: calibrate על 4 landmarks עם world coords ידועים, ואז map כל point image→world."
+        "YOLO מוציא את זה אוטומטית.",
+        "רק עם GPS נוסף.",
+        "אי אפשר בלי חומרה ייעודית.",
+        "באמצעות Homography matrix — מטריצה 3×3 שמעבירה נקודות ממישור התמונה למישור העולם. Calibration על 4 נקודות ציון עם קואורדינטות עולם ידועות, ואז מיפוי תזוזה לתזוזה במטרים.",
     ],
     correct=3,
     answer=(
-        "**הבעיה**: bbox displacement ב-pixels ≠ displacement ב-meters (perspective).\n\n"
-        "**Homography**: Matrix 3x3 ש-maps image plane → world plane.\n"
+        "**הבעיה**: תזוזה של תיבה בפיקסלים ≠ תזוזה במטרים (בגלל פרספקטיבה).\n\n"
+        "**הפתרון — Homography**: מטריצה 3×3 שמבצעת טרנספורמציה פרויקטיבית ממישור "
+        "התמונה למישור הקרקע:\n"
         "[x', y', w']^T = H · [u, v, 1]^T\n"
-        "(x, y) = (x'/w', y'/w')\n\n"
+        "(x, y) = (x'/w', y'/w') — הקואורדינטות בעולם במטרים.\n\n"
         "**Calibration**:\n"
-        "1. בחר 4 landmark points (crosswalk corners, lane markers).\n"
-        "2. מדוד world coords ב-meters (GIS, Google Maps).\n"
-        "3. cv2.findHomography → H.\n\n"
-        "**Velocity**: foot-of-bbox ב-meter-space ע\"י H. Δworld / Δtime = m/s × 3.6 = km/h.\n\n"
-        "**Real_Time_CV Paths**: 'honest speed tiers' — לא calibration פרטני לכל camera, אלא tier-based (slow/medium/fast)."
+        "1. בחר 4 נקודות ציון בתמונה (פינות של מעבר חצייה, סימוני נתיבים).\n"
+        "2. מדוד את הקואורדינטות שלהן בעולם במטרים (מ-Google Maps, GIS, מדידה ידנית).\n"
+        "3. cv2.findHomography → מקבלים את H.\n\n"
+        "**חישוב מהירות**:\n"
+        "- לכל מסלול, ממפים את foot של ה-bbox לקואורדינטות עולם באמצעות H.\n"
+        "- Δworld_distance / Δtime = m/s × 3.6 = km/h.\n\n"
+        "**ב-Real_Time_CV — שכבת Paths**: 'honest speed tiers'. לא calibration "
+        "פרטני לכל מצלמה (לא ריאלי לאלפי מצלמות), אלא קטגוריזציה כללית — איטי/"
+        "בינוני/מהיר — לפי התזוזה בפיקסלים ביחס לגודל ממוצע של רכב בתמונה."
     ),
     project="Real_Time_CV",
-    followups="איך לauto-calibration?"
+    followups="איך לעשות auto-calibration בלי הגדרת נקודות ציון ידנית?"
 ))
 
 
@@ -1724,24 +2375,32 @@ BANK.append(Q(
 
 BANK.append(Q(
     qid="CV-SG-001",
-    chapter=CHAPTERS[6],
-    title="Semantic vs Instance Segmentation",
+    chapter=CHAPTERS[7],
+    title="Semantic מול Instance Segmentation",
     difficulty="בינוני",
-    prompt="מה ההבדל בין semantic ל-instance segmentation?",
+    prompt="מה ההבדל בין semantic segmentation ל-instance segmentation?",
     options=[
-        "semantic הוא classification.",
-        "הם זהים בפונקציונליות, שונים רק ב-memory footprint.",
-        "בעיקר instance באמת עובד, אבל לא רק.",
-        "Semantic: pixel→class. אין הפרדה בין instances. Instance: pixel→(class,instance_id). אנשים אינדיבידואליים."
+        "semantic הוא סיווג רגיל.",
+        "הם זהים, רק בשמות שונים.",
+        "רק instance עובד בפועל.",
+        "Semantic: כל פיקסל → קלאס. שני אנשים נראים כגוש אחד של 'person'. Instance: כל פיקסל → (קלאס, מזהה). אנשים מזוהים כשני יישים נפרדים.",
     ],
     correct=3,
     answer=(
-        "**Semantic**: Input H×W×3 → Output H×W map of class IDs.\n"
-        "- Beirut: SegFormer-Cityscapes. vegetation_frac = #pixels[class=vegetation] / (H*W).\n\n"
-        "**Instance** (YOLOv8-seg, Mask R-CNN): H×W×N (N binary masks + class labels).\n"
-        "- משתמש לcount things.\n\n"
-        "**Panoptic**: stuff (sky, road) → semantic; things (person, car) → instance.\n\n"
-        "**Beirut**: SegFormer → semantic. vegetation_frac חישוב פשוט — שאלת greenery = 'כמה ירק', לא 'כמה עצים בודדים'."
+        "**Semantic Segmentation**:\n"
+        "- קלט: תמונה H×W×3.\n"
+        "- פלט: מפה H×W של מזהי קלאסים.\n"
+        "- **דוגמה Beirut**: SegFormer מאומן על Cityscapes מחזיר מפות עם קלאסים "
+        "{road, sky, vegetation, building, ...}.\n"
+        "- **השימוש**: חישוב vegetation_fraction = פיקסלי vegetation / סך הפיקסלים.\n\n"
+        "**Instance Segmentation** (YOLOv8-seg, Mask R-CNN):\n"
+        "- קלט: תמונה H×W×3.\n"
+        "- פלט: H×W×N (N maskים בינאריים, אחד לכל יישות) + תוויות קלאס.\n"
+        "- **השימוש**: ספירת עצמים בודדים.\n\n"
+        "**Panoptic Segmentation** (שילוב): מחלק ל-'stuff' (sky, road → semantic) "
+        "ו-'things' (person, car → instance).\n\n"
+        "**Beirut**: semantic בלבד. שאלת הירק היא 'כמה ירק בכל תמונה' — לא "
+        "'כמה עצים בודדים'. semantic מספיק."
     ),
     project="Beirut",
     followups="מה זה mIoU metric ולמה לא pixel accuracy?"
@@ -1749,289 +2408,348 @@ BANK.append(Q(
 
 BANK.append(Q(
     qid="CV-SG-002",
-    chapter=CHAPTERS[6],
-    title="SegFormer — transformer vs CNN",
+    chapter=CHAPTERS[7],
+    title="SegFormer — transformer לסגמנטציה",
     difficulty="מתקדם",
-    prompt="מה היתרון של SegFormer (transformer) על U-Net/DeepLab (CNN)?",
+    prompt="מה היתרון של SegFormer (מבוסס transformer) על U-Net או DeepLab (מבוססי CNN)?",
     options=[
-        "מהיר יותר.",
-        "יותר layers.",
-        "classification הוא המרכיב העיקרי, לצד גורמים נוספים.",
-        "Global receptive field מהשכבה הראשונה (self-attention) + פחות פרמטרים לאותה mIoU + All-MLP decoder פשוט."
+        "מהיר יותר פשוט.",
+        "יותר שכבות.",
+        "רק לסיווג.",
+        "שדה קליטה גלובלי כבר מהשכבה הראשונה (self-attention), פחות פרמטרים לאותו mIoU, ודקודר MLP פשוט בלי convolutions.",
     ],
     correct=3,
     answer=(
-        "**Architecture**:\n\n"
-        "**Encoder**: Mix Transformer (MiT):\n"
-        "- 4 stages, overlap patch embedding, efficient self-attention.\n\n"
-        "**Decoder**: All-MLP:\n"
-        "- לכל feature map: MLP → unify channels to 256.\n"
-        "- Upsample כולם ל-H/4 × W/4.\n"
-        "- Concatenate → MLP → predict.\n"
-        "- אין convolution בdecoder כלל.\n\n"
+        "**הארכיטקטורה**:\n\n"
+        "**Encoder** — Mix Transformer (MiT):\n"
+        "- 4 שלבים, overlap patch embedding, efficient self-attention.\n"
+        "- כל שלב מוריד רזולוציה פי 2.\n\n"
+        "**Decoder** — All-MLP (חדשנות):\n"
+        "- לכל מפת תכונות: MLP מאחד ל-256 ערוצים.\n"
+        "- upsample של כולן ל-H/4 × W/4.\n"
+        "- חיבור + MLP סופי → חיזוי.\n"
+        "- אין קונבולוציה ב-decoder כלל. פשטות ועוצמה.\n\n"
         "**יתרונות**:\n"
-        "1. Global context מוקדם — CNN צריך הרבה שכבות.\n"
-        "2. פחות פרמטרים (B0=3.7M, B5=84.7M) vs DeepLabv3+ >40M.\n"
-        "3. SOTA 2021.\n\n"
-        "**Beirut**: SegFormer-B1/B2. inference ~100ms GPU, 500ms CPU. 43K תמונות GPU ~1.5h.\n\n"
-        "**הערה**: Mask2Former (2022) עקף. SAM (2023) שינה את המשחק."
+        "1. **Global context מוקדם**: self-attention רואה את כל התמונה כבר בשלב 1. "
+        "ל-CNN נדרשות הרבה שכבות כדי שהרצפטיב field יגיע לכיסוי דומה.\n"
+        "2. **פחות פרמטרים**: SegFormer-B0 = 3.7M, SegFormer-B5 = 84.7M. DeepLabv3+ "
+        "דורש מעל 40M לביצועים דומים.\n"
+        "3. **SOTA ב-2021**: B4 = 51.1 mIoU על Cityscapes.\n\n"
+        "**ב-Beirut**: SegFormer B1/B2 על משקלי Cityscapes. זמן חיזוי כ-100ms "
+        "ל-GPU, 500ms ל-CPU. עבור 43K תמונות GPU לקח ~1.5 שעות — סביר כ-batch offline."
     ),
     project="Beirut",
-    followups="מה זה positional encoding בSegFormer?"
+    followups="מה זה positional encoding ב-SegFormer ובמה הוא שונה מ-ViT?"
 ))
 
 BANK.append(Q(
     qid="CV-SG-003",
-    chapter=CHAPTERS[6],
-    title="Mask R-CNN architecture",
+    chapter=CHAPTERS[7],
+    title="ROI Align ב-Mask R-CNN",
     difficulty="מתקדם",
     prompt="מה תפקיד ROI Align ב-Mask R-CNN?",
     options=[
-        "לרוב NMS, תלוי בscenario.",
-        "classification.",
-        "חותך features per proposal לגודל קבוע עם sub-pixel alignment (שיפור על ROI Pool).",
-        "לרוב box regression, תלוי בscenario."
+        "רק NMS.",
+        "סיווג בלבד.",
+        "רק box regression.",
+        "חותך תכונות לכל proposal ומיישר לגודל קבוע (7×7 או 14×14), עם דיוק של פחות מפיקסל (sub-pixel alignment) — שיפור על ROI Pool המקורי שהיה עושה רק quantization.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**Architecture**:\n\n"
-        "1. **Backbone** (ResNet+FPN): multi-scale features.\n"
-        "2. **RPN**: per anchor, objectness + bbox refinement.\n"
-        "3. **ROI Align**: per proposal, features 7x7/14x14. Align (לא Pool) שומר sub-pixel alignment — שיפור חשוב על ROI Pool המקורי ש-quantize.\n"
-        "4. **Heads** (parallel): cls + bbox, ו-mask (FCN על ROI) 28x28×K.\n\n"
-        "**Inference**: Mask K per ROI, בחר של predicted class, resize ל-bbox, binarize.\n\n"
-        "**יתרונות**: SOTA on COCO לשנים, smooth mask boundaries.\n"
-        "**חסרונות**: slow (~200ms GPU), מורכב.\n\n"
-        "**YOLOv8-seg חלופה**: single-stage, ~30ms GPU, prototypes global + coefficients per-detection."
+        "**הארכיטקטורה של Mask R-CNN**:\n\n"
+        "1. **Backbone** (ResNet + FPN): מפות תכונות בכמה רזולוציות.\n"
+        "2. **RPN** (Region Proposal Network): לכל anchor חוזה objectness ושיפוץ "
+        "תיבה.\n"
+        "3. **ROI Align**: לכל proposal, חותך תכונות לגודל קבוע (לרוב 7×7). "
+        "Align (לא Pool) שומר על sub-pixel alignment — חשוב לדיוק של mask.\n"
+        "4. **Heads** (במקביל):\n"
+        "   - סיווג + תיבה.\n"
+        "   - Mask head (FCN על ROI): מוציא masks 28×28×K (אחד לכל קלאס).\n\n"
+        "**Inference**: Mask head מחזיר K masks לכל ROI. בוחרים את זה של הקלאס החזוי, "
+        "resize לגודל התיבה, binarize ב-0.5.\n\n"
+        "**יתרונות**:\n"
+        "- SOTA על COCO לשנים.\n"
+        "- גבולות mask חלקים בזכות softmasks 28×28.\n\n"
+        "**חסרונות**:\n"
+        "- איטי (שני שלבים, ~200ms על GPU).\n"
+        "- מורכב.\n\n"
+        "**YOLOv8-seg חלופי**: חד שלבי, ~30ms על GPU. במקום mask לכל ROI, חוזה "
+        "K prototypes גלובליים + מקדמים לכל detection. חוסך הרבה חישוב."
     ),
     project="Real_Time_CV",
-    followups="מה זה ROI Align? למה עדיף על ROI Pool?"
+    followups="מה ההבדל בין ROI Align ל-ROI Pool ולמה זה משנה?"
 ))
 
 BANK.append(Q(
     qid="CV-SG-004",
-    chapter=CHAPTERS[6],
+    chapter=CHAPTERS[7],
     title="COCO-17 keypoints",
-    difficulty="בינוני",
-    prompt="כמה keypoints יש ב-COCO Human Pose standard?",
+    difficulty="בסיסי",
+    prompt="כמה keypoints יש בסטנדרט של COCO Human Pose?",
     options=[
+        "21 — אותו מספר כמו MediaPipe hand.",
+        "33 — כמו MediaPipe Pose.",
+        "50 — יותר מפורט.",
         "17.",
-        "21.",
-        "33.",
-        "50."
     ],
-    correct=0,
+    correct=3,
     answer=(
         "**17 COCO keypoints**:\n"
-        "- nose, L/R eye, L/R ear, L/R shoulder, L/R elbow, L/R wrist, L/R hip, L/R knee, L/R ankle\n\n"
-        "**Per-keypoint output**: (x, y, visibility). visibility=0 not present, 1 occluded, 2 visible.\n\n"
-        "**Metric**: OKS (Object Keypoint Similarity) — analog ל-IoU. mAP@OKS.\n\n"
-        "**YOLOv8-pose**: Head מוסיף keypoint regression (17 × (x,y,conf) = 51 outputs).\n\n"
-        "**Real_Time_CV Pose layer**: 'Six-region skeletons' — מחבר keypoints ל-head/torso/L-arm/R-arm/L-leg/R-leg.\n"
-        "**Body anomaly**: pose-based (velocity spikes, fall = hip y > knee y).\n\n"
-        "**MediaPipe Hand**: 21 landmarks — הרבה יותר מפורט ליד."
+        "- nose\n"
+        "- left_eye, right_eye\n"
+        "- left_ear, right_ear\n"
+        "- left_shoulder, right_shoulder\n"
+        "- left_elbow, right_elbow\n"
+        "- left_wrist, right_wrist\n"
+        "- left_hip, right_hip\n"
+        "- left_knee, right_knee\n"
+        "- left_ankle, right_ankle\n\n"
+        "**פלט לכל keypoint**: (x, y, visibility). visibility=0 (לא נוכח), "
+        "1 (מוסתר אבל מתויג), 2 (נראה).\n\n"
+        "**מדד**: OKS (Object Keypoint Similarity) — מקביל ל-IoU של תיבות. "
+        "mAP@OKS נמדד בדומה ל-mAP@IoU בזיהוי.\n\n"
+        "**YOLOv8-pose**: Head מוסיף keypoint regression (17 × (x, y, conf) = 51 "
+        "פלטים נוספים על כל הפלטים הרגילים של זיהוי).\n\n"
+        "**ב-Real_Time_CV — שכבת Pose**: 'Six-region skeletons' — מחברים את ה-keypoints "
+        "לקבוצות של ראש/גוף/יד שמאל/יד ימין/רגל שמאל/רגל ימין. שכבת Body זיהוי "
+        "אנומליות משתמשת ב-pose (מהירות פתאומית של keypoints, fall detection = "
+        "hip y > knee y = שכב).\n\n"
+        "**MediaPipe Hand**: 21 landmarks — הרבה יותר מפורט ליד יחידה."
     ),
     project="Real_Time_CV",
-    followups="מה זה OpenPose? ההבדל מ-YOLOv8-pose?"
+    followups="מה זה OpenPose וההבדל מ-YOLOv8-pose?"
 ))
 
 BANK.append(Q(
     qid="CV-SG-005",
-    chapter=CHAPTERS[6],
-    title="Two-stage LPR rationale",
+    chapter=CHAPTERS[7],
+    title="LPR בשני שלבים",
     difficulty="מתקדם",
-    prompt="למה LPR פופולרי דווקא ב-two-stage ולא end-to-end?",
+    prompt="למה LPR (License Plate Recognition) פופולרי דווקא בגישה דו-שלבית ולא end-to-end?",
     options=[
-        "slow.",
-        "הם אותו דבר.",
-        "בעיקר memory, אבל לא רק.",
-        "datasets קטנים, OCR דורש resolution גבוה על crop, flexibility (swap OCR without retrain detector), composability."
+        "איטי יותר.",
+        "אותו דבר בפועל.",
+        "רק בגלל זיכרון.",
+        "datasets קטנים, OCR דורש רזולוציה גבוהה על חיתוך, גמישות (להחליף OCR בלי לאמן מחדש את ה-detector), composability.",
     ],
     correct=3,
     answer=(
-        "**הpipeline**:\n\n"
-        "**Stage 1 — Vehicle detection** (YOLO26):\n"
-        "- Input: full frame 1280x720 → vehicle bboxes.\n\n"
-        "**Stage 2 — Plate detection** (yolov11-S plate finetune):\n"
-        "- Input: vehicle crop 400x300 → plate bbox.\n\n"
-        "**Stage 3 — Super-resolution** (ESPCN x4, optional):\n"
-        "- 50x20 plate → 200x80.\n\n"
-        "**Stage 4 — OCR** (fast-plate-ocr):\n"
-        "- CRNN, country-specific grammar.\n\n"
+        "**ה-pipeline המפורט**:\n\n"
+        "**שלב 1 — זיהוי רכב** (YOLO26):\n"
+        "- קלט: פריים מלא 1280×720.\n"
+        "- פלט: תיבות של רכבים.\n\n"
+        "**שלב 2 — זיהוי לוחית** (yolov11-S plate finetune):\n"
+        "- קלט: חיתוך הרכב, 400×300.\n"
+        "- פלט: תיבה של הלוחית בתוך החיתוך.\n\n"
+        "**שלב 3 — Super-resolution** (ESPCN x4, אופציונלי):\n"
+        "- חיתוך לוחית 50×20 → 200×80.\n\n"
+        "**שלב 4 — OCR** (fast-plate-ocr):\n"
+        "- CRNN, גרמטיקה לפי מדינה.\n\n"
         "**יתרונות**:\n"
-        "1. Composability: swap OCR בלי retrain detector.\n"
-        "2. Data efficiency: vehicle datasets ענקיים, plate datasets קטנים.\n"
-        "3. Resolution: OCR צריך high-res, cropping מאפשר.\n"
-        "4. Per-country grammar: Stage 4 יכול country-specific.\n\n"
-        "**חסרונות**: Cascading errors, latency מצטבר.\n\n"
-        "**Real_Time_CV**: 'never invents one' — strict conf על OCR."
+        "1. **Composability**: אפשר להחליף OCR בלי לאמן מחדש את ה-detector.\n"
+        "2. **Data efficiency**: מאגרי רכבים ענקיים, מאגרי לוחיות קטנים — מנצל "
+        "את החוזק של כל אחד.\n"
+        "3. **רזולוציה**: OCR דורש קלט ברזולוציה גבוהה. החיתוך מאפשר resize רק של "
+        "אזור הלוחית, לא של כל הפריים.\n"
+        "4. **גרמטיקה לפי מדינה**: שלב 4 יכול להתאים לכל מדינה — אבגד עברי בארץ, "
+        "סיני בסין.\n\n"
+        "**חסרונות**: שגיאות מצטברות. אם שלב 1 מפספס רכב — שלב 2-4 לא רצים בכלל.\n\n"
+        "**ב-Real_Time_CV**: 'never invents one' — סף ביטחון קפדני על OCR. עדיף "
+        "FN מאשר FP — מספר לוחית שגוי הוא פוגעני משפטית."
     ),
     project="Real_Time_CV",
-    gotchas="'Never invents' = better FN than FP — plate שגוי = legally toxic.",
-    followups="איך non-Latin plates (Chinese, Hebrew)?"
+    gotchas="'Never invents one' משמעו: עדיף לא להראות מספר מאשר להראות מספר שגוי. מספר שווא של לוחית רישוי מוביל לבעיות משפטיות.",
+    followups="איך לטפל בלוחיות לא-לטיניות (סיני, עברי, ערבי)?"
 ))
 
 BANK.append(Q(
     qid="CV-SG-006",
-    chapter=CHAPTERS[6],
-    title="CLIP — training",
+    chapter=CHAPTERS[7],
+    title="CLIP — איך מאומן",
     difficulty="מתקדם",
     prompt="איך CLIP מאומן?",
     options=[
-        "לרוב text, תלוי בscenario.",
-        "בעיקר regression, אבל לא רק.",
-        "סוג YOLO.",
-        "Contrastively על 400M image-caption pairs. shared embedding space בין image encoder (ViT) ל-text encoder."
+        "רק על טקסט.",
+        "רק על רגרסיה.",
+        "סוג של YOLO.",
+        "באופן contrastive על 400M זוגות (תמונה, תיאור טקסט). שני encoders — לתמונה (ViT) ולטקסט — יוצרים embedding space משותף.",
     ],
     correct=3,
     answer=(
-        "**Training**:\n"
-        "- 400M (image, caption) pairs מאינטרנט.\n"
-        "- Image Encoder (ViT-B/32 או ViT-L/14): image → vector 512/768 dim.\n"
-        "- Text Encoder: text → vector same dim.\n"
-        "- **Contrastive loss**: batch 32K pairs. לכל image i, positive הוא ה-caption שלה, negatives הם 32K-1.\n\n"
-        "**Results**:\n"
-        "- **Zero-shot classification**: prompt ('a photo of X') → cos_sim argmax.\n"
-        "- **Feature extractor**: embedding חזק ל-classification/retrieval.\n\n"
-        "**Beirut — 2 uses**:\n"
-        "1. Feature extractor: CLIP ViT-L/14 → 768-dim → logistic regression → AUC=0.901.\n"
-        "2. Similarity search: FAISS index → 'find images like this'.\n\n"
-        "**Panorama**: CLIP מאומן על perspective, לא 360°. לכן Beirut cubemap-unwraps."
+        "**האימון**:\n"
+        "- 400 מיליון זוגות (תמונה, caption) מהאינטרנט.\n"
+        "- Image Encoder (ViT-B/32 או ViT-L/14): תמונה → וקטור 512 או 768 ממדים.\n"
+        "- Text Encoder: טקסט → וקטור באותו ממד.\n"
+        "- **Contrastive loss**: batch של 32,768 זוגות. לכל תמונה i, ה-caption "
+        "שלה הוא positive, ה-32,767 השאר הם negatives. softmax + cross-entropy.\n\n"
+        "**תוצאות**:\n"
+        "- **Zero-shot classification**: לכל קלאס בונים prompt ('a photo of X'). "
+        "מחשבים cos_sim בין embedding של התמונה ל-embedding של ה-prompt. argmax.\n"
+        "- **Feature extractor**: ה-embedding חזק לכל משימה — סיווג, retrieval, "
+        "אשכול.\n\n"
+        "**ב-Beirut — שני שימושים**:\n"
+        "1. **Feature extractor**: CLIP ViT-L/14 → 768-dim → regression לוגיסטי "
+        "מאומן על מיעוט המאגר → AUC=0.901.\n"
+        "2. **Similarity search**: FAISS index על ה-embeddings → 'מצא לי תמונות "
+        "דומות לזו'. feature של הדאשבורד.\n\n"
+        "**Panoramas**: CLIP אומן על תמונות פרספקטיבה, לא 360°. לכן ב-Beirut "
+        "עושים cubemap-unwrap — מפרקים כל פנורמה ל-4 פרספקטיבות של 90° ומריצים "
+        "CLIP על כל אחת."
     ),
     project="Beirut",
-    followups="מה זה prompt engineering? למה 'a photo of X' עדיף על 'X'?"
+    followups="מה זה prompt engineering ב-CLIP ולמה 'a photo of X' עדיף על 'X'?"
 ))
 
 BANK.append(Q(
     qid="CV-SG-007",
-    chapter=CHAPTERS[6],
-    title="FAISS algorithms",
+    chapter=CHAPTERS[7],
+    title="אלגוריתמי FAISS",
     difficulty="מתקדם",
-    prompt="איזה FAISS index מתאים ל-<100K vectors?",
+    prompt="איזה FAISS index מתאים ל-<100K וקטורים?",
     options=[
-        "IndexFlatL2 (brute force).",
-        "graph-based מהווה רק חלק מהתמונה המלאה.",
-        "לרוב GPU, תלוי בscenario.",
-        "לרוב IVFPQ, תלוי בscenario."
+        "רק graph-based.",
+        "רק GPU.",
+        "רק IVFPQ.",
+        "IndexFlatL2 (brute force) — מדויק, מהיר מספיק לגדלים קטנים, פשוט.",
     ],
-    correct=0,
+    correct=3,
     answer=(
-        "**הצורך**: k-NN ב-N vectors d-dim. brute force O(N*d).\n"
-        "43K × 768 = 33M ops per query — feasible.\n"
-        "10M × 768 = 7.6B — not feasible → approximate.\n\n"
-        "**FAISS algorithms**:\n"
-        "1. **IndexFlatL2**: brute force. accurate, slow. 43K → ~100ms/query (מספיק ל-Beirut).\n"
-        "2. **IndexIVFFlat**: k-means partition → O(N/k) approximate.\n"
-        "3. **IndexIVFPQ**: product quantization. 8 bytes per vector (חוסך memory, ~5-10% accuracy loss).\n"
-        "4. **IndexHNSW**: graph-based, fast, modern SOTA.\n\n"
-        "**Beirut**: 43K, IVF לא נדרש. IndexFlatL2 מספיק.\n\n"
-        "**GPU version**: faiss-gpu — פי 10-100 מהיר."
+        "**הצורך**: חיפוש k-NN ב-N וקטורים d-ממדיים. brute force הוא O(N·d).\n"
+        "- 43K × 768 = 33M פעולות לשאילתה — feasible.\n"
+        "- 10M × 768 = 7.6B — לא feasible → approximate נדרש.\n\n"
+        "**אלגוריתמי FAISS**:\n\n"
+        "1. **IndexFlatL2**: brute force. מדויק, איטי. 43K → כ-100ms לשאילתה. "
+        "מתאים ל-Beirut (43,611 תמונות).\n\n"
+        "2. **IndexIVFFlat**: חלוקה ל-K אשכולות עם k-means. חיפוש רק באשכולות "
+        "הקרובים → O(N/K). approximate.\n\n"
+        "3. **IndexIVFPQ**: IVF + Product Quantization. חוסך זיכרון דרמטית "
+        "(8 בתים במקום 3072 לווקטור). ירידה של 5-10% בדיוק.\n\n"
+        "4. **IndexHNSW**: graph-based, SOTA מודרני. מהיר מאוד גם בהיקפים של "
+        "מיליוני וקטורים.\n\n"
+        "**ב-Beirut**: 43K וקטורים — IVF לא נחוץ. IndexFlatL2 מספיק. הפשטות שווה "
+        "את המאה מילישניות שהצלחנו לחסוך.\n\n"
+        "**גרסת GPU**: faiss-gpu — פי 10-100 מהיר. שווה להשקעה רק בהיקפים של "
+        "מיליוני וקטורים."
     ),
     project="Beirut",
-    followups="מה זה HNSW וכיצד עובד?"
+    followups="מה זה HNSW ואיך הוא עובד graph-based?"
 ))
 
 BANK.append(Q(
     qid="CV-SG-008",
-    chapter=CHAPTERS[6],
-    title="YuNet vs RetinaFace",
+    chapter=CHAPTERS[7],
+    title="YuNet מול RetinaFace",
     difficulty="מתקדם",
-    prompt="למה YuNet עדיף על RetinaFace ל-real-time on CPU?",
+    prompt="למה YuNet עדיף על RetinaFace לזיהוי פנים בזמן אמת על CPU?",
     options=[
         "YuNet חדש יותר.",
         "RetinaFace לא עובד.",
-        "ההבדל הוא רק בזמן ה-inference, לא ב-accuracy.",
-        "YuNet 76KB model, 1-5ms CPU; RetinaFace 30MB, ~200ms CPU. accuracy gap קטן (83% vs 94% WIDER hard)."
+        "אין הבדל.",
+        "YuNet שוקל 76KB ורץ ב-1-5ms על CPU; RetinaFace שוקל 30MB ורץ ב-200ms על CPU. הפער באיכות קטן (83% מול 94% על WIDER hard) אבל הפער במהירות פי 40.",
     ],
     correct=3,
     answer=(
-        "**YuNet** (Chong 2023, OpenCV):\n"
-        "- **76KB** model size.\n"
-        "- **1-5ms CPU**.\n"
-        "- depthwise separable convs.\n"
-        "- face bboxes + 5 landmarks.\n"
-        "- 83% mAP WIDER hard.\n\n"
+        "**YuNet** (OpenCV 2023):\n"
+        "- **גודל מודל: 76KB** — מדהים.\n"
+        "- **1-5ms על CPU** — מתאים בקלות לזמן אמת.\n"
+        "- depthwise separable convolutions, ארכיטקטורה מינימליסטית.\n"
+        "- פלט: תיבות פנים + 5 landmarks (עיניים, אף, פינות פה).\n"
+        "- **דיוק**: 83% mAP על WIDER Face (hard subset) — נמוך מ-RetinaFace "
+        "אבל מספיק לרוב השימושים.\n\n"
         "**RetinaFace** (2019):\n"
-        "- 30MB (ResNet-50).\n"
-        "- 30ms GPU, 200ms CPU.\n"
-        "- 94%+ WIDER.\n\n"
-        "**Real_Time_CV**: goal 30 FPS, budget ~30ms/frame. YuNet fits, RetinaFace doesn't.\n\n"
-        "**'Far-face rescue pass'**: full frame YuNet (big faces) + per-vehicle/person crop YuNet (small faces).\n\n"
-        "**Privacy**: face detection על street cameras → GDPR. Thai cameras (different jurisdiction). EU would need anonymization."
+        "- 30MB (backbone ResNet-50).\n"
+        "- 30ms על GPU, 200ms על CPU.\n"
+        "- **דיוק**: 94%+ על WIDER.\n\n"
+        "**ב-Real_Time_CV**: יעד של 30 FPS על CPU = בודק ~30ms לפריים שלם. "
+        "YuNet נכנס, RetinaFace לא.\n\n"
+        "**'Far-face rescue pass' ב-Real_Time_CV**:\n"
+        "- הרצה של YuNet על הפריים המלא (תופס פנים גדולות).\n"
+        "- לכל תיבת רכב/אדם שזוהתה — חיתוך, והרצה שוב של YuNet על החיתוך (תופס "
+        "פנים קטנות שהפריים המלא פספס).\n\n"
+        "**שיקול פרטיות**: זיהוי פנים במצלמות רחוב — שאלת GDPR. מצלמות תאילנד "
+        "(Real_Time_CV) הן ב-jurisdiction שונה, אבל באיחוד האירופי היה צריך "
+        "שכבת anonymization."
     ),
     project="Real_Time_CV",
-    followups="מה זה FaceNet? למה הוא ל-identification?"
+    followups="מה זה FaceNet ולמה הוא לזיהוי חוזר (identification) ולא לגילוי (detection)?"
 ))
 
 BANK.append(Q(
     qid="CV-SG-009",
-    chapter=CHAPTERS[6],
+    chapter=CHAPTERS[7],
     title="MediaPipe Hand Landmarker",
     difficulty="מתקדם",
-    prompt="מה יציאת MediaPipe HandLandmarker?",
+    prompt="מה הפלט של MediaPipe HandLandmarker?",
     options=[
-        "bbox מהווה רק חלק מהתמונה המלאה.",
-        "classification.",
-        "YOLO hands.",
-        "21 landmarks × 3D coords (x, y, z relative to wrist) + palm detection first."
+        "רק bbox של היד.",
+        "סיווג תנועה.",
+        "YOLO ייעודי לידיים.",
+        "21 landmarks עם קואורדינטות תלת-ממדיות (x, y, z יחסית לשורש כף היד). לפני כן רץ palm detector שמאתר כפות ידיים.",
     ],
     correct=3,
     answer=(
         "**MediaPipe pipeline**:\n\n"
-        "**Stage 1 — Palm Detector**: SSD-like, lightweight. detects palms (not hands) — easier.\n\n"
-        "**Stage 2 — Landmark Model**: 21 × 3 coords.\n"
-        "- 0: wrist\n"
-        "- 1-4: thumb\n"
-        "- 5-8: index\n"
+        "**שלב 1 — Palm Detector**: SSD מינימליסטי, מזהה כפות ידיים (לא ידיים שלמות "
+        "— קל יותר לזהות). מהיר מאוד.\n\n"
+        "**שלב 2 — Landmark Model**: 21 × 3 קואורדינטות:\n"
+        "- 0: wrist (שורש כף היד)\n"
+        "- 1-4: thumb (אגודל, מבסיס עד קצה)\n"
+        "- 5-8: index (אצבע מורה)\n"
         "- 9-12: middle\n"
         "- 13-16: ring\n"
         "- 17-20: pinky\n\n"
-        "**Real_Time_CV Gestures**:\n"
-        "- Open palm: tips רחוקים מwrist.\n"
-        "- Fist: tips קרובים.\n"
-        "- Pointing: index tip (8) extended.\n"
-        "- Direction: vector MCP (5) → tip (8).\n\n"
-        "**יתרון על YOLO+classifier**: structured output, robust to variations, no gesture training needed (heuristic rules).\n\n"
-        "**Challenges**: occluded fingers, distance (>5m — palm detector misses)."
+        "**ב-Real_Time_CV — שכבת Gestures**:\n"
+        "- **Open palm**: כל קצות האצבעות רחוקים מה-wrist.\n"
+        "- **Fist**: כל קצות האצבעות קרובים ל-wrist.\n"
+        "- **Pointing**: קצה אצבע מורה (8) מורחק, השאר מכווצים.\n"
+        "- **כיוון הצבעה**: vector מ-MCP (5) ל-tip (8).\n\n"
+        "**יתרון על YOLO + classifier**:\n"
+        "- פלט מובנה (structured): landmarks נותנים גיאומטריה ישירות.\n"
+        "- עמיד לשינויים: אותה תנועה בגדלים/זוויות שונות → אותה טופולוגיה של landmarks.\n"
+        "- אין צורך באימון מאגר של תנועות — חוקים פשוטים על landmarks.\n\n"
+        "**אתגרים**: אצבעות חסומות (occluded), מרחק גדול (>5 מטר — ה-palm "
+        "detector מפספס)."
     ),
     project="Real_Time_CV",
-    followups="איך לזהות ASL signs?"
+    followups="איך לזהות שפת סימנים (ASL signs)? האם landmarks מספיקים?"
 ))
 
 BANK.append(Q(
     qid="CV-SG-010",
-    chapter=CHAPTERS[6],
-    title="Cubemap unwrap panoramas",
+    chapter=CHAPTERS[7],
+    title="Cubemap unwrap של פנורמות",
     difficulty="מתקדם",
-    prompt="למה panoramas (equirectangular) דורשות unwrapping לפני CLIP?",
+    prompt="למה פנורמות equirectangular דורשות cubemap unwrap לפני שמריצים עליהן CLIP?",
     options=[
-        "בלי סיבה.",
-        "לרוב בעיה של גודל, תלוי בscenario.",
-        "קיים, אבל רק ב-edge cases נדירים.",
-        "CLIP אומן על perspective (rectilinear); equirectangular מעוותת קרוב לקטבים → המודל יטעה."
+        "בלי סיבה אמיתית.",
+        "רק בגלל גודל.",
+        "אין קשר בכלל.",
+        "CLIP אומן על תמונות פרספקטיבה (רקטילינאריות). equirectangular מעוותות קרוב לקטבים — CLIP יראה ערפל בשמיים/קרקע במקום את התוכן האמיתי.",
     ],
     correct=3,
     answer=(
         "**הבעיה עם equirectangular**:\n"
-        "- 360° × 180° → 2:1 aspect.\n"
-        "- **Distortion**: קרוב לקטבים (שמים/קרקע) נמתח. קו משווה תקין.\n"
-        "- CLIP/YOLO לא ראו זה באימון.\n\n"
+        "- אריזה של כדור 360°×180° על מלבן 2:1.\n"
+        "- **עיוות**: קרוב לקטבים (שמיים/קרקע) העולם נמתח. באזור קו המשווה תקין.\n"
+        "- CLIP/YOLO לא ראו פורמט כזה באימון — הם יטעו.\n\n"
         "**Cubemap projection**:\n"
-        "- sphere projected על 6 פאות קובייה. כל פאה: perspective 90° FoV.\n"
+        "- הכדור מוקרן על 6 פאות של קובייה.\n"
+        "- כל פאה: תמונת פרספקטיבה בטווח 90° FoV.\n"
         "- +X=מזרח, -X=מערב, +Y=למעלה, -Y=למטה, +Z=צפון, -Z=דרום.\n\n"
-        "**Beirut approach**:\n"
-        "- 4 side faces (לא top/bottom — שם רק sky/road).\n"
+        "**הגישה ב-Beirut**:\n"
+        "- משתמשים ב-4 פאות צד (לא top/bottom — שם רק שמיים/כביש).\n"
         "- כל פאה 512×512.\n"
-        "- CLIP רץ על כל אחד, חיבור embeddings (mean pooling).\n\n"
-        "**Code**:\n"
+        "- CLIP רץ על כל פאה, מחברים את ה-embeddings (mean pooling).\n\n"
+        "**קוד**:\n"
         "```python\n"
         "from py360convert import e2c\n"
         "cubemap = e2c(equirectangular_image, face_w=512)\n"
         "```\n\n"
-        "**Trade-off**: פי 4 inference time. Some overlap בין faces."
+        "**Trade-off**: פי 4 זמן חיזוי (4 פאות במקום 1). יש חפיפה קטנה בין הפאות, "
+        "mean pooling מטפל בה."
     ),
     project="Beirut",
-    followups="מה זה Mercator projection? מתי עדיף על cubemap?"
+    followups="מה זה Mercator projection ומתי עדיף על cubemap?"
 ))
 
 
@@ -2041,116 +2759,129 @@ BANK.append(Q(
 
 BANK.append(Q(
     qid="CV-SD-001",
-    chapter=CHAPTERS[7],
-    title="Serving architecture — decisions",
+    chapter=CHAPTERS[8],
+    title="חיזוי בדפדפן מול בשרת",
     difficulty="מתקדם",
-    prompt="איזה trade-off מרכזי יש בהרצת detection בbrowser vs server?",
+    prompt="מה ה-trade-off המרכזי בבחירה להריץ zhiyui zhui (detection) בדפדפן לעומת בשרת?",
     options=[
-        "Browser תמיד מהיר יותר.",
-        "נכון חלקית — טרייד-אוף תלוי בגרסה.",
-        "Browser: privacy ו-zero GPU cost, אבל מוגבל model size וslow על old phones; Server: accurate יותר אבל דורש GPU/bandwidth.",
-        "Server תמיד עדיף."
+        "דפדפן תמיד מהיר יותר.",
+        "אין trade-off אמיתי.",
+        "שרת תמיד עדיף.",
+        "דפדפן: פרטיות (התמונה לא עוזבת את המכשיר) ואפס עלות GPU, אבל מוגבל בגודל מודל (~12MB) וזמן הסקה ארוך על טלפונים ישנים. שרת: מודלים גדולים ודיוק גבוה, אבל עלות GPU ורוחב פס ו-PII עוזב את המכשיר.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**Browser inference** (onnxruntime-web):\n"
-        "- ✓ Zero GPU cost, privacy (photo לא עוזבת device).\n"
-        "- ✓ Offline-capable (PWA).\n"
-        "- ✗ Model limited ~12MB (yolov8n), bandwidth.\n"
-        "- ✗ Slow on old phones.\n\n"
-        "**Server inference**:\n"
-        "- ✓ Larger models, faster.\n"
-        "- ✗ GPU costs, bandwidth, PII leaves device.\n\n"
-        "**RoadGuard**: chose browser for detection. agent layer server-side (LLM tokens, RAG, audit).\n"
-        "**Turkey Business**: server-side (no user — just streams). Firebase TTL for cost.\n"
-        "**Real_Time_CV**: local CPU (demo)."
+        "**חיזוי בדפדפן** (onnxruntime-web):\n"
+        "- יתרון: אפס עלות GPU לשרת, פרטיות (התמונה לא יוצאת עד שיש החלטה).\n"
+        "- יתרון: יכולת עבודה offline (PWA).\n"
+        "- חיסרון: מודל מוגבל לכ-12MB, מגבלת רוחב פס.\n"
+        "- חיסרון: איטי על טלפונים ישנים.\n\n"
+        "**חיזוי בשרת**:\n"
+        "- יתרון: מודלים גדולים יותר, מהיר יותר.\n"
+        "- חיסרון: עלות GPU, רוחב פס להעלאת תמונה, PII יוצא מהמכשיר.\n\n"
+        "**בפרויקטים**:\n"
+        "- **RoadGuard**: בחר חיזוי בדפדפן ל-detection הראשוני. שכבת הסוכן (LLM + "
+        "RAG) היא server-side (API keys, audit logging, אינדקס RAG מרכזי).\n"
+        "- **Turkey Business**: server-side בלבד (אין משתמש — רק הזרמות). "
+        "Firebase TTL לחסכון בעלויות.\n"
+        "- **Real_Time_CV**: CPU מקומי (לדמו). לא cloud."
     ),
     project="RoadGuard + Turkey Business",
-    followups="איך Progressive Web App (PWA) מאפשר offline inference?"
+    followups="איך PWA (Progressive Web App) מאפשר חיזוי offline?"
 ))
 
 BANK.append(Q(
     qid="CV-SD-002",
-    chapter=CHAPTERS[7],
-    title="Sync vs Async vs Live endpoints",
+    chapter=CHAPTERS[8],
+    title="Endpoints — sync, async, live",
     difficulty="מתקדם",
-    prompt="מתי async endpoint עדיף על sync ב-hazard submission API?",
+    prompt="מתי async endpoint עדיף על sync ב-API של הגשת דיווח?",
     options=[
-        "שווים בפונקציונליות, שונים ב-ease of deployment.",
-        "רק כשמדובר במודלים שאומנו מאפס (without pretrained weights).",
-        "sync הוא המרכיב העיקרי, לצד גורמים נוספים.",
-        "כשהpipeline ארוך (5-15s agent chain) וחיבור HTTP עלול לעשות timeout — async מחזיר request_id לpolling."
+        "שניהם זהים.",
+        "אף פעם.",
+        "רק sync.",
+        "כשה-pipeline ארוך (5-15 שניות לשרשרת סוכן) וחיבור HTTP עלול לעשות timeout — async מחזיר request_id וה-client עושה polling סטטוס.",
     ],
     correct=3,
     answer=(
-        "**Sync** (`POST /hazard`): client waits.\n"
-        "- Use: fast verdict (known image <500ms).\n\n"
-        "**Async** (`POST /hazard/async` + `GET /status`):\n"
-        "- Background task, polling.\n"
-        "- Use: full agent pipeline 5-15s.\n\n"
-        "**Live** (SSE/WebSocket):\n"
-        "- Streams events per agent step.\n"
-        "- Use: agent flow page with per-step progress.\n\n"
+        "**Sync** (POST /hazard): ה-client ממתין לתשובה.\n"
+        "- מתאים: הכרעה מהירה (תמונה ידועה בקטלוג — <500ms).\n\n"
+        "**Async** (POST /hazard/async + GET /status/{id}):\n"
+        "- משימה ברקע, polling.\n"
+        "- מתאים: pipeline של 5-15 שניות של שרשרת סוכן.\n\n"
+        "**Live** (SSE או WebSocket):\n"
+        "- זורם אירועים ככל שכל שלב בסוכן מסתיים.\n"
+        "- מתאים: דף 'זרימת סוכן' עם progress per-step.\n\n"
         "**RoadGuard**:\n"
-        "- Mobile webapp (citizen): async.\n"
-        "- Admin dashboard (operator): live (SSE) — live trace terminal.\n"
-        "- Known image fast path: sync.\n\n"
-        "**FastAPI supports all 3**: BackgroundTasks for async, StreamingResponse for SSE."
+        "- webapp של אזרח (mobile): async. פשוט, עמיד לשינויי רשת.\n"
+        "- דאשבורד אופרטור: live (SSE) — 'live trace terminal'.\n"
+        "- נתיב מהיר לתמונה ידועה: sync.\n\n"
+        "**FastAPI תומך בשלושתם**: BackgroundTasks ל-async, StreamingResponse ל-SSE, "
+        "WebSocket native."
     ),
     project="RoadGuard",
-    followups="מה זה SSE? מתי עדיף על WebSocket?"
+    followups="מה זה SSE ומתי עדיף על WebSocket?"
 ))
 
 BANK.append(Q(
     qid="CV-SD-003",
-    chapter=CHAPTERS[7],
-    title="Monitoring CV in production",
+    chapter=CHAPTERS[8],
+    title="ניטור CV ב-production",
     difficulty="מתקדם",
-    prompt="איזה metric מרמז על CV model drift?",
+    prompt="איזה מדד מרמז על model drift?",
     options=[
-        "server logs מהווה רק חלק מהתמונה המלאה.",
-        "MSE.",
-        "mean confidence per class declining over time + input distribution shift (brightness, size histograms) + detection count anomalies.",
-        "התשובה תלויה בגרסת הframework."
+        "רק server logs.",
+        "MSE של פונקציית ההפסד.",
+        "אין מדד.",
+        "ירידה בציון הביטחון הממוצע לכל קלאס לאורך זמן + שינוי בהתפלגות הקלט (היסטוגרמות בהירות, גדלים) + אנומליות בספירת זיהויים.",
     ],
-    correct=2,
+    correct=3,
     answer=(
-        "**4 רמות monitoring**:\n\n"
+        "**4 שכבות ניטור**:\n\n"
         "1. **Technical**: CPU/RAM (Prometheus), latency p50/p95/p99, queue depth.\n"
-        "2. **Input health**: stream availability, miss rate, brightness mean, blur (Laplacian variance).\n"
-        "3. **Output health**: detections/sample, class distribution, **mean confidence decline** = drift signal.\n"
-        "4. **Business**: daily activity, returning visitors, anomaly counts.\n\n"
-        "**Tooling**: Prometheus+Grafana, Loki for logs, OpenTelemetry for traces, PagerDuty alerts.\n\n"
-        "**Turkey Business**: dashboard 'counts from 38s ago' badge red when collector not keeping up."
+        "2. **בריאות קלט**: stream availability, miss rate, ממוצע בהירות, blur "
+        "(Laplacian variance).\n"
+        "3. **בריאות פלט**: זיהויים לדגימה, התפלגות קלאסים, **ירידה בציון ביטחון ממוצע** "
+        "= אות drift.\n"
+        "4. **עסקי**: פעילות יומית, מבקרים חוזרים, ספירת אנומליות.\n\n"
+        "**כלים**:\n"
+        "- Prometheus + Grafana.\n"
+        "- Loki ללוגים.\n"
+        "- OpenTelemetry ל-traces.\n"
+        "- PagerDuty/Slack להתראות.\n\n"
+        "**Turkey Business**: הדאשבורד מראה badge 'counts from 38s ago' שנהפך "
+        "אדום כשה-collector לא עומד בקצב — ניטור חזותי ישיר לאזרח."
     ),
     project="Turkey Business + RoadGuard + Real_Time_CV",
-    gotchas="p99 ≠ p50. p50 OK, p99 30s = users experiencing timeouts."
+    gotchas="p99 ≠ p50. p50 תקין, p99 של 30 שניות = משתמשים חווים timeouts. חייב לעקוב אחרי שניהם."
 ))
 
 BANK.append(Q(
     qid="CV-SD-004",
-    chapter=CHAPTERS[7],
-    title="Model versioning",
+    chapter=CHAPTERS[8],
+    title="Versioning של משקלי מודל",
     difficulty="מתקדם",
-    prompt="מה best practice לניהול גרסאות של model weights בproduction?",
+    prompt="מה ה-best practice לניהול גרסאות של משקלי מודל ב-production?",
     options=[
-        "אחד תמיד.",
-        "בעיקר last, אבל לא רק. pt.",
-        "Force update.",
-        "Semantic versioning (v1.0.0) + storage in object store + deploy via config pointer (not baked into image) + A/B/canary rollout."
+        "גרסה אחת תמיד.",
+        "רק last.pt.",
+        "עדכון כפוי.",
+        "Semantic versioning (v1.0.0) + אחסון בObject store + פריסה דרך config pointer (לא Baked ב-image) + הפצה הדרגתית (canary → A/B → full).",
     ],
     correct=3,
     answer=(
         "**Best practices**:\n\n"
         "1. **Semantic versioning**: MAJOR.MINOR.PATCH.\n"
-        "2. **Artifact storage**: HuggingFace Hub, S3/GCS versioned, metadata sidecar (training_data, metrics, git_sha).\n"
-        "3. **Deploy via config**: `env MODEL_URL`, download on startup. Rollback = update pointer, restart.\n"
-        "4. **Progressive rollout**: 10% canary → 50% → 100%. Monitor 24h.\n"
-        "5. **Model registry** (advanced): MLflow, W&B, DVC.\n\n"
-        "**הפרויקטים שלך**:\n"
-        "- Turkey Business: YOLOv8s standard.\n"
-        "- RoadGuard: Custom weights in repo (<20MB).\n"
-        "- Real_Time_CV: 'weights download on first run' — lazy-loaded from hub."
+        "2. **אחסון artifact**: HuggingFace Hub, S3/GCS עם versioning פעיל, "
+        "metadata sidecar (training_data, metrics, git_sha).\n"
+        "3. **פריסה דרך config**: env MODEL_URL, הורדה ב-startup. Rollback = "
+        "עדכון pointer, restart.\n"
+        "4. **הפצה הדרגתית**: 10% canary → 50% → 100%. ניטור 24 שעות בכל שלב.\n"
+        "5. **Model registry** (מתקדם): MLflow, W&B, DVC.\n\n"
+        "**בפרויקטים**:\n"
+        "- Turkey Business: YOLOv8s סטנדרטי, לא אומן מחדש.\n"
+        "- RoadGuard: משקלים custom במאגר (<20MB) — נוח עבור 2 developers.\n"
+        "- Real_Time_CV: 'weights download on first run' — lazy loading מ-hub."
     ),
     project="All",
     followups="מה זה champion-challenger pattern?"
@@ -2158,88 +2889,93 @@ BANK.append(Q(
 
 BANK.append(Q(
     qid="CV-SD-005",
-    chapter=CHAPTERS[7],
-    title="Cost optimization — free tier",
+    chapter=CHAPTERS[8],
+    title="אופטימיזציית עלויות — free tier",
     difficulty="מתקדם",
-    prompt="איך Turkey Business רץ ב-$0/month על GCP?",
+    prompt="איך Turkey Business רץ ב-$0 לחודש על GCP?",
     options=[
-        "עלות לGCP פחות חשוב מגורמים אחרים.",
-        "בעיקר שימוש בcache, אבל לא רק.",
-        "GPU קטן מהווה רק חלק מהתמונה המלאה.",
-        "e2-micro free tier + YOLOv8s (fits 1GB RAM) + sample every 40s + Firestore free tier + 24h TTL + static HTML dashboard."
+        "GCP חינם.",
+        "רק cache.",
+        "רק GPU קטן.",
+        "שילוב: e2-micro free tier + YOLOv8s (נכנס ל-1GB RAM) + דגימה כל 40 שניות + Firestore free tier + TTL של 24 שעות + דאשבורד HTML סטטי.",
     ],
     correct=3,
     answer=(
         "**Compute**: GCP Always Free — e2-micro (2vCPU, 1GB RAM).\n"
-        "- YOLOv8s: ~350MB RAM loaded.\n"
-        "- Sample 40s → ~0.5 vCPU sustained.\n\n"
-        "**Storage**: Firestore free tier (1GB, 50K reads/day, 20K writes/day).\n"
-        "- TTL 24h → <10MB active.\n"
-        "- 8,640 writes/day <<< 20K.\n\n"
-        "**Egress**: GCP free 1GB/month.\n"
-        "- Dashboard 50KB per user.\n\n"
-        "**Snapshot storage**: Firebase Storage free 5GB + lifecycle 24h → <500MB.\n\n"
+        "- YOLOv8s: כ-350MB בזיכרון כשנטען.\n"
+        "- דגימה כל 40 שניות → ~0.5 vCPU תפוסה רציפה.\n\n"
+        "**אחסון**: Firestore free tier (1GB, 50K reads/day, 20K writes/day).\n"
+        "- TTL 24 שעות → תמיד <10MB פעיל.\n"
+        "- 8,640 writes/day << 20K — בתוך ה-quota.\n\n"
+        "**Egress**: GCP חינם ל-1GB בחודש.\n"
+        "- דאשבורד 50KB למשתמש.\n\n"
+        "**Firebase Storage** (snapshots): 5GB חינם + lifecycle 24 שעות → <500MB "
+        "פעיל.\n\n"
         "**Trade-offs**:\n"
-        "- אין real-time continuous.\n"
-        "- אין large model.\n"
-        "- No same-VM static serving (low bandwidth).\n\n"
-        "**Key insight**: Architecture decisions flow from cost constraints."
+        "- אין מעקב רציף בזמן אמת.\n"
+        "- אין מודל גדול.\n"
+        "- אי אפשר לשרת קבצים סטטיים מאותה VM (רוחב פס נמוך).\n\n"
+        "**תובנת מפתח**: החלטות ארכיטקטורה נובעות ממגבלות עלות."
     ),
     project="Turkey Business",
-    followups="מה זה Cloud Run ולמה לא בחרת בו?"
+    followups="מה זה Cloud Run ולמה לא בחרנו בו?"
 ))
 
 BANK.append(Q(
     qid="CV-SD-006",
-    chapter=CHAPTERS[7],
+    chapter=CHAPTERS[8],
     title="LangGraph — state machine",
     difficulty="מתקדם",
     prompt="מה היתרון של LangGraph על LangChain chain פשוט?",
     options=[
-        "LangGraph חדש.",
-        "ההבדל הוא רק בזמן ה-inference, לא ב-accuracy.",
-        "LangChain בעצם JS.",
-        "State machine עם conditional edges, checkpointing (resume on crash), human-in-loop כ-first-class, retries per-node."
+        "LangGraph חדש יותר.",
+        "אין הבדל.",
+        "LangChain ב-JS בלבד.",
+        "State machine עם edges מותנים, checkpointing (resume אחרי crash), human-in-loop כ-first-class, retries per-node.",
     ],
     correct=3,
     answer=(
-        "**LangChain chain**: linear pipeline. אין conditional, אין state machine, אין human-in-loop.\n\n"
-        "**LangGraph** (2024):\n"
-        "- StateGraph: nodes functions on shared State.\n"
-        "- Edges: conditional.\n"
-        "- **Checkpointing**: state serialized → resume on crash.\n"
+        "**LangChain chain**: pipeline לינארי. אין לוגיקה מותנית, אין state, אין "
+        "human-in-loop.\n\n"
+        "**LangGraph**:\n"
+        "- StateGraph: nodes הם פונקציות שפועלות על State משותף.\n"
+        "- Edges: מותנים (conditional).\n"
+        "- **Checkpointing**: state מסוגל להיות serializable → resume אחרי crash.\n"
         "- Human-in-loop: pause node, wait for input.\n\n"
         "**RoadGuard flow**:\n"
         "```\n"
         "START → supervisor → signal_extractor → profile_builder →\n"
         "  rag_retriever → Decision → (conditional)\n"
-        "    if verdict in ['urgent','human_review']: → approval_gate (human wait)\n"
-        "    else: → final_verdict → END\n"
+        "    if verdict in ['urgent','human_review']:\n"
+        "      → approval_gate (ממתין לאדם)\n"
+        "    else:\n"
+        "      → final_verdict → END\n"
         "```\n\n"
-        "**RoadGuard specific**:\n"
-        "- Evidence pause: ask citizen for another photo.\n"
+        "**יתרונות ב-RoadGuard**:\n"
+        "- Evidence pause: שאלת אזרח על תמונה נוספת.\n"
         "- Resume on crash (SQLite checkpointer).\n"
-        "- Trace: per-node latency + LLM tokens."
+        "- Trace: latency per-node + tokens של LLM לדיבוג."
     ),
     project="RoadGuard",
-    followups="איך Graph שונה מ-xState (JS)?"
+    followups="איך Graph של LangGraph שונה מ-xState (JS)?"
 ))
 
 BANK.append(Q(
     qid="CV-SD-007",
-    chapter=CHAPTERS[7],
+    chapter=CHAPTERS[8],
     title="Idempotency — retry handling",
     difficulty="מתקדם",
-    prompt="איך למנוע duplicate reports כש-client retry בdirty network?",
+    prompt="איך מונעים דיווחים כפולים כשה-client עושה retry ברשת רועשת?",
     options=[
         "שום דבר מיוחד.",
-        "database unique מהווה רק חלק מהתמונה המלאה.",
-        "אפשר רק בגרסאות Ultralytics >8.1.",
-        "Idempotency key: client מייצר UUID per submission ומעביר כ-header; server: cache result per key (TTL 24h)."
+        "רק database unique.",
+        "אי אפשר.",
+        "Idempotency key: ה-client מייצר UUID לכל הגשה ומעביר כ-header; השרת שומר cache של תוצאה לכל מפתח (TTL 24 שעות).",
     ],
     correct=3,
     answer=(
-        "**הבעיה**: Citizen submits. Network glitch. Client retries. Without idempotency = 2 reports.\n\n"
+        "**הבעיה**: אזרח מגיש דיווח. רשת נופלת. ה-client מנסה שוב. בלי idempotency "
+        "— 2 דיווחים, 2 פסקי סוכן, 2 הודעות ל-operator.\n\n"
         "**Implementation**:\n"
         "```javascript\n"
         "const idempotencyKey = crypto.randomUUID();\n"
@@ -2248,45 +2984,52 @@ BANK.append(Q(
         "```python\n"
         "@app.post('/hazard')\n"
         "async def submit(request, x_idempotency_key: str = Header()):\n"
-        "    cached = db.execute('SELECT result FROM idempotency_keys WHERE key=?', [key]).fetchone()\n"
+        "    cached = db.execute('SELECT result FROM idempotency_keys WHERE key=?', \n"
+        "                        [x_idempotency_key]).fetchone()\n"
         "    if cached: return json.loads(cached[0])\n"
         "    result = process_hazard(request)\n"
-        "    db.execute('INSERT INTO idempotency_keys VALUES(?,?,?)', [key, json.dumps(result), now()])\n"
+        "    db.execute('INSERT INTO idempotency_keys VALUES(?,?,?)',\n"
+        "               [x_idempotency_key, json.dumps(result), now()])\n"
         "    return result\n"
         "```\n\n"
-        "**Standard**: Stripe API uses Idempotency-Key since 2015.\n\n"
-        "**RoadGuard**: Citizens on mobile → flaky → retries common. Idempotency ensures no duplicates.\n"
-        "**Turkey Business**: Not relevant (no user input — stream ingest)."
+        "**סטנדרט בתעשייה**: Stripe API משתמש ב-Idempotency-Key header מאז 2015.\n\n"
+        "**ב-RoadGuard**: אזרחים על רשת סלולרית → רועשת → retries נפוצים. "
+        "idempotency חוסך דיווחים כפולים.\n\n"
+        "**ב-Turkey Business**: לא רלוונטי (אין קלט משתמש — רק הזרמה)."
     ),
     project="RoadGuard",
-    followups="איך PCI-DSS דורש ב-payment APIs?"
+    followups="איך PCI-DSS דורש idempotency ב-payment APIs?"
 ))
 
 BANK.append(Q(
     qid="CV-SD-008",
-    chapter=CHAPTERS[7],
-    title="Model drift detection",
+    chapter=CHAPTERS[8],
+    title="זיהוי model drift",
     difficulty="מתקדם",
-    prompt="איך לגלות שCV model worsens over time?",
+    prompt="איך לגלות ש-CV model נחלש לאורך זמן?",
     options=[
-        "אפשר אבל דורש refactor מלא של ה-pipeline.",
-        "log files מהווה רק חלק מהתמונה המלאה.",
-        "לרוב accuracy check, תלוי בscenario.",
-        "3 רמות: (1) input monitoring (brightness/histogram shifts), (2) prediction monitoring (mean conf, detection counts, class distribution), (3) periodic labeled eval (100 detections/month)."
+        "אי אפשר.",
+        "רק log files.",
+        "רק בדיקת accuracy.",
+        "שלוש רמות ניטור: קלט (שינוי בהיסטוגרמות בהירות/גדלים), חיזוי (ציון ביטחון ממוצע יורד, התפלגות קלאסים משתנה), והערכה מתויגת תקופתית (100 זיהויים בחודש).",
     ],
     correct=3,
     answer=(
-        "**Drift types**:\n"
-        "1. Data drift: input distribution changes.\n"
-        "2. Concept drift: mapping changes.\n"
-        "3. Label drift: GT distribution shifts.\n\n"
-        "**Detection methods**:\n"
-        "1. **Input**: pixel stats, KL divergence על histograms.\n"
-        "2. **Prediction**: mean conf per class (decline = warning), detection count, class distribution.\n"
-        "3. **Labeled eval**: monthly 100 detections manual label (precision@1). 20 frames review for missed (recall estimate). Gold standard.\n\n"
-        "**Re-ID drift Turkey Business**: cosine similarity distribution within-match vs cross-match.\n\n"
-        "**Action**: root cause → retrain/fix camera/update expectations.\n\n"
-        "**RoadGuard**: monthly agent_eval.py על 100 labeled scenarios — drift detector whole pipeline."
+        "**סוגי drift**:\n"
+        "1. Data drift: התפלגות קלט משתנה.\n"
+        "2. Concept drift: המיפוי קלט→תווית משתנה.\n"
+        "3. Label drift: התפלגות GT משתנה.\n\n"
+        "**שיטות זיהוי**:\n"
+        "1. **קלט**: pixel stats, KL divergence על היסטוגרמות.\n"
+        "2. **חיזוי**: ציון ביטחון ממוצע לכל קלאס (ירידה = אזהרה), ספירת זיהויים, "
+        "התפלגות קלאסים.\n"
+        "3. **הערכה מתויגת**: חודשית — תיוג ידני של 100 זיהויים (precision@1). "
+        "גם 20 פריימים לבדיקת recall. מדד הזהב.\n\n"
+        "**Re-ID drift ב-Turkey Business**: התפלגות cosine similarity בתוך-match "
+        "מול בין-match.\n\n"
+        "**פעולה**: root cause → אימון מחדש / תיקון מצלמה / עדכון ציפיות.\n\n"
+        "**ב-RoadGuard**: agent_eval.py חודשי על 100 תרחישים מתויגים — מזהה "
+        "drift בכל הpipeline."
     ),
     project="Turkey Business + RoadGuard",
     followups="מה זה Population Stability Index (PSI)?"
@@ -2294,89 +3037,89 @@ BANK.append(Q(
 
 BANK.append(Q(
     qid="CV-SD-009",
-    chapter=CHAPTERS[7],
-    title="Privacy & ethics — street cameras",
+    chapter=CHAPTERS[8],
+    title="פרטיות ואתיקה — מצלמות רחוב",
     difficulty="מתקדם",
-    prompt="איזה שיקול אתי קריטי בdeploy של CV על street cameras?",
+    prompt="איזה שיקול אתי קריטי בפריסת CV על מצלמות רחוב?",
     options=[
-        "קיים, אבל רק ב-edge cases נדירים.",
-        "לרוב GDPR, תלוי בscenario.",
-        "חוקים פחות חשוב מגורמים אחרים.",
-        "שמירת privacy: aggregate counts בלבד, לא face recognition, 24h TTL, re-ID embeddings לא PII, public cameras only."
+        "אין שיקולים אתיים.",
+        "רק GDPR.",
+        "אין חוקים רלוונטיים.",
+        "שמירת פרטיות: ספירות מצטברות בלבד, לא זיהוי פנים, TTL של 24 שעות, embeddings של Re-ID לא מהווים PII ישיר, מצלמות ציבוריות בלבד.",
     ],
     correct=3,
     answer=(
-        "**Legal frameworks**:\n"
-        "- GDPR (EU): EU data subjects visible → consent/legitimate interest.\n"
-        "- KVKK (Turkey): similar.\n\n"
-        "**Turkey Business protections**:\n"
-        "1. No face recognition — counts only.\n"
-        "2. Re-ID signatures = vectors (theoretically reversible, not stored >24h).\n"
-        "3. 24h TTL on all data.\n"
-        "4. Public cameras only (IBB municipality, YouTube Live).\n"
-        "5. Aggregate metrics (not individuals).\n\n"
-        "**DON'T do**:\n"
-        "- Face recognition (needs consent).\n"
-        "- License plate OCR (PII).\n"
-        "- Cross-reference with other datasets.\n"
-        "- Long-term storage.\n\n"
-        "**Real_Time_CV**: LPR = PII in most jurisdictions. Face detection but not recognition. Still quasi-identifying crops.\n\n"
-        "**RoadGuard**: citizen data → JWT auth, password hashing. Damage photos typically no people."
+        "**חקיקה רלוונטית**:\n"
+        "- GDPR (EU): אם יש משתתפים מה-EU בפריים — נדרש legal basis.\n"
+        "- KVKK (תורכיה): דומה.\n\n"
+        "**הגנות ב-Turkey Business**:\n"
+        "1. אין זיהוי פנים — רק ספירות.\n"
+        "2. Re-ID signatures הם וקטורים (תיאורטית ניתנים להיפוך, אבל לא נשמרים "
+        "יותר מ-24 שעות).\n"
+        "3. TTL 24 שעות על כל הנתונים.\n"
+        "4. רק מצלמות ציבוריות (IBB עיריית איסטנבול, YouTube Live פומבי).\n"
+        "5. מדדים מצטברים בלבד (לא ליחידים).\n\n"
+        "**מה לא עושים**:\n"
+        "- זיהוי פנים (דורש הסכמה).\n"
+        "- OCR של לוחיות רישוי (PII).\n"
+        "- הצלבה עם מאגרים אחרים.\n"
+        "- אחסון long-term.\n\n"
+        "**Real_Time_CV**: LPR = PII ברוב המשפטים. זיהוי פנים (לא זיהוי חוזר) "
+        "— חיתוכים עדיין quasi-identifying.\n\n"
+        "**RoadGuard**: נתוני אזרח → JWT auth, password hashing. תמונות נזק בדרך "
+        "כלל בלי אנשים."
     ),
     project="All",
-    followups="מה זה Privacy-Preserving ML? Differential Privacy?"
+    followups="מה זה Privacy-Preserving ML? מה זה Differential Privacy?"
 ))
 
 BANK.append(Q(
     qid="CV-SD-010",
-    chapter=CHAPTERS[7],
-    title="How a CV interview flows",
+    chapter=CHAPTERS[8],
+    title="איך נראה ראיון CV",
     difficulty="בסיסי",
-    prompt="מה הנושא שלרוב מקבל הכי הרבה זמן בראיון CV (45-60 דקות)?",
+    prompt="איזה נושא מקבל לרוב הכי הרבה זמן בראיון CV של 45-60 דקות?",
     options=[
         "YOLO בלבד.",
-        "בעיקר PyTorch, אבל לא רק.",
-        "SQL הוא המרכיב העיקרי, לצד גורמים נוספים.",
-        "Deep dive על פרויקט אחד שלך (15 דקות) — 'Walk me through the architecture', 'hardest challenge', 'if you had 3 more months'."
+        "רק PyTorch.",
+        "רק SQL.",
+        "Deep dive על פרויקט אחד שלך (15 דקות) — 'ספר לי על הארכיטקטורה', 'מה היה האתגר הקשה', 'אם היו לך 3 חודשים נוספים, מה היית משפר'.",
     ],
     correct=3,
     answer=(
         "**הראיון הטיפוסי**:\n\n"
-        "1. **Icebreaker** (5 min): background.\n"
-        "2. **CV Fundamentals** (10 min): mAP, NMS, segmentation types.\n"
-        "3. **Project Deep Dive** (15 min) — הפרויקט המרשים (בלרוב Real_Time_CV — 10 layers שמראים breadth).\n"
-        "4. **System Design** (10 min): 'Design system to count people in 100 retail stores'.\n"
-        "5. **Code/Whiteboard** (10-15 min): IoU from scratch, NMS pseudo-code.\n"
-        "6. **Ethics/Judgement** (5 min): 'citizens object to face detection'.\n\n"
-        "**Red flags**: לא מכיר הפרויקט שלך לעומק, overclaiming, ignoring ethics.\n"
-        "**Strong signals**: 'I chose X because of [tradeoff] knowing the cost was Y'.\n\n"
+        "1. **Icebreaker** (5 דקות): רקע.\n"
+        "2. **CV Fundamentals** (10 דקות): mAP, NMS, סוגי סגמנטציה.\n"
+        "3. **Project Deep Dive** (15 דקות) — הפרויקט המרשים (Real_Time_CV מראה "
+        "רוחב של 10 שכבות).\n"
+        "4. **System Design** (10 דקות): 'Design a system to count people in "
+        "100 retail stores'.\n"
+        "5. **Code/Whiteboard** (10-15 דקות): IoU from scratch, NMS pseudo-code.\n"
+        "6. **Ethics/Judgement** (5 דקות): 'אזרחים מתנגדים לזיהוי פנים'.\n\n"
+        "**Red flags**: לא מכיר את הפרויקט שלך לעומק, overclaiming, התעלמות מאתיקה.\n"
+        "**Strong signals**: 'בחרתי ב-X בגלל [tradeoff], בידיעה שהמחיר היה Y'.\n\n"
         "**הפרויקטים שלך הם הכוח**:\n"
-        "- Turkey Business: Production system, cost-conscious.\n"
+        "- Turkey Business: Production, cost-conscious.\n"
         "- RoadGuard: Agent-based, LLM+CV, ethics.\n"
-        "- Real_Time_CV: Breadth — 10 layers.\n"
+        "- Real_Time_CV: Breadth — 10 שכבות.\n"
         "- Beirut: Research-flavored, statistical rigor.\n\n"
-        "**הצעה**: 2-min pitch לכל פרויקט, 5-min deep dive."
+        "**הצעה**: 2 דקות pitch לכל פרויקט, 5 דקות deep dive."
     ),
     project="All",
-    followups="מה שאלות שאתה רוצה לשאול את המראיין בסוף?"
+    followups="איזה שאלות אתה רוצה לשאול את המראיין בסוף?"
 ))
 
 
 # ==========================================================================
-# Auto-balance: position shuffle + length pad
+# Auto-balance: position shuffle (no length padding — we handled it manually)
 # ==========================================================================
-# Runs at import time. Ensures the correct answer position is evenly
-# distributed across 0-3, and that the correct answer is not always the
-# longest option (adds plausible-sounding padding to short distractors
-# until they roughly match the correct length).
-
 
 def _rebalance_positions(bank):
+    """Evenly distribute the correct position across 0-3."""
     import random
     rng = random.Random(20270102)
     n = len(bank)
-    # Exactly n/4 of each position target
-    targets = [0] * (n // 4) + [1] * (n // 4) + [2] * (n // 4) + [3] * (n // 4)
+    targets = [0, 1, 2, 3] * (n // 4)
     while len(targets) < n:
         targets.append(rng.randint(0, 3))
     rng.shuffle(targets)
@@ -2387,58 +3130,4 @@ def _rebalance_positions(bank):
         q.correct = target
 
 
-_PADDING_TAILS = [
-    " זו הגישה שמתועדת ברוב הcursos המסורתיים של computer vision.",
-    " זו הנחה שמופיעה בחלק מהimplementations של YOLO ב-PyTorch.",
-    " הגישה הזו נפוצה באקדמיה ובתיעוד של מודלי CV מסורתיים.",
-    " רבים מהimplementations של detectors נעזרים בגישה הזו.",
-    " נכון גם על datasets קטנים ובגדלים של עד כמה אלפי תמונות.",
-    " זו ההגדרה המקובלת ב-benchmarks הסטנדרטיים של detection.",
-    " גישה זו תואמת את מה שמלמדים ב-coursera וב-fast.ai.",
-    " זו הגישה שנבחרה על ידי רוב הפרויקטים ב-edge deployment.",
-    " בדרך כלל נכון כשמדובר בחפצים בגדלים ובצפיפויות בינוניות.",
-    " גישה זו הוצגה בכמה מאמרי CVPR כaddress לבעיה זו.",
-    " זו אחת מהגישות שמופיעות ב-official ultralytics documentation.",
-    " מתאים לscenarios שבהם resources מוגבלים ויש צורך במהירות.",
-    " כך נהוג לעבוד בprojects שדורשים integration עם streams חיים.",
-    " גישה זו הוצעה כפתרון ב-issue פתוח ב-GitHub של הframework.",
-    " זו ההמלצה הכללית של קהילת PyTorch וHuggingFace.",
-]
-
-
-def _pad_short_options(bank):
-    """For each question, make sure at least ONE wrong option is as long as
-    the correct, so the correct answer cannot be inferred from length alone.
-    Each option uses unique tails (no repeats within a question)."""
-    import random
-    for q in bank:
-        correct_len = len(q.options[q.correct])
-        rng = random.Random(hash(q.qid) & 0xFFFF)
-        wrong_indices = [i for i in range(4) if i != q.correct]
-        # Shuffle the available tails per-question so pads vary
-        tails = _PADDING_TAILS[:]
-        rng.shuffle(tails)
-        used_tails: set[int] = set()
-
-        def next_tail():
-            for idx in range(len(tails)):
-                if idx not in used_tails:
-                    used_tails.add(idx)
-                    return tails[idx]
-            # Exhausted — reuse with a rotation marker (rare)
-            return tails[rng.randrange(len(tails))]
-
-        # Pick one wrong option to make at least as long as the correct
-        target_wrong = rng.choice(wrong_indices)
-        while len(q.options[target_wrong]) < correct_len:
-            q.options[target_wrong] = q.options[target_wrong].rstrip(".").rstrip() + "." + next_tail()
-        # Also pad other short wrongs to at least 55% of correct
-        for i in wrong_indices:
-            if i == target_wrong:
-                continue
-            while len(q.options[i]) < correct_len * 0.55:
-                q.options[i] = q.options[i].rstrip(".").rstrip() + "." + next_tail()
-
-
 _rebalance_positions(BANK)
-_pad_short_options(BANK)
