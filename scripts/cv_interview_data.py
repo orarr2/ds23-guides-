@@ -4642,6 +4642,333 @@ BANK.append(Q(
 ))
 
 
+# ==========================================================================
+# Gap-filling questions (after 2027-01-01 audit)
+# Added to strengthen topics that were under-represented in titles:
+# confusion matrix, PR curve, class imbalance, sensitivity/specificity,
+# receptive field math, FPN/PAN structure, SegFormer and FAISS.
+# ==========================================================================
+
+BANK.append(Q(
+    qid="CV-MT-011",
+    chapter=CHAPTERS[2],
+    title="מטריצת בלבול — חישוב Precision ו-Recall ידני",
+    difficulty="בינוני",
+    prompt="מזהה 'אדם' החזיר: TP=80, FP=20, FN=40, TN=860. מה Precision, Recall ו-F1?",
+    options=[
+        "Precision=0.80, Recall=0.67, F1=0.73",
+        "Precision=0.67, Recall=0.80, F1=0.73",
+        "Precision=0.80, Recall=0.80, F1=0.80",
+        "Precision=0.50, Recall=0.50, F1=0.50",
+    ],
+    correct=0,
+    answer=(
+        "**הנוסחאות**:\n"
+        "- Precision = TP / (TP + FP) = 80 / (80 + 20) = 80/100 = **0.80**\n"
+        "- Recall = TP / (TP + FN) = 80 / (80 + 40) = 80/120 = **0.67**\n"
+        "- F1 = 2·P·R / (P+R) = 2·0.80·0.67 / (0.80 + 0.67) = 1.072 / 1.47 = **0.73**\n\n"
+        "**פרשנות**:\n"
+        "- **Precision 0.80**: מכל 100 התראות 'אדם', 80 היו נכונות (20 FP — לא אדם).\n"
+        "- **Recall 0.67**: מכל 120 האנשים שהיו בפועל, המודל מצא 80 (40 FN — פספוס).\n"
+        "- **F1 0.73**: harmonic mean — קרוב יותר לנמוך (Recall).\n\n"
+        "**TN (True Negative = 860) לא משפיע** על אף אחד מהמדדים האלה. זה נורמלי "
+        "ב-detection — רוב הפריים הוא 'רקע', TN כמעט בלתי-סופר.\n\n"
+        "**השלכה מעשית**: אם המטרה היא 'לא לפספס אנשים' (ביטחון, נפילות), "
+        "חשוב Recall. אם המטרה 'שלא יהיו התראות שווא' (התראות לטלפון של משתמש), "
+        "חשוב Precision."
+    ),
+    gotchas="TN לא נכנס לנוסחאות של Precision ו-Recall. הוא כן נכנס ל-Accuracy ול-Specificity.",
+    followups="מה יקרה ל-F1 אם נעלה Precision ל-0.95 אבל Recall יירד ל-0.40?"
+))
+
+BANK.append(Q(
+    qid="CV-MT-012",
+    chapter=CHAPTERS[2],
+    title="PR curve — בחירת הנקודה האופטימלית",
+    difficulty="מתקדם",
+    prompt="בנית PR curve למודל detection. באיזו נקודה תבחרו operating threshold עבור אפליקציית זיהוי נפילות לקשישים?",
+    options=[
+        "בנקודת iso-F1 הגבוהה ביותר (מקסימום F1) — איזון מקובל.",
+        "בנקודה שבה Recall ≥ 0.95 גם אם Precision נופל ל-0.40 — נפילה שלא זוהתה עולה חיי אדם.",
+        "בנקודה שבה Precision = 1.0 (אין FP) — לא רוצים להעיר משפחה ללא סיבה.",
+        "בנקודת ההתחלה (conf threshold = 0) — לקבל את כל הזיהויים.",
+    ],
+    correct=1,
+    answer=(
+        "**העיקרון**: בחירת operating point על PR curve תלויה בעלויות של "
+        "שני סוגי השגיאות, לא במקסימום F1.\n\n"
+        "**למשחק נפילות של קשישים**:\n"
+        "- **FN (נפילה שלא זוהתה)**: קשיש שכוב על הרצפה שלא קיבל עזרה → סיכון חיים.\n"
+        "- **FP (התראה שווא)**: צוות יגיע לבדוק ולא ימצא נפילה → בזבוז זמן, "
+        "עלות נמוכה יחסית.\n\n"
+        "**חוקית**: עלות FN >> עלות FP. לכן נטייה ל-Recall גבוה על חשבון Precision.\n\n"
+        "**אופרציונלית**: Recall ≥ 0.95 → מפספסים < 5% מהנפילות האמיתיות. "
+        "Precision = 0.40 → 60% מההתראות שווא, אבל עדיין רק 2-5 בשבוע במוסד "
+        "של 50 דיירים → ניתן לטיפול.\n\n"
+        "**השוואה**:\n"
+        "- **Max F1**: איזון, מתאים לbenchmarks אקדמיים.\n"
+        "- **Precision = 1.0**: שימוש לכתיבה אוטומטית של קנסות (אי אפשר לטעות), "
+        "לא למצבי חיים.\n"
+        "- **Recall = 1.0**: תמיד מצליח לתפוס הכל, אבל אז FP מפוצצים — לא מעשי.\n\n"
+        "**הכלל**: תמיד שאלו 'מה העלות של FN מול FP בתחום הזה?'"
+    ),
+    followups="איך PR curve שונה מ-ROC curve, ומתי כל אחת עדיפה?"
+))
+
+BANK.append(Q(
+    qid="CV-MT-013",
+    chapter=CHAPTERS[2],
+    title="חוסר איזון מחלקות — macro-F1 מול micro-F1",
+    difficulty="מתקדם",
+    prompt="במודל detection עם 4 classes (אדם: 10000 דוגמאות, רכב: 5000, דו-גלגלי: 300, משאית: 100). איזה F1 מתאים לדווח?",
+    options=[
+        "micro-F1 — מאזן את המודל לפי כל הדוגמאות, כלומר רק אדם ורכב נספרים בפועל.",
+        "accuracy גבוה יותר מייצג טוב את המודל.",
+        "macro-F1 — מחושב כממוצע בין F1 של כל class. נותן משקל שווה לכל class, אז המודל נבחן גם על משאיות ודו-גלגליים הנדירים.",
+        "weighted-F1 הוא הטוב ביותר כי הוא לוקח בחשבון את כל הדוגמאות.",
+    ],
+    correct=2,
+    answer=(
+        "**הבעיה** — חוסר איזון קיצוני (imbalanced classes):\n"
+        "- אדם: 65% מכלל הדוגמאות\n"
+        "- רכב: 32%\n"
+        "- דו-גלגלי: 2%\n"
+        "- משאית: 0.6%\n\n"
+        "**השיטות להמצע**:\n\n"
+        "**micro-F1**: מחשב TP, FP, FN בסה\"כ (על כל הדוגמאות ביחד). F1=F_micro.\n"
+        "- **הבעיה**: המודל יכול להתעלם ממשאיות לגמרי ועדיין לקבל micro-F1 גבוה "
+        "(כי יש רק 100 משאיות מתוך 15400).\n"
+        "- micro-F1 על classification equal accuracy.\n\n"
+        "**macro-F1**: מחשב F1 לכל class בנפרד, אז ממוצע. F1=(F1_אדם + F1_רכב + "
+        "F1_דו-גלגלי + F1_משאית) / 4.\n"
+        "- **היתרון**: משקל שווה לכל class. אם המודל לא מזהה משאיות, F1_משאית=0 "
+        "ומוריד את הממוצע ל-~0.75.\n"
+        "- מתאים לתחומים שבהם הclass הנדיר חשוב (דו-גלגלים באחיפה על הולכי רגל, "
+        "משאיות ברחוב צר).\n\n"
+        "**weighted-F1**: macro עם משקל של כל class לפי שיעור בdataset.\n"
+        "- **הבעיה**: זהה בפועל ל-micro במקרים של חוסר איזון קיצוני.\n\n"
+        "**כלל**: אם הclass הנדיר חשוב (safety-critical) → macro-F1. אם רק רוצים "
+        "overall performance → weighted-F1. micro-F1 מטעה עם imbalanced classes."
+    ),
+    gotchas="יש גם 'per-class precision/recall' שמדווח כל class בנפרד — הכי אינפורמטיבי בפרקטיקה, אבל לא 'מדד אחד' לפרזנטציה.",
+    followups="איך Focal Loss עוזר עם class imbalance בזמן אימון?"
+))
+
+BANK.append(Q(
+    qid="CV-MT-014",
+    chapter=CHAPTERS[2],
+    title="Sensitivity ו-Specificity — מתי הם שימושיים",
+    difficulty="מתקדם",
+    prompt="בזיהוי רפואי של גידול, נדרש לדווח Sensitivity ו-Specificity. מה ההבדל מ-Precision ו-Recall?",
+    options=[
+        "Sensitivity = Recall = TP/(TP+FN). Specificity = TN/(TN+FP) מודד כמה מהשליליים האמיתיים זוהו נכון. Specificity מתחשב ב-TN שלא מופיע ב-Precision. מקובל ברפואה כי TN מוגדר (מטופל בריא) ויש הרבה כאלה.",
+        "שניהם זהים לגמרי ל-Precision ו-Recall.",
+        "Sensitivity מודד את גודל הגידול.",
+        "Specificity מודד רק באבחונים חיוביים.",
+    ],
+    correct=0,
+    answer=(
+        "**הנוסחאות**:\n"
+        "| מדד | נוסחה | שאלה |\n"
+        "|---|---|---|\n"
+        "| Sensitivity | TP / (TP + FN) | מכל החולים, כמה תפסנו? |\n"
+        "| Specificity | TN / (TN + FP) | מכל הבריאים, כמה זיהינו נכון כבריאים? |\n"
+        "| Precision | TP / (TP + FP) | מכל אבחון 'חולה', כמה באמת חולים? |\n"
+        "| Recall | TP / (TP + FN) | = Sensitivity |\n\n"
+        "**ההבחנה העיקרית**:\n"
+        "- **Recall/Sensitivity**: focus על החיוביים האמיתיים.\n"
+        "- **Specificity**: focus על השליליים האמיתיים (TN).\n"
+        "- **Precision**: focus על איכות התחזיות החיוביות.\n\n"
+        "**למה Sensitivity + Specificity ברפואה**:\n"
+        "- TN מוגדר וברור: מטופל שלא חולה.\n"
+        "- הרבה TN יחסית (רוב האוכלוסייה בריאה).\n"
+        "- חשוב לדעת: 'אם אני בריא, האם הבדיקה תגיד נכון?'\n"
+        "- זה המדד של Specificity, לא של Precision.\n\n"
+        "**בCV detection**: לא מקובל Sensitivity/Specificity כי TN לא מוגדר "
+        "(אין 'אדם שלא-אדם' בפריים). משתמשים ב-Precision/Recall/mAP.\n\n"
+        "**דוגמה לחשיבות ההבחנה**:\n"
+        "- בדיקת COVID עם Sensitivity=99% ו-Specificity=95%.\n"
+        "- אוכלוסייה עם 1% נגועים מתוך מיליון: 9990 TP, 1 FN, 49500 FP, 940509 TN.\n"
+        "- Precision = 9990/(9990+49500) = **16.8%!** — למרות Spec 95% גבוה.\n"
+        "- זה תפוצת base rate fallacy — למה Precision חשוב מ-Specificity לברור "
+        "של אוכלוסייה רחבה."
+    ),
+    followups="מה זה ROC AUC ואיך הוא קשור ל-Sensitivity ו-Specificity?"
+))
+
+BANK.append(Q(
+    qid="CV-CN-011",
+    chapter=CHAPTERS[0],
+    title="חישוב Receptive Field לאורך מספר שכבות",
+    difficulty="מתקדם",
+    prompt="רשת עם 3 שכבות conv 3×3 (stride=1, padding=1) ברצף. מה גודל ה-Receptive Field של neuron בשכבה השלישית?",
+    options=[
+        "3×3", "5×5", "7×7", "9×9",
+    ],
+    correct=2,
+    answer=(
+        "**הנוסחה המצטברת**:\n"
+        "```\n"
+        "RF_out = RF_in + (kernel - 1) * product_of_strides_so_far\n"
+        "```\n\n"
+        "**שכבה 1** (conv 3×3, stride=1):\n"
+        "- RF = 1 + (3-1)·1 = **3×3**\n\n"
+        "**שכבה 2** (conv 3×3, stride=1):\n"
+        "- RF = 3 + (3-1)·1 = **5×5**\n\n"
+        "**שכבה 3** (conv 3×3, stride=1):\n"
+        "- RF = 5 + (3-1)·1 = **7×7**\n\n"
+        "**הוכחה אינטואיטיבית**: כל conv 3×3 מוסיף לכל צד פיקסל אחד. אחרי 3 "
+        "שכבות: פיקסל במרכז 'רואה' עד 3 פיקסלים כל צד → window של 7×7.\n\n"
+        "**אם היינו מוסיפים stride=2** באחת השכבות, ה-RF היה גדל הרבה יותר מהר:\n"
+        "- שכבה 1 (stride=1): RF=3\n"
+        "- שכבה 2 (stride=2): RF = 3 + 2·1 = 5 (אבל stride מכפיל את הflow)\n"
+        "- שכבה 3 (stride=1): RF = 5 + 2·2 = 9 (בגלל stride=2 הקודם)\n\n"
+        "**למה זה חשוב ב-YOLO**:\n"
+        "- חיזויי small objects נעשים בשכבות מוקדמות (RF קטן = פרטים).\n"
+        "- חיזויי large objects בשכבות מאוחרות (RF גדול = הקשר רחב).\n"
+        "- ה-neck (FPN/PAN) מאחד פיצ'רים מרמות שונות של RF."
+    ),
+    followups="מה השינוי ב-RF אם משתמשים ב-dilated convolution (dilation=2)?"
+))
+
+BANK.append(Q(
+    qid="CV-YL-011",
+    chapter=CHAPTERS[1],
+    title="FPN ו-PAN — למה YOLO משלב את שתיהן ב-neck",
+    difficulty="מתקדם",
+    prompt="YOLOv5/v8 משלב FPN ו-PAN בneck. מה תפקיד כל אחד ולמה לא אחד בלבד?",
+    options=[
+        "FPN (Feature Pyramid Network): top-down path — פיצ'רים סמנטיים (משכבות עמוקות) מוזרמים אל שכבות רדודות. PAN (Path Aggregation Network): bottom-up path — פיצ'רים לוקליים חוזרים למעלה. שילוב = כל prediction head מקבל גם הקשר רחב וגם פרטים דקים.",
+        "FPN לsegmentation, PAN ל-detection — אין קשר.",
+        "שתיהן אותן פונקציה רק שמות שונים.",
+        "FPN בלבד — PAN לא נדרש, הוא רק overhead.",
+    ],
+    correct=0,
+    answer=(
+        "**הבעיה**: detection heads ב-YOLO פועלים על 3 רמות גודל (P3, P4, P5). "
+        "מה שצריך לכל רמה:\n"
+        "- **P3 (small objects)**: פרטים גבוהים (features מוקדמים) + הקשר סמנטי "
+        "(features מאוחרים).\n"
+        "- **P4 (medium)**: שניהם במאוזן.\n"
+        "- **P5 (large)**: בעיקר הקשר סמנטי רחב.\n\n"
+        "**FPN בלבד (top-down)**:\n"
+        "```\n"
+        "backbone: P3 → P4 → P5\n"
+        "FPN:      P5 (סמנטי) ↓ upsample + concat with P4 ↓ upsample + concat with P3\n"
+        "          → P3, P4, P5 features כולם עם סמנטיקה\n"
+        "```\n"
+        "**יתרון**: P3 מקבל סמנטיקה רחבה. **חיסרון**: P5 לא קיבל back פרטים "
+        "לוקליים שהיו ב-P3.\n\n"
+        "**PAN (bottom-up נוסף)**:\n"
+        "```\n"
+        "PAN (אחרי FPN): P3 ↑ downsample + concat with P4 ↑ downsample + concat with P5\n"
+        "                → P3, P4, P5 פיצ'רים ממוזגים לשני הכיוונים\n"
+        "```\n"
+        "**יתרון**: P5 head מקבל גם פרטים לוקליים מ-P3 (חשוב לסימון עדין של "
+        "אובייקטים גדולים).\n\n"
+        "**תוצאה**: שיפור של ~2-3 mAP על COCO לעומת FPN בלבד. זו הסיבה ש-YOLOv5 "
+        "ואילך משתמשים ב-PAN-FPN.\n\n"
+        "**הרחבות**: YOLOv8 משתמש ב-C2f blocks בneck (יעיל יותר מ-CSP של v5)."
+    ),
+    project="All",
+    followups="מה BiFPN (של EfficientDet) מוסיף מעל PAN?"
+))
+
+BANK.append(Q(
+    qid="CV-SG-011",
+    chapter=CHAPTERS[7],
+    title="SegFormer עבור Beirut — למה semantic segmentation",
+    difficulty="מתקדם",
+    prompt="בפרויקט Beirut משתמשים ב-SegFormer-Cityscapes לחישוב vegetation_frac, sky_frac, road_frac. למה segmentation ולא classification או detection?",
+    options=[
+        "Segmentation נותן label לכל פיקסל. חישוב vegetation_frac דורש ספירת פיקסלים של כל class, לא זיהוי אובייקטים. detection היה נותן bounding boxes של עצים (לא מדוד לפיקסלים), classification היה נותן label גלובלי ('עירוני/כפרי') ללא פילוח מרחבי.",
+        "רק SegFormer תומך ב-Cityscapes.",
+        "classification מהיר יותר — היה מספיק.",
+        "detection של עצים היה עדיף.",
+    ],
+    correct=0,
+    answer=(
+        "**ההחלטה תלויה במה שמחושב בפלט**:\n\n"
+        "**Classification** — label יחיד לכל תמונה. דוגמה: 'עירוני', 'כפרי'. "
+        "**לא מתאים** כאן כי:\n"
+        "- אין פילוח מרחבי (אי אפשר לדעת איזה אחוז של התמונה ירוק).\n"
+        "- איבוד מידע על גודל/מיקום של אזורי צמחייה.\n\n"
+        "**Detection** — bounding boxes של אובייקטים. דוגמה: לזהות כל עץ בודד. "
+        "**לא מתאים** כי:\n"
+        "- עצים חופפים, bbox לא מודד שטח פיקסל מדויק.\n"
+        "- 'גדרות ירוקות', 'גינות', 'דשא' לא נחשבים לאובייקטים בודדים — אלה "
+        "אזורים.\n\n"
+        "**Segmentation** — label לכל פיקסל. **מתאים** כי:\n"
+        "- ספירת פיקסלים של label 'vegetation' / (סה\"כ פיקסלים) = vegetation_frac.\n"
+        "- מדד מרחבי מדויק: 30% של התמונה ירוק.\n"
+        "- אינטגרציה קלה עם מדדים אחרים (sky, road, building).\n\n"
+        "**SegFormer (NVIDIA, 2021)**: transformer-based segmentation, אומן על "
+        "Cityscapes (datasets של סצנות עירוניות).\n"
+        "- 19 classes: vegetation, sky, road, building, sidewalk, car, person, etc.\n"
+        "- Input: 1024×2048. Output: per-pixel class.\n"
+        "- הקוד לחישוב: `vegetation_frac = (pred == class_id_vegetation).mean()`\n\n"
+        "**בפרויקט Beirut**: מאפשר יצירת city-wide green cover map, ניתוח pre/post "
+        "2020-08-04 blast, וזיהוי אזורים של re-vegetation אחרי חורבן."
+    ),
+    project="Beirut",
+    followups="מה ההבדל בין semantic, instance ו-panoptic segmentation?"
+))
+
+BANK.append(Q(
+    qid="CV-SG-012",
+    chapter=CHAPTERS[7],
+    title="FAISS visual similarity search — איך הוא פועל",
+    difficulty="מתקדם",
+    prompt="בפרויקט Beirut יש feature 'find images like this one' עם CLIP + FAISS. איך המנוע עובד תחת הכיסא?",
+    options=[
+        "CLIP מייצר embedding (512D) לכל תמונה בdataset. FAISS בונה index של כל הembeddings (בד\"כ IVF או HNSW). שאילתא: תמונה → CLIP embedding → FAISS nearest neighbors (cosine similarity). FAISS מהיר פי 1000 מחיפוש ברוטלי כי משתמש ב-approximate nearest neighbor.",
+        "FAISS מחשב pixel-by-pixel comparison.",
+        "FAISS מזהה את הפנים בתמונה.",
+        "FAISS הוא מודל segmentation.",
+    ],
+    correct=0,
+    answer=(
+        "**הצינור**:\n\n"
+        "**1. Indexing (offline, פעם אחת)**:\n"
+        "```python\n"
+        "import faiss, clip\n"
+        "embeddings = []\n"
+        "for img_path in all_images:  # 43,611 תמונות\n"
+        "    img = load_and_preprocess(img_path)\n"
+        "    emb = clip.encode_image(img)   # 512D vector\n"
+        "    embeddings.append(emb)\n"
+        "\n"
+        "index = faiss.IndexFlatIP(512)     # Inner Product = cosine אם normalized\n"
+        "faiss.normalize_L2(embeddings)\n"
+        "index.add(embeddings)\n"
+        "faiss.write_index(index, 'beirut.faiss')\n"
+        "```\n\n"
+        "**2. Query (בזמן אמת)**:\n"
+        "```python\n"
+        "query_img = load('new_photo.jpg')\n"
+        "query_emb = clip.encode_image(query_img)\n"
+        "faiss.normalize_L2(query_emb)\n"
+        "distances, indices = index.search(query_emb, k=10)  # top 10 similar\n"
+        "```\n\n"
+        "**סוגי indexים ב-FAISS**:\n"
+        "- **Flat**: brute force — חיפוש על כל 43K embeddings. איטי אבל מדויק.\n"
+        "- **IVF** (Inverted File): מקבץ ל-N clusters, מחפש רק בclusters הקרובים. "
+        "מהיר פי 10-100.\n"
+        "- **HNSW** (Hierarchical NSW): graph-based, מהיר פי 1000.\n"
+        "- **PQ** (Product Quantization): דוחס 512 floats → 16 bytes. חוסך memory.\n\n"
+        "**תוצאה בBeirut**: חיפוש 'find images like this' לוקח ~10ms גם על 43K "
+        "תמונות. אפשר לשאול 'תראה לי רחובות ירוקים כמו זה' או 'בניינים פגועים "
+        "דומים לזה'.\n\n"
+        "**השוואה לפתרונות אחרים**:\n"
+        "- Annoy (Spotify): דומה ל-FAISS, יותר פשוט.\n"
+        "- ScaNN (Google): אופטם יותר, דורש TensorFlow.\n"
+        "- FAISS: הכי פופולרי, CPU + GPU, מ-Facebook AI Research."
+    ),
+    project="Beirut",
+    followups="מה ההבדל בין approximate nearest neighbor (ANN) ל-exact KNN?"
+))
+
+
 _rebalance_positions(BANK)
 
 
