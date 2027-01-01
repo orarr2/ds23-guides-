@@ -4997,9 +4997,11 @@ def _trim_long_correct(bank):
             cut_points = [i for i in range(target_len, min(len(correct), target_len + 100))
                           if correct[i] in '.;,']
             if cut_points:
-                new_correct = correct[:cut_points[0] + 1].rstrip()
-                if not new_correct.endswith('.'):
-                    new_correct += '.'
+                # Cut up to (not including) the punctuation, strip trailing
+                # whitespace, then add a single period. Replaces the comma
+                # if we cut on one, avoiding the ",." artifact.
+                new_correct = correct[:cut_points[0]].rstrip(' ,;.')
+                new_correct += '.'
                 q.options[q.correct] = new_correct
 
 
@@ -5034,13 +5036,15 @@ def _extend_short_wrongs(bank):
         rng.shuffle(tails)
         tail_i = 0
         while len(q.options[target]) < correct_len * 0.9 and tail_i < len(tails):
-            q.options[target] = q.options[target].rstrip('.').rstrip() + "." + tails[tail_i]
+            base = q.options[target].rstrip(' ,;.')
+            q.options[target] = base + "." + tails[tail_i]
             tail_i += 1
         # Extend the shortest of the remaining two wrongs if it's very short
         remaining = [i for i in wrong_idxs if i != target]
         for i in remaining:
             if len(q.options[i]) < 30 and tail_i < len(tails):
-                q.options[i] = q.options[i].rstrip('.').rstrip() + "." + tails[tail_i]
+                base = q.options[i].rstrip(' ,;.')
+                q.options[i] = base + "." + tails[tail_i]
                 tail_i += 1
 
 
