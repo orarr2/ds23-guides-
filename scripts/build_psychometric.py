@@ -3373,6 +3373,8 @@ JS = r"""
     renderTopbar();
     renderDrawerToc();
     document.getElementById('slidesArea').scrollTop = 0;
+    qs('#prevBtn').disabled = (i === 0);
+    qs('#nextBtn').disabled = (i >= slides.length - 1);
     if (i === slides.length - 1 && slides[i].dataset.layer === 'results') {
       renderResults();
     }

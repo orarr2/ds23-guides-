@@ -435,6 +435,9 @@ JS = r"""
     renderTopbar();
     renderDrawerToc();
     document.getElementById('slidesArea').scrollTop = 0;
+    // Disable nav buttons at boundaries
+    qs('#prevBtn').disabled = (i === 0);
+    qs('#nextBtn').disabled = (i >= slides.length - 1);
     if (i === slides.length - 1 && slides[i].dataset.chapter === 'results') {
       renderResults();
     }

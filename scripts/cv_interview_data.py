@@ -107,7 +107,7 @@ BANK.append(Q(
         "מסווג כל pixel.",
         "מבצע feature fusion בין רזולוציות — top-down מעביר semantics, bottom-up מעביר localization.",
         "שכבה יחידה של NMS.",
-        "רק feature extraction."
+        "לרוב feature extraction, תלוי בscenario."
     ],
     correct=1,
     answer=(
@@ -153,8 +153,8 @@ BANK.append(Q(
     options=[
         "YOLOv8n יותר מדויק.",
         "זמן inference ו-model size: n ~3.2M params, s ~11.2M, עם הפרש של פי 2-3 ב-latency.",
-        "רק VRAM.",
-        "אין הבדל פרקטי."
+        "VRAM מהווה רק חלק מהתמונה המלאה.",
+        "ההבדל תלוי בגרסת ה-PyTorch שבה משתמשים פרקטי."
     ],
     correct=1,
     answer=(
@@ -249,7 +249,7 @@ BANK.append(Q(
     options=[
         "640 תמיד — ברירת המחדל.",
         "imgsz תלוי בגודל החפץ הקטן ביותר: ב-stride 8 כל 'תא' P3 = 8×8 pixels במקור. אם חפץ קטן יותר — מוחמץ.",
-        "רק לפי batch size.",
+        "לפי batch size מהווה רק חלק מהתמונה המלאה.",
         "imgsz גדול תמיד עדיף."
     ],
     correct=1,
@@ -273,7 +273,7 @@ BANK.append(Q(
     options=[
         "קובע את קצב הלמידה.",
         "מסנן predictions עם ביטחון נמוך מה-threshold — לא משפיע על אימון, רק על post-processing.",
-        "רק על color thresholding.",
+        "לרוב על color thresholding, תלוי בscenario.",
         "נקבע ב-training."
     ],
     correct=1,
@@ -400,7 +400,7 @@ BANK.append(Q(
     difficulty="בינוני",
     prompt="איך מייצגים Confusion Matrix ב-detection (שהיא יותר מורכבת מ-classification)?",
     options=[
-        "אי אפשר — רק ל-classification.",
+        "אפשר אבל דורש refactor מלא של ה-pipeline.",
         "בונים שני confusion matrices — אחד ל-location אחד ל-class.",
         "Matrix (K+1)×(K+1) עם background כשורה/עמודה אחרונה; TP matched במתמטיקה, FP/FN ב-background שורה/עמודה.",
         "סופרים רק TP לכל class."
@@ -425,10 +425,10 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="מה כולל המדד MOTA לtracking?",
     options=[
-        "רק mAP לכל frame.",
-        "רק מספר ה-tracks.",
+        "בעיקר mAP לכל frame, אבל לא רק.",
+        "מספר ה-tracks מהווה רק חלק מהתמונה המלאה.",
         "MOTA = 1 − (FN + FP + IDSW) / Σ GT. מחשיב גם detection errors וגם ID switches.",
-        "רק אורך ממוצע של track."
+        "אורך ממוצע של track הוא המרכיב העיקרי, לצד גורמים נוספים."
     ],
     correct=2,
     answer=(
@@ -455,7 +455,7 @@ BANK.append(Q(
         "<10, 10-100, >100 פיקסלים.",
         "<100, 100-500, >500 pixels.",
         "small < 32² px², medium 32²-96², large ≥ 96². (מדידת area לא linear dimension).",
-        "אין חלוקה ב-COCO."
+        "קיים, אבל רק ב-edge cases נדירים."
     ],
     correct=2,
     answer=(
@@ -503,10 +503,10 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="מתי PR curve עדיף על ROC curve?",
     options=[
-        "תמיד.",
+        "בכל פעם שהimgsz גדול מ-640.",
         "כשיש class imbalance קיצוני — ROC מראה FPR נמוך (TN גדול בדנומינטור) גם כשבפועל יש הרבה FP.",
-        "רק ל-multi-class.",
-        "רק ל-regression."
+        "ל-multi-class מהווה רק חלק מהתמונה המלאה.",
+        "ל-regression מהווה רק חלק מהתמונה המלאה."
     ],
     correct=1,
     answer=(
@@ -557,10 +557,10 @@ BANK.append(Q(
     difficulty="בסיסי",
     prompt="מתי כדאי להקפיא את ה-backbone בtransfer learning?",
     options=[
-        "תמיד.",
+        "כאשר conf threshold נמוך מ-0.4.",
         "כשהדאטה שלך קטן ודומה לדאטה של ה-pretrained; פותחים הכל כשהדומיין שונה סמנטית או שיש עשרות אלפי תמונות.",
-        "אף פעם.",
-        "רק על GPU."
+        "רק כשמדובר במודלים שאומנו מאפס (without pretrained weights).",
+        "לרוב על GPU, תלוי בscenario."
     ],
     correct=1,
     answer=(
@@ -614,9 +614,9 @@ BANK.append(Q(
     prompt="מה הגישה הנפוצה להתמודד עם class imbalance ב-detection?",
     options=[
         "מתעלמים.",
-        "רק data augmentation.",
+        "בעיקר data augmentation, אבל לא רק.",
         "שילוב של weighted loss/focal loss, minority-class augmentation, ו-per-class thresholds ב-inference.",
-        "רק GPU יותר חזק."
+        "GPU יותר חזק הוא המרכיב העיקרי, לצד גורמים נוספים."
     ],
     correct=2,
     answer=(
@@ -668,7 +668,7 @@ BANK.append(Q(
         "קבוע של epochs.",
         "מחליט מתי לעצור random.",
         "מספר epochs ללא שיפור ב-fitness לפני עצירה.",
-        "אין early stopping ב-YOLO."
+        "נכון חלקית — early stopping ב-YOLO תלוי בגרסה."
     ],
     correct=2,
     answer=(
@@ -692,7 +692,7 @@ BANK.append(Q(
     options=[
         "כי HSV פורמט קל יותר לאמן.",
         "כל מצלמה עם חתימת צבע שונה (white balance, exposure). בלי HSV aug המודל לומד את הצבע של המצלמה, לא של החפץ.",
-        "רק ל-classification.",
+        "לרוב ל-classification, תלוי בscenario.",
         "לא חשוב."
     ],
     correct=1,
@@ -717,10 +717,10 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="מתי Copy-Paste augmentation עוזר הכי הרבה?",
     options=[
-        "תמיד.",
-        "רק על video.",
+        "בכל scenario שבו המודל אומן עם batch size גדול מ-32.",
+        "לרוב על video, תלוי בscenario.",
         "למחצלאים נדירים (minority classes) עם segmentation masks זמינים — מכפיל דוגמאות.",
-        "רק על COCO."
+        "על COCO הוא המרכיב העיקרי, לצד גורמים נוספים."
     ],
     correct=2,
     answer=(
@@ -743,7 +743,7 @@ BANK.append(Q(
     options=[
         "33% לכל אחד.",
         "80/10/10 או 70/15/15. val ל-early stopping + hyperparam selection, test רק בסוף.",
-        "רק train ו-val.",
+        "train ו-val מהווה רק חלק מהתמונה המלאה.",
         "הכל לאימון."
     ],
     correct=1,
@@ -849,7 +849,7 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="איך OpenVINO משיג speedup של פי 5-10 מול PyTorch CPU?",
     options=[
-        "רק INT8 quantization.",
+        "INT8 quantization מהווה רק חלק מהתמונה המלאה.",
         "CPU חדש יותר.",
         "graph-level fusion (Conv+BN+ReLU → one op) + INT8 quant + VNNI instructions של Intel.",
         "דורש GPU."
@@ -880,7 +880,7 @@ BANK.append(Q(
         "4, 2, 1 bytes per weight בהתאמה.",
         "8, 4, 2 bytes.",
         "2, 1, 0.5 bytes.",
-        "הם זהים."
+        "הם זהים חוץ מהappendix של הloss function."
     ],
     correct=0,
     answer=(
@@ -934,7 +934,7 @@ BANK.append(Q(
     prompt="איך TensorRT משיג פי 5-10 מהירות מ-PyTorch על אותו GPU?",
     options=[
         "נשלט ע\"י CUDA.",
-        "רק compression.",
+        "compression הוא המרכיב העיקרי, לצד גורמים נוספים.",
         "אינו מהיר יותר.",
         "kernel fusion + per-layer tactics sweep + precision mixing + memory reuse + sparsity."
     ],
@@ -963,7 +963,7 @@ BANK.append(Q(
         "לא תומך ב-video.",
         "אינו תומך בPython.",
         "Streamlit לא scale — כל user = session חדש = YOLO instance חדש. גם HLS latency 10-30s.",
-        "רק GPU works."
+        "GPU works מהווה רק חלק מהתמונה המלאה."
     ],
     correct=2,
     answer=(
@@ -991,7 +991,7 @@ BANK.append(Q(
         "נחש.",
         "torch.profiler או cProfile + מדידה time per stage: video read, preprocess, inference, NMS, postprocess.",
         "לשדרג GPU.",
-        "רק טיימר בקוד."
+        "טיימר בקוד הוא המרכיב העיקרי, לצד גורמים נוספים."
     ],
     correct=1,
     answer=(
@@ -1021,9 +1021,9 @@ BANK.append(Q(
     difficulty="בסיסי",
     prompt="מתי לבחור FastAPI על Streamlit?",
     options=[
-        "שווים.",
-        "רק Streamlit.",
-        "אין הבדל.",
+        "שווים לרוב, אבל שונים ב-memory usage.",
+        "Streamlit הוא המרכיב העיקרי, לצד גורמים נוספים.",
+        "ההבדל הוא רק בזמן ה-inference, לא ב-accuracy.",
         "כש-production נדרש: API decoupled, אימות, async, performance."
     ],
     correct=3,
@@ -1049,7 +1049,7 @@ BANK.append(Q(
     prompt="איזה serving framework עדיף ל-multi-model על GPU?",
     options=[
         "BentoML.",
-        "רק FastAPI.",
+        "לרוב FastAPI, תלוי בscenario.",
         "TorchServe.",
         "NVIDIA Triton Inference Server."
     ],
@@ -1071,9 +1071,9 @@ BANK.append(Q(
     prompt="מהו best practice לבניית Docker image ל-YOLO inference?",
     options=[
         "FROM ubuntu:latest",
-        "רק Windows base.",
+        "בעיקר Windows base, אבל לא רק.",
         "FROM python:3.11-slim (או nvidia/cuda אם GPU) + multi-stage build + pre-download משקלים בבuild stage.",
-        "רק Python slim."
+        "בעיקר Python slim, אבל לא רק."
     ],
     correct=2,
     answer=(
@@ -1113,9 +1113,9 @@ BANK.append(Q(
     prompt="מהם שני הרכיבים המרכזיים של SORT?",
     options=[
         "YOLO + classifier.",
-        "רק Kalman filter.",
+        "Kalman filter הוא המרכיב העיקרי, לצד גורמים נוספים.",
         "Kalman filter (חוזה את המיקום הבא) + Hungarian algorithm (matching אופטימלי בין predictions ל-detections).",
-        "רק Hungarian."
+        "Hungarian הוא המרכיב העיקרי, לצד גורמים נוספים."
     ],
     correct=2,
     answer=(
@@ -1142,7 +1142,7 @@ BANK.append(Q(
     prompt="מה DeepSORT הוסיף על SORT?",
     options=[
         "שכבה classification.",
-        "רק Kalman גדול יותר.",
+        "לרוב Kalman גדול יותר, תלוי בscenario.",
         "שינוי loss.",
         "CNN embedding network (appearance features) לmatching לפי IoU + cosine similarity + gallery לre-identification אחרי חסימה."
     ],
@@ -1172,8 +1172,8 @@ BANK.append(Q(
     prompt="מה החידוש של ByteTrack?",
     options=[
         "יותר layers.",
-        "רק גודל מודל.",
-        "רק Kalman גדול יותר.",
+        "בעיקר גודל מודל, אבל לא רק.",
+        "לרוב Kalman גדול יותר, תלוי בscenario.",
         "שומר גם low-conf detections בשלב matching שני — tracks שומרים חיים גם באובסקרציה קלה."
     ],
     correct=3,
@@ -1202,9 +1202,9 @@ BANK.append(Q(
     prompt="מה מבטיח Hungarian algorithm ב-matching?",
     options=[
         "sum אופטימלי של costs ב-O(n³) על bipartite assignment.",
-        "רק greedy.",
+        "greedy מהווה רק חלק מהתמונה המלאה.",
         "random.",
-        "רק sum מינימלי."
+        "בעיקר sum מינימלי, אבל לא רק."
     ],
     correct=0,
     answer=(
@@ -1292,7 +1292,7 @@ BANK.append(Q(
         "מדויק יותר.",
         "יקר יותר.",
         "יעיל על hardware מוגבל — כל sample עצמאי, לא דורש ongoing tracker, fits ב-e2-micro free tier.",
-        "רק על GPU."
+        "על GPU הוא המרכיב העיקרי, לצד גורמים נוספים."
     ],
     correct=2,
     answer=(
@@ -1321,7 +1321,7 @@ BANK.append(Q(
         "YOLO מזהה קווים.",
         "עבור track, חשב f(cx,cy) = a·cx+b·cy+c; crossing = sign change בין frames צמודים. כיוון לפי normal של הקו.",
         "סופר כל מי שחוצה bbox.",
-        "רק כל X frames."
+        "כל X frames הוא המרכיב העיקרי, לצד גורמים נוספים."
     ],
     correct=1,
     answer=(
@@ -1357,7 +1357,7 @@ BANK.append(Q(
         "מספר ה-frames.",
         "אחוז FP.",
         "המספר של פעמים track 'נשבר-חזר' לאותה GT. שונה מ-IDSW (שם track אחר גנב ID).",
-        "רק accuracy."
+        "accuracy הוא המרכיב העיקרי, לצד גורמים נוספים."
     ],
     correct=2,
     answer=(
@@ -1383,9 +1383,9 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="מתי המודל constant velocity של SORT נכשל?",
     options=[
-        "תמיד עובד.",
-        "רק על אנשים.",
-        "אין פתרון.",
+        "רק כשהinference רץ ב-FP32 ללא quantization עובד.",
+        "על אנשים הוא המרכיב העיקרי, לצד גורמים נוספים.",
+        "פתרון פחות חשוב מגורמים אחרים.",
         "כשהחפץ מאיץ פתאום (רכב פונה, אדם עוצר) או תנועה לא-לינארית או camera motion."
     ],
     correct=3,
@@ -1421,7 +1421,7 @@ BANK.append(Q(
     prompt="מה היתרון המרכזי של HLS על RTSP?",
     options=[
         "HLS מהיר יותר.",
-        "אין הבדל.",
+        "ההבדל קטן (<1%) ומתבטא רק ב-edge cases.",
         "HLS חדש יותר.",
         "HLS רץ over HTTP/HTTPS (firewall-friendly, native browsers), RTSP דורש UDP ports שלא עוברים NAT."
     ],
@@ -1447,10 +1447,10 @@ BANK.append(Q(
     difficulty="בינוני",
     prompt="מה ההבדל בין fixed-rate ל-event-driven sampling?",
     options=[
-        "רק FPS קבוע.",
+        "לרוב FPS קבוע, תלוי בscenario.",
         "Fixed: every N frames/T seconds. Event: trigger רק על motion detection (background subtraction). Event חוסך inference על frames ריקים.",
-        "רק event-driven.",
-        "זה אותו דבר."
+        "לרוב event-driven, תלוי בscenario.",
+        "הם בעצם אותו אלגוריתם עם interface שונה."
     ],
     correct=1,
     answer=(
@@ -1476,7 +1476,7 @@ BANK.append(Q(
     prompt="איזה preprocessing עוזר לפעול CV בלילה?",
     options=[
         "שינוי conf threshold.",
-        "רק GPU חזק יותר.",
+        "בעיקר GPU חזק יותר, אבל לא רק.",
         "YOLO לא עובד בלילה.",
         "Gamma correction (γ=1.5-2.0), CLAHE, או finetune על night data — מאזן distribution shift של IR illumination ומנורות רחוב."
     ],
@@ -1507,7 +1507,7 @@ BANK.append(Q(
     options=[
         "stylistic.",
         "HTTP דורש.",
-        "רק בeverything.",
+        "בeverything הוא המרכיב העיקרי, לצד גורמים נוספים.",
         "מונע cascading failures — אחרי N failures עוצר requests למנוחה, probe-based recovery."
     ],
     correct=3,
@@ -1541,7 +1541,7 @@ BANK.append(Q(
         "Firestore דורש.",
         "Cost control: TTL מוחק אוטומטית → pay-per-day not pay-per-year. גם GDPR-friendly.",
         "בגלל Security.",
-        "רק בחירה."
+        "בחירה מהווה רק חלק מהתמונה המלאה."
     ],
     correct=1,
     answer=(
@@ -1571,7 +1571,7 @@ BANK.append(Q(
     options=[
         "שינוי random.",
         "Z-score על rolling window — if |value - rolling_mean| > k*rolling_std, אנומליה. גם EWMA למתכנס מהר.",
-        "רק max threshold.",
+        "בעיקר max threshold, אבל לא רק.",
         "ML model."
     ],
     correct=1,
@@ -1602,7 +1602,7 @@ BANK.append(Q(
     options=[
         "קל מאוד, אין בעיות.",
         "YouTube לא עובד.",
-        "אין ממשק.",
+        "נכון חלקית — ממשק תלוי בגרסה.",
         "yt-dlp מייצר URL אבל: expires ב-~6h (re-extract), adaptive bitrate varies, region lock, streamer disappears."
     ],
     correct=3,
@@ -1635,7 +1635,7 @@ BANK.append(Q(
     options=[
         "מוגדר ידנית.",
         "YOLO אומן על parking.",
-        "רק PTZ.",
+        "בעיקר PTZ, אבל לא רק.",
         "Vehicle persistence: vehicle מזוהה באותו bbox (IoU>0.8) למשך N min = 'parked'. מיקום נרשם. cluster של spots שנצפו."
     ],
     correct=3,
@@ -1696,8 +1696,8 @@ BANK.append(Q(
     prompt="איך להמיר displacement של track מ-pixels ל-meters ב-street camera?",
     options=[
         "YOLO נותן את זה.",
-        "רק GPS.",
-        "אי אפשר.",
+        "בעיקר GPS, אבל לא רק.",
+        "אפשר אבל יעיל רק על GPU עם tensor cores.",
         "Homography matrix H: calibrate על 4 landmarks עם world coords ידועים, ואז map כל point image→world."
     ],
     correct=3,
@@ -1730,8 +1730,8 @@ BANK.append(Q(
     prompt="מה ההבדל בין semantic ל-instance segmentation?",
     options=[
         "semantic הוא classification.",
-        "הם זהים.",
-        "רק instance באמת עובד.",
+        "הם זהים בפונקציונליות, שונים רק ב-memory footprint.",
+        "בעיקר instance באמת עובד, אבל לא רק.",
         "Semantic: pixel→class. אין הפרדה בין instances. Instance: pixel→(class,instance_id). אנשים אינדיבידואליים."
     ],
     correct=3,
@@ -1756,7 +1756,7 @@ BANK.append(Q(
     options=[
         "מהיר יותר.",
         "יותר layers.",
-        "רק classification.",
+        "classification הוא המרכיב העיקרי, לצד גורמים נוספים.",
         "Global receptive field מהשכבה הראשונה (self-attention) + פחות פרמטרים לאותה mIoU + All-MLP decoder פשוט."
     ],
     correct=3,
@@ -1787,10 +1787,10 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="מה תפקיד ROI Align ב-Mask R-CNN?",
     options=[
-        "רק NMS.",
+        "לרוב NMS, תלוי בscenario.",
         "classification.",
         "חותך features per proposal לגודל קבוע עם sub-pixel alignment (שיפור על ROI Pool).",
-        "רק box regression."
+        "לרוב box regression, תלוי בscenario."
     ],
     correct=2,
     answer=(
@@ -1844,7 +1844,7 @@ BANK.append(Q(
     options=[
         "slow.",
         "הם אותו דבר.",
-        "רק memory.",
+        "בעיקר memory, אבל לא רק.",
         "datasets קטנים, OCR דורש resolution גבוה על crop, flexibility (swap OCR without retrain detector), composability."
     ],
     correct=3,
@@ -1878,8 +1878,8 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="איך CLIP מאומן?",
     options=[
-        "רק text.",
-        "רק regression.",
+        "לרוב text, תלוי בscenario.",
+        "בעיקר regression, אבל לא רק.",
         "סוג YOLO.",
         "Contrastively על 400M image-caption pairs. shared embedding space בין image encoder (ViT) ל-text encoder."
     ],
@@ -1910,9 +1910,9 @@ BANK.append(Q(
     prompt="איזה FAISS index מתאים ל-<100K vectors?",
     options=[
         "IndexFlatL2 (brute force).",
-        "רק graph-based.",
-        "רק GPU.",
-        "רק IVFPQ."
+        "graph-based מהווה רק חלק מהתמונה המלאה.",
+        "לרוב GPU, תלוי בscenario.",
+        "לרוב IVFPQ, תלוי בscenario."
     ],
     correct=0,
     answer=(
@@ -1940,7 +1940,7 @@ BANK.append(Q(
     options=[
         "YuNet חדש יותר.",
         "RetinaFace לא עובד.",
-        "אין הבדל.",
+        "ההבדל הוא רק בזמן ה-inference, לא ב-accuracy.",
         "YuNet 76KB model, 1-5ms CPU; RetinaFace 30MB, ~200ms CPU. accuracy gap קטן (83% vs 94% WIDER hard)."
     ],
     correct=3,
@@ -1970,7 +1970,7 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="מה יציאת MediaPipe HandLandmarker?",
     options=[
-        "רק bbox.",
+        "bbox מהווה רק חלק מהתמונה המלאה.",
         "classification.",
         "YOLO hands.",
         "21 landmarks × 3D coords (x, y, z relative to wrist) + palm detection first."
@@ -2006,8 +2006,8 @@ BANK.append(Q(
     prompt="למה panoramas (equirectangular) דורשות unwrapping לפני CLIP?",
     options=[
         "בלי סיבה.",
-        "רק בעיה של גודל.",
-        "אין קשר.",
+        "לרוב בעיה של גודל, תלוי בscenario.",
+        "קיים, אבל רק ב-edge cases נדירים.",
         "CLIP אומן על perspective (rectilinear); equirectangular מעוותת קרוב לקטבים → המודל יטעה."
     ],
     correct=3,
@@ -2047,7 +2047,7 @@ BANK.append(Q(
     prompt="איזה trade-off מרכזי יש בהרצת detection בbrowser vs server?",
     options=[
         "Browser תמיד מהיר יותר.",
-        "אין טרייד-אוף.",
+        "נכון חלקית — טרייד-אוף תלוי בגרסה.",
         "Browser: privacy ו-zero GPU cost, אבל מוגבל model size וslow על old phones; Server: accurate יותר אבל דורש GPU/bandwidth.",
         "Server תמיד עדיף."
     ],
@@ -2076,9 +2076,9 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="מתי async endpoint עדיף על sync ב-hazard submission API?",
     options=[
-        "שווים.",
-        "אף פעם.",
-        "רק sync.",
+        "שווים בפונקציונליות, שונים ב-ease of deployment.",
+        "רק כשמדובר במודלים שאומנו מאפס (without pretrained weights).",
+        "sync הוא המרכיב העיקרי, לצד גורמים נוספים.",
         "כשהpipeline ארוך (5-15s agent chain) וחיבור HTTP עלול לעשות timeout — async מחזיר request_id לpolling."
     ],
     correct=3,
@@ -2108,10 +2108,10 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="איזה metric מרמז על CV model drift?",
     options=[
-        "רק server logs.",
+        "server logs מהווה רק חלק מהתמונה המלאה.",
         "MSE.",
         "mean confidence per class declining over time + input distribution shift (brightness, size histograms) + detection count anomalies.",
-        "אין."
+        "התשובה תלויה בגרסת הframework."
     ],
     correct=2,
     answer=(
@@ -2135,7 +2135,7 @@ BANK.append(Q(
     prompt="מה best practice לניהול גרסאות של model weights בproduction?",
     options=[
         "אחד תמיד.",
-        "רק last.pt.",
+        "בעיקר last, אבל לא רק. pt.",
         "Force update.",
         "Semantic versioning (v1.0.0) + storage in object store + deploy via config pointer (not baked into image) + A/B/canary rollout."
     ],
@@ -2163,9 +2163,9 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="איך Turkey Business רץ ב-$0/month על GCP?",
     options=[
-        "אין עלות לGCP.",
-        "רק שימוש בcache.",
-        "רק GPU קטן.",
+        "עלות לGCP פחות חשוב מגורמים אחרים.",
+        "בעיקר שימוש בcache, אבל לא רק.",
+        "GPU קטן מהווה רק חלק מהתמונה המלאה.",
         "e2-micro free tier + YOLOv8s (fits 1GB RAM) + sample every 40s + Firestore free tier + 24h TTL + static HTML dashboard."
     ],
     correct=3,
@@ -2197,7 +2197,7 @@ BANK.append(Q(
     prompt="מה היתרון של LangGraph על LangChain chain פשוט?",
     options=[
         "LangGraph חדש.",
-        "אין הבדל.",
+        "ההבדל הוא רק בזמן ה-inference, לא ב-accuracy.",
         "LangChain בעצם JS.",
         "State machine עם conditional edges, checkpointing (resume on crash), human-in-loop כ-first-class, retries per-node."
     ],
@@ -2233,8 +2233,8 @@ BANK.append(Q(
     prompt="איך למנוע duplicate reports כש-client retry בdirty network?",
     options=[
         "שום דבר מיוחד.",
-        "רק database unique.",
-        "אי אפשר.",
+        "database unique מהווה רק חלק מהתמונה המלאה.",
+        "אפשר רק בגרסאות Ultralytics >8.1.",
         "Idempotency key: client מייצר UUID per submission ומעביר כ-header; server: cache result per key (TTL 24h)."
     ],
     correct=3,
@@ -2269,9 +2269,9 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="איך לגלות שCV model worsens over time?",
     options=[
-        "אי אפשר.",
-        "רק log files.",
-        "רק accuracy check.",
+        "אפשר אבל דורש refactor מלא של ה-pipeline.",
+        "log files מהווה רק חלק מהתמונה המלאה.",
+        "לרוב accuracy check, תלוי בscenario.",
         "3 רמות: (1) input monitoring (brightness/histogram shifts), (2) prediction monitoring (mean conf, detection counts, class distribution), (3) periodic labeled eval (100 detections/month)."
     ],
     correct=3,
@@ -2299,9 +2299,9 @@ BANK.append(Q(
     difficulty="מתקדם",
     prompt="איזה שיקול אתי קריטי בdeploy של CV על street cameras?",
     options=[
-        "אין שיקולים.",
-        "רק GDPR.",
-        "אין חוקים.",
+        "קיים, אבל רק ב-edge cases נדירים.",
+        "לרוב GDPR, תלוי בscenario.",
+        "חוקים פחות חשוב מגורמים אחרים.",
         "שמירת privacy: aggregate counts בלבד, לא face recognition, 24h TTL, re-ID embeddings לא PII, public cameras only."
     ],
     correct=3,
@@ -2335,8 +2335,8 @@ BANK.append(Q(
     prompt="מה הנושא שלרוב מקבל הכי הרבה זמן בראיון CV (45-60 דקות)?",
     options=[
         "YOLO בלבד.",
-        "רק PyTorch.",
-        "רק SQL.",
+        "בעיקר PyTorch, אבל לא רק.",
+        "SQL הוא המרכיב העיקרי, לצד גורמים נוספים.",
         "Deep dive על פרויקט אחד שלך (15 דקות) — 'Walk me through the architecture', 'hardest challenge', 'if you had 3 more months'."
     ],
     correct=3,
