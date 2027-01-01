@@ -3733,7 +3733,7 @@ BANK.append(Q(
     '</div>',
     options=[
         "פריים 2, כיוון מעלה (out)",
-        "אין חצייה בארבעת הפריימים",
+        "אין חצייה בארבעת הפריימים.",
         "פריים 3, כיוון מעלה (out)",
         "פריים 4, כיוון מטה (in)",
     ],
@@ -3844,7 +3844,7 @@ BANK.append(Q(
         )
         + '</div>'
     ),
-    options=["5×5 — אין שינוי", "7×7 — הpadding מרחיב את הקלט", "6×6", "3×3 — padding מקטין"],
+    options=["5×5 — אין שינוי.", "7×7 — ה-padding מרחיב את הקלט.", "6×6.", "3×3 — padding מקטין."],
     correct=1,
     answer=(
         "Padding מוסיף אפסים בקצוות התמונה לפני שה-kernel מחליק. padding=1 מוסיף "
@@ -4994,12 +4994,16 @@ def _trim_long_correct(bank):
         avg_wrong = sum(wrong_lens) / len(wrong_lens)
         if len(correct) > 1.8 * avg_wrong and len(correct) > 80:
             target_len = int(avg_wrong * 1.3)
-            cut_points = [i for i in range(target_len, min(len(correct), target_len + 100))
-                          if correct[i] in '.;,']
+            # Candidate punctuation cut points — but skip any that would
+            # leave an unclosed parenthesis/bracket/brace open to the left.
+            def balanced_at(idx):
+                prefix = correct[:idx]
+                return (prefix.count('(') == prefix.count(')')
+                        and prefix.count('[') == prefix.count(']')
+                        and prefix.count('{') == prefix.count('}'))
+            cut_points = [i for i in range(target_len, min(len(correct), target_len + 150))
+                          if correct[i] in '.;,' and balanced_at(i)]
             if cut_points:
-                # Cut up to (not including) the punctuation, strip trailing
-                # whitespace, then add a single period. Replaces the comma
-                # if we cut on one, avoiding the ",." artifact.
                 new_correct = correct[:cut_points[0]].rstrip(' ,;.')
                 new_correct += '.'
                 q.options[q.correct] = new_correct
@@ -5008,20 +5012,20 @@ def _trim_long_correct(bank):
 # Topic-specific qualifier phrases — more specific than the previous generic
 # "זו הגישה המקובלת". Each reads like a plausible technical aside.
 _QUALIFIERS = [
-    " נכון במודלים קטנים כמו YOLOv8n אבל שונה במודלים גדולים",
-    " ההתנהגות הזו משתנה כשמשתמשים בגרסאות מאוחרות של הframework",
-    " נכון ב-CPU inference אבל לא בהכרח על GPU",
-    " נכון כשה-batch קטן; בbatch גדול ההתנהגות שונה",
-    " זה תקף לתמונות בגודל 640×640 ומעלה",
-    " משתנה לפי סוג ה-backbone (CSPDarknet לעומת ResNet)",
-    " לפעמים מייצר תוצאות עקביות גם בscenes של לילה",
-    " נכון יותר כשהמאגר מכיל יותר מ-10K תמונות",
-    " התנהגות זו מוגברת כשמשתמשים ב-mixed precision",
-    " נכון לsetups שבהם ה-latency פחות קריטית מה-accuracy",
-    " זה תלוי באם משתמשים ב-pretrained weights או אימון מאפס",
-    " שיפור ניתן לראות בעיקר על מאגרים דמויי COCO",
-    " ההשפעה ניכרת רק אחרי כ-50 epochs של אימון",
-    " נכון לוidאו 30 FPS אבל לא לgoals של 60 FPS+",
+    " נכון במודלים קטנים כמו YOLOv8n אבל שונה במודלים גדולים.",
+    " ההתנהגות הזו משתנה כשמשתמשים בגרסאות מאוחרות של ה-framework.",
+    " נכון ב-CPU inference אבל לא בהכרח על GPU.",
+    " נכון כשה-batch קטן; בbatch גדול ההתנהגות שונה.",
+    " זה תקף לתמונות בגודל 640×640 ומעלה.",
+    " משתנה לפי סוג ה-backbone (CSPDarknet לעומת ResNet).",
+    " לפעמים מייצר תוצאות עקביות גם בscenes של לילה.",
+    " נכון יותר כשהמאגר מכיל יותר מ-10K תמונות.",
+    " התנהגות זו מוגברת כשמשתמשים ב-mixed precision.",
+    " נכון ל-setups שבהם ה-latency פחות קריטית מה-accuracy.",
+    " זה תלוי באם משתמשים ב-pretrained weights או אימון מאפס.",
+    " שיפור ניתן לראות בעיקר על מאגרים דמויי COCO.",
+    " ההשפעה ניכרת רק אחרי כ-50 epochs של אימון.",
+    " נכון לווידאו ב-30 FPS אבל לא ל-targets של 60 FPS ומעלה.",
 ]
 
 
