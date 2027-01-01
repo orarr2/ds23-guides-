@@ -44,6 +44,7 @@ CHAPTERS = [
     "System Design וProduction",
     "יסודות אימון רשתות עמוקות",
     "שאלות ויזואליות",
+    "שאלות ממוקדות פרויקטים",
 ]
 
 BANK: list[Q] = []
@@ -3934,6 +3935,710 @@ BANK.append(Q(
         "צילומי לוויין)."
     ),
     followups="מהי SAHI ומתי משתמשים בה?"
+))
+
+
+# ==========================================================================
+# Chapter 12: Project-specific Q&A (18 questions)
+# Drawn from the actual PROJECT_GUIDE / DECISION_THRESHOLDS files of the
+# operator's 4 CV projects: Turkey Footfall, RoadGuard, Real-Time Tracking
+# (YOLO26), and Beirut Street View.
+# ==========================================================================
+
+BANK.append(Q(
+    qid="CV-PR-001",
+    chapter=CHAPTERS[11],
+    title="בחירת YOLOv8s על פני מודלים גדולים יותר",
+    difficulty="בינוני",
+    prompt="בפרויקט ה-footfall הריצו את המודל על e2-micro של GCP עם 1 GB RAM ו-2 vCPU משותפים. למה YOLOv8s נבחר ולא YOLOv8m או L?",
+    options=[
+        "YOLOv8s עם 11M פרמטרים נכנס בזיכרון של 1 GB ומשאיר מקום ל-4 זרמי HLS ו-OSNet, בזמן ש-YOLOv8m או L היו מוציאים את התהליך ב-OOM או דוחקים את המערכת ל-swap.",
+        "YOLOv8m ו-L לא תומכים בהסקה ב-CPU.",
+        "YOLOv8s יותר מדויק.",
+        "אין הבדל אמיתי בין הגדלים.",
+    ],
+    correct=0,
+    answer=(
+        "בהחלטת ארכיטקטורה ל-edge/cloud דל-משאבים, הקריטריונים הם:\n\n"
+        "1. **Memory footprint**: YOLOv8s ≈ 11M params ≈ 50MB משקולות, מודל "
+        "בזיכרון בזמן ריצה ≈ 300MB. נכנס ב-1GB RAM יחד עם HLS buffers, OSNet "
+        "onnx (5MB) ו-Python runtime.\n"
+        "2. **CPU throughput**: YOLOv8s על e2-micro ב-imgsz=640 → ~0.5-1.5 FPS. "
+        "זה מספיק כי דגימה רק כל 40 שניות (לא real-time).\n"
+        "3. **Trade-off**: mAP נמוך יותר (v8s COCO ≈ 44.9 vs v8m ≈ 50.2), אבל "
+        "לאיתור אדם/רכב ברחוב זה מספיק — הבדל של 5 mAP לא מורגש ב-classes גסים.\n\n"
+        "**הדגימה שלא נבחרה**: YOLOv8m היה מוציא את התהליך ב-OOM או דוחק swap "
+        "→ סבב של 40s עולה ל-90s+, מפספס את חלון הדגימה."
+    ),
+    project="Turkey Footfall",
+    gotchas="ב-cloud-free עדיף מודל קטן שעובד יציב על פני מודל גדול ש-crashes כל כמה שעות.",
+    followups="מה היה הגודל של מודל המתאים ל-Jetson Nano לעומת e2-micro?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-002",
+    chapter=CHAPTERS[11],
+    title="פורמט משקלים — .pt מול .onnx מול OpenVINO IR",
+    difficulty="בינוני",
+    prompt="בפרויקט ה-tracking (YOLO26) טוענים שהמנוע מעדיף את IR של OpenVINO אם הוא נמצא ליד הקובץ .pt. מה ההבדל המעשי ולמה לטרוח להמיר?",
+    options=[
+        ".pt הוא PyTorch native, .onnx הוא פורמט ניטראלי שעובד בכל framework, ו-OpenVINO IR הוא מבנה שאופטם ספציפית ל-CPU של Intel — מהיר פי 1.8 ב-CPU מדגם UHD 620 לעומת .pt.",
+        "רק שמות קבצים שונים — התוצאה זהה.",
+        "OpenVINO IR תומך רק ב-nVidia GPU.",
+        ".onnx אינו תקף לפרודקשן.",
+    ],
+    correct=0,
+    answer=(
+        "שלושה פורמטים, שלוש מטרות:\n\n"
+        "| פורמט | מי טוען | למה |\n"
+        "|---|---|---|\n"
+        "| `.pt` | PyTorch | פיתוח, אימון, ניסוי מהיר |\n"
+        "| `.onnx` | כל framework (ORT, TensorRT, OpenVINO) | פורט בין runtimes |\n"
+        "| `.xml` + `.bin` (OpenVINO IR) | OpenVINO runtime | אופטם ל-Intel CPU/iGPU |\n\n"
+        "**למה המעבר מ-.pt ל-OpenVINO IR מזרז**:\n"
+        "- **Fusion**: Conv + BN + ReLU ממוזגים לאופרטור אחד.\n"
+        "- **Quantization-aware reshaping**: layout מותאם ל-AVX/SSE.\n"
+        "- **Graph pruning**: אופרטורים שאינם נצרכים ב-inference (טיפול בגרדיאנטים) יורדים.\n\n"
+        "**המדידה מהפרויקט**: פי 1.8 על מעבד Intel UHD 620 (מחשב נייד ממוצע). "
+        "היופי בהמרה: אם ה-IR חסר, המנוע נופל אוטומטית ל-.pt (graceful fallback)."
+    ),
+    project="Real-Time Tracking",
+    followups="מה היתרון של TensorRT על פני OpenVINO על GPU של nVidia?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-003",
+    chapter=CHAPTERS[11],
+    title="איך עובד מנגנון OCR של לוחיות רישוי",
+    difficulty="מתקדם",
+    prompt="בשכבת ה-Plates עובדים עם fast-plate-ocr cct_s_v2. כיצד בנוי הצינור מזיהוי הלוחית ועד לטקסט הסופי?",
+    options=[
+        "שלב ראשון: detector yolov11-S מאתר את המלבן של הלוחית בפריים. שלב שני: קרוע הלוחית מוזן ל-OCR שהוא רשת קונבולוציה קטנה + classifier לכל מיקום תו (6-8 תווים), עם מטמון לכל track כדי שלא יפעילו OCR פעמיים על אותו track באותו פריים.",
+        "המודל מזהה ישירות את הטקסט מהפריים המלא בלי שלב detection.",
+        "שולחים את הפריים ל-API חיצוני של Google Cloud Vision.",
+        "OCR לא פועל כלל — רק detection של הלוחית.",
+    ],
+    correct=0,
+    answer=(
+        "ארכיטקטורת **two-stage LPR** היא סטנדרט בתעשייה:\n\n"
+        "**שלב 1 — Detection**: `yolov11-S` מאומן על dataset של לוחיות. קלט: "
+        "פריים מלא 1920×1080. פלט: תיבה (x1,y1,x2,y2) של הלוחית + ציון ביטחון.\n\n"
+        "**שלב 2 — OCR**: `fast-plate-ocr cct_s_v2` הוא מודל CNN קטן (~2M params) "
+        "שמקבל את הלוחית המוקרעת (מנורמלת ל-140×48 פיקסלים) ומפיק רצף תווים. "
+        "המודל משתמש ב-CTC loss או classifier לכל מיקום (8 מקומות × 36 תווים).\n\n"
+        "**אופטימיזציות מהפרויקט**:\n"
+        "- **מטמון לכל track**: OCR יקר (~15ms). אחרי שמזוהה לוחית לtrack X, "
+        "שומרים אותה ומפעילים שוב רק אחרי N פריימים.\n"
+        "- **אינטגרציה רב-פריימית**: מצביעים על 5 פריימים ובוחרים את הקריאה "
+        "שהתקבלה הכי הרבה פעמים (majority vote).\n"
+        "- **Grammar gating לכל מדינה**: לוחית ישראלית = `12-345-67` (8 תווים, "
+        "רק ספרות), IL חסום אם הקריאה מכילה אותיות."
+    ),
+    project="Real-Time Tracking",
+    gotchas="OCR מוגבל על lighting קשה ולילה — כאן נכנס פרופיל CLAHE שמופעל בפרויקט ברגע שהבהירות הממוצעת יורדת מתחת ל-65.",
+    followups="למה CTC loss מתאים ל-OCR ולא cross-entropy רגילה?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-004",
+    chapter=CHAPTERS[11],
+    title="חילוץ מהירות של רכב מווידיאו בלי כיול מצלמה",
+    difficulty="מתקדם",
+    prompt="בשכבת Paths של פרויקט ה-footfall רוצים להציג קמ\"ש של רכב. אין לכם כיול מצלמה (homography). איך מחושבת המהירות?",
+    options=[
+        "מהירות בפיקסלים לשנייה, מוכפלת בסקאלת m/px שמחושבת ע\"פ אורך פיזי ידוע של הרכב (למשל 4.5m לרכב, 12m לאוטובוס) חלקי ממוצע הextent של ה-bbox בפיקסלים, כפול 3.6 להמרה ל-kmh.",
+        "בלי כיול אי אפשר לחשב מהירות.",
+        "לוקחים את הציון של YOLO כמדד מהירות.",
+        "מזיזים את כל התמונה ומודדים את ההזזה.",
+    ],
+    correct=0,
+    answer=(
+        "**הנוסחה המלאה** (מהקוד):\n"
+        "```python\n"
+        "real_len = VEHICLE_LENGTH_M.get(cls)    # 4.5 לרכב, 12 לאוטובוס\n"
+        "exts = [max(w, h) for b in boxes]       # אורך האלכסון הגדול בפיקסלים\n"
+        "m_per_px = real_len / mean(exts)         # קנה מידה ברמת הvisible object\n"
+        "speed_px_s = distance(centroid_t, centroid_t-1) / dt\n"
+        "kmh = speed_px_s * m_per_px * 3.6\n"
+        "```\n\n"
+        "**הסברים**:\n"
+        "- **אורכי רכב ידועים**: רכב פרטי ממוצע ~4.5m, אוטובוס ~12m, משאית ~10m. "
+        "אלה ממוצעים כלל-עולמיים.\n"
+        "- **extent בפיקסלים**: `max(w,h)` לא `diag` — דואג שהרכב יהיה מקביל למצלמה.\n"
+        "- **m_per_px דינמי**: מתעדכן לכל track, כי רכב רחוק יהיה קטן בפיקסלים.\n\n"
+        "**דיוק**: השיטה מניחה שהרכב נוסע מקביל למישור התמונה. בפועל יש שגיאה "
+        "של ±30-50% בגלל זווית. מוצגים קמ\"ש רק כשיש מסה סטטיסטית (≥5 דגימות "
+        "ו-≥10% מהסבבים).\n\n"
+        "**חלופה שלא דורשת גודל פיזי**: blps — body-lengths per second. "
+        "`blps = px_per_s / diag_of_bbox`. לא דורש אורך בעולם, כי כל אובייקט "
+        "מנורמל לגודל שלו. מאפשר השוואה בין הולך-רגל קרוב לאופנוע רחוק."
+    ),
+    project="Turkey Footfall",
+    gotchas="בלי כיול אמיתי (homography), השיטה לא מתאימה לאכיפת מהירות — רק להמחשה. דרישת אכיפה: כיול 4 נקודות עם מרחקים ידועים בקרקע."
+))
+
+BANK.append(Q(
+    qid="CV-PR-005",
+    chapter=CHAPTERS[11],
+    title="למה top-down pose על crop ולא על פריים מלא",
+    difficulty="מתקדם",
+    prompt="בפרויקט ה-footfall רצים pose estimation רק על crops של אנשים, לא על הפריים המלא. למה?",
+    options=[
+        "אדם ברחוב תופס 30-120 פיקסלים בפריים של 1920×1080. pose model ב-imgsz=640 מקבל אדם של ~15px בפועל ולא מוצא מפרקים כלל. קודם detection + crop + resize ל-256px ואז pose נותן אדם של 150-200px שעליו המודל דיוק אמין.",
+        "המודל לא תומך בפריים מלא.",
+        "זה רק כדי לחסוך memory.",
+        "PyTorch לא יכול להריץ שני מודלים במקביל.",
+    ],
+    correct=0,
+    answer=(
+        "הבעיה נקראת **scale mismatch** בין המודל לעצם:\n\n"
+        "**המודל** (YOLOv8n-pose) מאומן על COCO-pose עם אנשים שתופסים חלק גדול "
+        "מהפריים. הוא מזהה אמין מפרקים של אדם שתופס >=200 פיקסלים.\n\n"
+        "**הקלט בפועל**: פריים של מצלמת רחוב, 1920×1080. אדם ברחוב: 30-120 "
+        "פיקסלים. אם נריץ pose על פריים שלם ב-imgsz=640, הוא מבצע resize "
+        "1920→640 → פקטור 3× → האדם נעשה של 10-40 פיקסלים במודל. שום מפרק "
+        "לא מזוהה.\n\n"
+        "**הפתרון — top-down pipeline**:\n"
+        "1. Detection על פריים מלא: מזהה תיבות של אנשים.\n"
+        "2. לכל תיבה: crop עם 25% padding מסביב.\n"
+        "3. resize ה-crop ל-imgsz=256.\n"
+        "4. הרצת pose model על ה-crop → האדם תופס ~200px במרחב המודל.\n"
+        "5. תרגום הקואורדינטות בחזרה למרחב הפריים (offset ה-crop).\n\n"
+        "**תנאי כניסה**: `KPS_MIN_BOX_H = 96px` — אדם קטן מזה לא נשלח ל-pose "
+        "(בכל מקרה לא יתקבל שלד אמין). למי שרחוק מדי מציגים הודעה "
+        "\"skeletons on 3 of 12 people, rest too far\".\n\n"
+        "**Trade-off**: top-down יותר מדויק אבל יקר יותר (forward pass לכל אדם). "
+        "bottom-up (כמו OpenPose) זולים יותר אבל פחות מדויקים על צפיפות."
+    ),
+    project="Turkey Footfall",
+    followups="איך top-down פועל כששני אנשים חופפים מאוד — האם crop אחד תופס את שניהם?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-006",
+    chapter=CHAPTERS[11],
+    title="מפת חום של פעילות בגריד 48×27 — למה decay ולמה הגדלים האלה",
+    difficulty="מתקדם",
+    prompt="מפת החום בפרויקט מיוצגת ע\"פ גריד 48×27 עם decay של half-life 180 שניות. למה לא לשמור סוכם מצטבר של כל הפעילות?",
+    options=[
+        "בלי decay המפה מתמלאת לאחר כמה שעות וכל התאים נראים שווים. דעיכה עם חצי-חיים של 180 שניות מבטיחה שהמפה מייצגת פעילות עדכנית — כל 3 דקות הערך חוצה עצמו. הגריד 48×27 תואם aspect ratio 16:9 ונותן רזולוציה של ~40×40 פיקסלים לתא על פריים 1920×1080.",
+        "זה רק כדי לחסוך memory — הגריד יכול להיות כל גודל.",
+        "decay נדרש כדי שהמודל לא יזכור.",
+        "48×27 הם ערכים אקראיים.",
+    ],
+    correct=0,
+    answer=(
+        "**הנוסחה של exponential decay**:\n"
+        "```\n"
+        "decay_factor = 2^(-dt / half_life)\n"
+        "cell[r, c] = cell[r, c] * decay_factor + new_activity\n"
+        "```\n"
+        "עם half_life=180s: כל 3 דקות הערך חוצה עצמו. אחרי 30 דקות ללא פעילות, "
+        "הערך של תא יורד ל-1/1024 ≈ 0.1% מהערך המקורי.\n\n"
+        "**למה 48×27 spatial dims**:\n"
+        "- **Aspect ratio 16:9**: 48/27 = 1.778 = 16/9 → תואם לfraimes של מצלמות HD.\n"
+        "- **רזולוציית תא**: 1920/48 = 40 פיקסלים, 1080/27 = 40 פיקסלים. תא 40×40 "
+        "בסצנת רחוב = בערך גודל של הולך רגל אחד. לא קטן מדי (רעש), לא גדול מדי "
+        "(איבוד מידע ספציפי).\n"
+        "- **Memory**: 48·27 = 1296 floats = 5KB. טריוויאלי.\n\n"
+        "**Trade-offs**:\n"
+        "- Half-life קצר מדי (30s): המפה תגיב מהר אבל תהיה רועשת — אדם בודד "
+        "שחצה נעלם מיד.\n"
+        "- Half-life ארוך מדי (1h): המפה מציגה היסטוריה רחוקה, לא תגיב "
+        "לשינויים.\n"
+        "- 180s = trade-off טוב לדאשבורד שמתעדכן כל 40 שניות."
+    ),
+    project="Turkey Footfall",
+    followups="מה היה קורה אם היינו משתמשים ב-sliding window של 10 דקות במקום decay?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-007",
+    chapter=CHAPTERS[11],
+    title="איך מזהים אדם שחוזר לזירה (Re-ID)",
+    difficulty="מתקדם",
+    prompt="בפרויקט הfootfall יש feature \"מבקר חוזר\" — מזהה אדם שנראה שוב אחרי שיצא מהפריים. איך זה עובד טכנית?",
+    options=[
+        "OSNet x0_25 (מודל ONNX קטן של ~5MB) מפיק וקטור embedding של 256-512 ממדים עבור כל crop של אדם. הוקטור נשמר ב-SQLite עם מזהה ואישור. כשאדם חדש מזוהה, מחשבים cosine similarity מול הembeddings האחרונות; אם > 0.75, אותו אדם. fallback: histogram HSV כשהמודל לא זמין.",
+        "רק על פי bbox location — אם הוא חוזר לאותו מקום.",
+        "שימוש במספר פריים — אם האדם חזר מוקדם מדי, סימן.",
+        "זיהוי פנים מלא עם מודל face-recognition.",
+    ],
+    correct=0,
+    answer=(
+        "**Re-identification (Re-ID)** היא משימה שונה מ-tracking. tracking עוקב "
+        "אחרי אותו object בין frames רצופים (טווח שניות). Re-ID מזהה שאותו "
+        "object חוזר אחרי שיצא והופיע שוב (טווח דקות עד שעות).\n\n"
+        "**הצינור**:\n"
+        "1. **Detection**: YOLO מזהה אדם → bbox.\n"
+        "2. **Crop + preprocess**: חותכים אדם, resize ל-128×256 (aspect 1:2 = גוף אדם).\n"
+        "3. **Feature extraction**: OSNet x0_25 ONNX (~5MB) → embedding של 256D או 512D.\n"
+        "4. **Comparison**: מחשבים cosine similarity מול כל הembeddings ב-DB.\n"
+        "5. **Matching**: sim > 0.75 → אותו אדם, עדכן timestamp אחרון. אחרת: "
+        "אדם חדש, שמור ב-DB.\n\n"
+        "**OSNet** (Omni-Scale Network) תוכנן ספציפית ל-person Re-ID — לומד "
+        "features שמבדילים אנשים (בגדים, צבע, גודל) ועמיד בפני שינויי תאורה.\n\n"
+        "**Fallback HSV**: אם OSNet ONNX לא זמין (אי-התקנה, fail), המערכת "
+        "עוברת ל-histogram של HSV — פחות מדויק אבל מספיק טוב לצפיפות נמוכה.\n\n"
+        "**TTL ב-SQLite**: embeddings נשמרים 24 שעות. אחרי זה מנוקים — לא "
+        "שומרים היסטוריה לצמיתות (פרטיות + disk)."
+    ),
+    project="Turkey Footfall",
+    gotchas="Re-ID עובד טוב בתוך אותו יום ובתוך אותה מצלמה. לא לתאם בין מצלמות שונות עם הבדלי זווית — צריך cross-camera Re-ID עם אימון מיוחד.",
+    followups="מה ההבדל בין Re-ID ל-Face Recognition?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-008",
+    chapter=CHAPTERS[11],
+    title="חציית קו וירטואלי — מכניקת הזיהוי",
+    difficulty="בינוני",
+    prompt="בשכבת Line crossing המפעיל מצייר קו כחול על המצלמה. איך קובעים שאדם חצה ובאיזה כיוון?",
+    options=[
+        "מחשבים את הסימן של (y - y_line) או cross product למקרה של קו לא-אופקי. חצייה = היפוך של הסימן. לוקחים את foot point של ה-bbox (נקודת אמצע-תחתון) כמייצגת את מיקום האדם.",
+        "סופרים כל bbox שנמצא מעל הקו.",
+        "בודקים אם מרכז ה-bbox נוגע בקו בפיקסל אחד בדיוק.",
+        "מריצים segmentation ובודקים חיתוך pixel-level של הקו.",
+    ],
+    correct=0,
+    answer=(
+        "**הנוסחה** (לקו כללי):\n"
+        "```\n"
+        "line direction: from A to B\n"
+        "signed_dist(p) = (B.x - A.x) * (p.y - A.y) - (B.y - A.y) * (p.x - A.x)\n"
+        "```\n"
+        "פונקציה שמחזירה ערך חיובי/שלילי לפי הצד של הקו.\n\n"
+        "**תהליך לכל track**:\n"
+        "1. בכל פריים: מחשבים foot point (x = (x1+x2)/2, y = y2).\n"
+        "2. מחשבים signed_dist.\n"
+        "3. אם הסימן שונה מהפריים הקודם → חצייה.\n"
+        "4. הכיוון: positive→negative = IN (או 'left'), negative→positive = OUT.\n\n"
+        "**למה foot point ולא מרכז ה-bbox**:\n"
+        "- אדם גבוה עם מרכז bbox מעל הקו — לא באמת חצה (הראש מעל, הרגליים מתחת).\n"
+        "- foot point מייצג את המיקום הפיזי של האדם על הקרקע.\n\n"
+        "**Edge cases שמטפלים בהם**:\n"
+        "- נקודה בדיוק על הקו (y==y_line): נחשבת לצד הקודם (לא הופכת סימן).\n"
+        "- track שנעלם ומופיע שוב: לא סופרים את החזרה כחצייה שניה (נדרשים >=2 פריימים של "
+        "track חיים).\n"
+        "- נפסל כשאין מהירות (standing אנשים שעומדים על הקו)."
+    ),
+    project="Real-Time Tracking",
+    followups="איך להרחיב את זה ל-counting אזורים (לא רק קווים)?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-009",
+    chapter=CHAPTERS[11],
+    title="זיהוי אש ועשן — למה debounce של 2 ticks",
+    difficulty="בינוני",
+    prompt="בשכבת Fire מוגדר FIRE_CONFIRM_TICKS = 2. למה שלא נתריע מיד על זיהוי בודד?",
+    options=[
+        "מודל ה-fire detection מזייף הרבה false positives על רפלקציות של שמש, פנסי רכב בלילה, שלטי ניאון ואור אדום. דרישה של 2 טיקים רצופים (debounce) מפחיתה את שיעור ה-FP ב-90%+ בלי לעכב התראה אמיתית ביותר משנייה.",
+        "המודל לא מזהה אש בפריים בודד.",
+        "חוקי האש דורשים אישור אנושי לפני התראה.",
+        "2 ticks הוא פרמטר אקראי.",
+    ],
+    correct=0,
+    answer=(
+        "**הבעיה**: זיהוי אש במצלמת רחוב הוא עם signal-to-noise גרוע. מודלים של "
+        "fire detection מזייפים בעיקר על:\n"
+        "- רפלקציות של שמש על מתכת (שעונים, שלטים, מכוניות).\n"
+        "- פנסי רכב אדומים בלילה.\n"
+        "- שלטי ניאון אדומים (מסעדות, בתי מרקחת).\n"
+        "- מנורות חירום וסירנות של משטרה.\n\n"
+        "אלה נראים כאש למודל רגיל אבל בפריים הבא בד\"כ הצבע או המיקום "
+        "משתנים. אש אמיתית היא יציבה על פני כמה פריימים.\n\n"
+        "**הפתרון — Temporal debounce**:\n"
+        "```python\n"
+        "if fire_detected:\n"
+        "    consecutive_ticks += 1\n"
+        "    if consecutive_ticks >= FIRE_CONFIRM_TICKS:  # 2\n"
+        "        trigger_alert()\n"
+        "else:\n"
+        "    consecutive_ticks = 0  # reset on gap\n"
+        "```\n\n"
+        "**Trade-off**:\n"
+        "- **FP rate מופחת משמעותית** — רוב הfalse positives הם flicker של פריים בודד.\n"
+        "- **FN (missed real fires) לא משתנה** — אש אמיתית תמיד מופיעה בכמה פריימים.\n"
+        "- **Latency נוספת**: 1 פריים (0.5-1 שנייה) — זניח לאש.\n\n"
+        "**הערה**: אם נדרש FP rate נמוך יותר, מעלים ל-3 ticks או מוסיפים motion "
+        "detection (אש רוקדת, לא סטטית)."
+    ),
+    project="Real-Time Tracking",
+    followups="מתי debounce של 2 ticks לא מתאים? (רמז: חיישן שמגיב במהירות קיצונית)"
+))
+
+BANK.append(Q(
+    qid="CV-PR-010",
+    chapter=CHAPTERS[11],
+    title="loiter ו-parking — polygon-containment עם dwell time",
+    difficulty="בינוני",
+    prompt="בשכבת loiter המפעיל מצייר פוליגון. אירוע מתרחש רק כש-DEFAULT_LOITER_DWELL_S = 30 שניות. איך זה ממומש?",
+    options=[
+        "מחזיקים טבלה לכל track של (entry_time, polygon_id). בכל פריים: אם foot point בתוך הפוליגון, מעדכנים entry_time; אם dt - entry_time > 30s, trigger event; אם היה יציאה, מאפסים. אלגוריתם containment: ray casting (odd-even).",
+        "סופרים סה\"כ זמן באתר השאלות יורד ב-30s.",
+        "עושים cropping של הפוליגון ומריצים model עליו.",
+        "אי אפשר לזהות loiter בלי GPS.",
+    ],
+    correct=0,
+    answer=(
+        "**שני שלבים**:\n\n"
+        "**שלב 1 — Point-in-polygon**: אלגוריתם **ray casting** (או odd-even "
+        "rule): שולחים קרן מהנקודה לאינסוף ימין, סופרים כמה פעמים היא חוצה את "
+        "הגבול. מספר אי-זוגי = בפנים. `shapely.Point(x,y).within(polygon)` או "
+        "`cv2.pointPolygonTest`.\n\n"
+        "**שלב 2 — Dwell timer לכל track**:\n"
+        "```python\n"
+        "for track in active_tracks:\n"
+        "    if point_in_polygon(track.foot_point, zone):\n"
+        "        if track.zone_entry_time is None:\n"
+        "            track.zone_entry_time = now\n"
+        "        elif now - track.zone_entry_time >= DWELL_S:\n"
+        "            if not track.loiter_fired:\n"
+        "                fire_event('loiter', track)\n"
+        "                track.loiter_fired = True\n"
+        "    else:\n"
+        "        track.zone_entry_time = None\n"
+        "        track.loiter_fired = False\n"
+        "```\n\n"
+        "**cooldown**: אם track יוצא ונכנס שוב, המונה מתחיל מחדש. אירוע יורה "
+        "פעם אחת עד שיש יציאה.\n\n"
+        "**מקרים אמיתיים**:\n"
+        "- **Parking**: חניה בפרויקט של YOLO26 — אותו רעיון, אבל הפוליגון הוא "
+        "מקום חניה ספציפי. התראה על חניה לא-חוקית אחרי 15 דקות.\n"
+        "- **Waiting area**: שדה תעופה, סניף בנק — loiter של >5 דקות אולי חשוד.\n"
+        "- **Crowd control**: אירוע ציבורי, >60 דקות באותה נקודה = בלוק.\n\n"
+        "**Trade-offs**:\n"
+        "- **dwell קצר מדי** (5s): רעש מעובר-ידיים שנעמד לבדוק טלפון.\n"
+        "- **dwell ארוך מדי** (5 דקות): מפספס ניסיון גניבה."
+    ),
+    project="Real-Time Tracking",
+    followups="איך להבדיל בין לויטר חשוד ללויטר רגיל (סקרן, אוכל)?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-011",
+    chapter=CHAPTERS[11],
+    title="נפילה — למה 3 tests ולא אחד",
+    difficulty="מתקדם",
+    prompt="בזיהוי נפילה יש שלושה קריטריונים (FALL_ANGLE_DEG=65°, FALL_ASPECT=1.15, FALL_UPRIGHT_MIN_TICKS=3). למה לא רק אחד?",
+    options=[
+        "כל מבחן בודד מזייף: זווית גו גבוהה קיימת גם באדם שמתכופף להרים דבר; aspect רחב קיים גם באדם שוכב לנוח על ספסל; בלי היסטוריית עמידה — ספסל שנראה שוכב מהרגע הראשון יתריע. שלושה קריטריונים ביחד = AND logical שמפחית FP קיצונית.",
+        "שלושה מבחנים הם דרישה רגולטורית.",
+        "המודל בודק רק אחד בכל פעם.",
+        "הפרמטרים הם defaults ומבוטלים בפועל.",
+    ],
+    correct=0,
+    answer=(
+        "**הבעיה**: נפילה היא אירוע נדיר עם התראה קריטית. חיוב על false positive "
+        "גורם לעייפות התראות (alert fatigue) — מפעיל שמתעלם מהתראות אמיתיות.\n\n"
+        "**הקריטריונים והחולשה של כל אחד**:\n\n"
+        "**1. FALL_ANGLE_DEG = 65°**: הזווית של הגו (כתפיים→אגן) מהאנך. אם > 65° "
+        "= אופקי/שוכב.\n"
+        "- **חולשה**: אדם שמתכופף להרים דבר, לקשור נעליים, או יושב על הקרקע — כל "
+        "אלה עם זווית גבוהה, לא נפילה.\n\n"
+        "**2. FALL_ASPECT_W_OVER_H = 1.15**: תיבה רחבה מגבוהה.\n"
+        "- **חולשה**: אדם שוכב על ספסל, מישהו שמצלם בפלאש ונשכב. גם כלבים, "
+        "חתולים, ילדים — all bounding boxes רחבות.\n\n"
+        "**3. FALL_UPRIGHT_MIN_TICKS = 3**: חובה היסטוריה של >=3 פריימים שבהם "
+        "האדם עמד זקוף.\n"
+        "- **חולשה**: בלי זה — ספסל, שלט רחוב, פסל, אדם שכבר נפל לפני שהמודל "
+        "התחיל — כל אלה מתריעים מיד.\n\n"
+        "**הפתרון — AND של שלושה**:\n"
+        "```\n"
+        "fall_detected = (torso_angle > 65°) AND \\\n"
+        "                (bbox_aspect > 1.15) AND \\\n"
+        "                (has_upright_history >= 3)\n"
+        "```\n"
+        "כל מבחן בודד: ~20% FP. שלושה AND: ~1-2% FP. דרישת streak של 2 ticks "
+        "רצופים נוספת מורידה לעוד פחות.\n\n"
+        "**סיכום**: כלל זה ברור ב-ML מעשי: אין מבחן יחיד שהוא גם sensitive וגם "
+        "specific — שילוב של מבחנים פחות-מוחלטים נותן דיוק גבוה."
+    ),
+    project="Real-Time Tracking",
+    gotchas="cooldown של 10s מונע ספירה כפולה — אדם שנפל ונשאר שוכב לא מייצר התראות חוזרות."
+))
+
+BANK.append(Q(
+    qid="CV-PR-012",
+    chapter=CHAPTERS[11],
+    title="מחוות ידיים — 3 סוגים ולמה",
+    difficulty="בסיסי",
+    prompt="מודול gestures מזהה שלוש מחוות: hand_raised, both_hands_up, wave. מה ההבדל המעשי בין שלוש המחוות?",
+    options=[
+        "hand_raised = שורש כף יד אחד מעל הכתף, מזוהה מפריים יחיד (מהיר אך FP גבוה). both_hands_up = שני שורשים מעל שתי כתפיים (דגל של עזרה/הצלה). wave = שורש כף היד עובר את המרפק >= 2 פעמים (זיהוי זמני, דורש >= 3 פריימי pose רצופים).",
+        "שלושתם זהים — רק שמות שונים.",
+        "wave היא המחווה היחידה שנתמכת בפועל.",
+        "hand_raised רק לילדים, both_hands_up לכל הגילאים.",
+    ],
+    correct=0,
+    answer=(
+        "**3 מחוות לפי דרישות דיוק ומהירות תגובה**:\n\n"
+        "**1. hand_raised** — שורש כף יד אחד מעל הכתף באותו פריים.\n"
+        "- Trigger מהיר: פריים יחיד מספיק.\n"
+        "- FP גבוה: אדם שמצביע על חנות, מרים קפה, משחק עם כלב.\n"
+        "- use case: אישור בקבוצה, שאלה בכיתה.\n\n"
+        "**2. both_hands_up** — שתי שורשי כף יד מעל שתי כתפיים.\n"
+        "- Trigger ברור: קשה לטעות באירוע.\n"
+        "- use case: SOS, התראה על סכנה, 'תפסיקו!', הפעלה של emergency button.\n"
+        "- Red flag: במצלמות רחוב זה יכול להצביע על שוד או מצב חירום.\n\n"
+        "**3. wave** — שורש כף היד חוצה את המרפק >= 2 פעמים.\n"
+        "- זמני: דורש מעקב על פני >= 3 פריימים (חלון זמני).\n"
+        "- זיהוי בטוח: תנועת wave אופיינית, לא נפוצה במקרה.\n"
+        "- use case: שלום/להתראות, משיכת תשומת לב.\n\n"
+        "**Trade-off**: hand_raised מזהה מהר אבל יותר FP. wave יותר אמין אבל "
+        "דורש זמן. both_hands_up בתווך — 1 פריים של שני מיקומים שונים."
+    ),
+    project="Real-Time Tracking",
+    followups="איך להרחיב לזיהוי שפת סימנים? (רמז: MediaPipe Hands + sequence model)"
+))
+
+BANK.append(Q(
+    qid="CV-PR-013",
+    chapter=CHAPTERS[11],
+    title="YuNet מול RetinaFace מול MediaPipe לפנים",
+    difficulty="מתקדם",
+    prompt="בשכבת Faces נבחר YuNet של OpenCV (עם FACE_SCORE=0.60). למה ולא RetinaFace או MediaPipe?",
+    options=[
+        "YuNet: ONNX קטן ~300KB, מהיר ב-CPU (~20ms/frame), תמיכה ב-OpenCV native, תוצאות טובות על פנים קטנות (>=16px). RetinaFace: מדויק יותר אבל ~100MB ואיטי ב-CPU. MediaPipe: יעודי בעיקר למובייל וקרוב, לא לרחוק.",
+        "YuNet מזהה פנים בצבעים בלבד.",
+        "אין הבדל אמיתי בין המודלים.",
+        "רק YuNet מורשה לשימוש מסחרי.",
+    ],
+    correct=0,
+    answer=(
+        "**השוואה מעשית לצורכי מצלמת רחוב**:\n\n"
+        "| מודל | גודל | זמן ריצה (CPU) | דיוק | רק פנים קרובות |\n"
+        "|---|---|---|---|---|\n"
+        "| YuNet (OpenCV) | 300KB | 20ms | 0.85 mAP | לא — עד 1920px |\n"
+        "| RetinaFace (R50) | 100MB | 300ms | 0.95 mAP | לא |\n"
+        "| MediaPipe FaceDet | 10MB | 15ms | 0.80 mAP | כן — יעודי ל-selfie distance |\n"
+        "| MTCNN | 2MB | 150ms | 0.82 mAP | לא |\n\n"
+        "**הסיבה לYuNet**:\n"
+        "- **CPU-friendly**: 20ms לפריים על UHD 620, כלל 4 מצלמות ב-~80ms.\n"
+        "- **פנים קטנות**: FACE_RESCUE_SCALE=1.5 מרחיב פריים פי 1.5 ומחזיר פנים "
+        "רחוקות (עד רוחב 1920).\n"
+        "- **Integration**: טעינה ישירה עם `cv2.FaceDetectorYN_create`, אין "
+        "צורך ב-PyTorch runtime.\n"
+        "- **License**: Apache 2.0, ללא מגבלות מסחריות.\n\n"
+        "**סף 0.60**: default של YuNet. מתחתיו = יותר FP (פינות בניינים, עצים), "
+        "מעליו = מפספס פנים חלשות (רחוק, לילה)."
+    ),
+    project="Real-Time Tracking",
+    gotchas="פנים ברחוב לפעמים תופסות 16-24 פיקסלים — מינימום YuNet. למי שרוצה לזהות פנים של עוברי-אורח בודדים, רצוי זום אופטי או 4K."
+))
+
+BANK.append(Q(
+    qid="CV-PR-014",
+    chapter=CHAPTERS[11],
+    title="BurstTracker בהשראת ByteTrack — קריטריון ההפרדה",
+    difficulty="מתקדם",
+    prompt="BurstTracker מחלק זיהויים ל-high-conf (>=0.45) ו-low-conf. איך ההפרדה משפיעה על חיי track?",
+    options=[
+        "high-conf (>=0.45) יכולה לתפוס track חדש או להרחיב קיים, עם רדיוס התאמה של 30% מאלכסון הפריים. low-conf יכולה רק להאריך track קיים (רדיוס 15%), לעולם לא מתחילה track חדש. זה מונע track-ים רועשים מציוני ביטחון נמוכים.",
+        "low-conf נזרקת לגמרי.",
+        "high-conf משמשת רק ל-logging.",
+        "BurstTracker לא מבדיל בין רמות ביטחון.",
+    ],
+    correct=0,
+    answer=(
+        "**הרעיון המרכזי מ-ByteTrack**: במקום לזרוק זיהויים חלשים (conf<0.5), "
+        "משתמשים בהם **חלקית** — רק להארכת track קיים, לא להקמת חדש.\n\n"
+        "**הדיאגרמה**:\n"
+        "```\n"
+        "זיהוי חדש --> conf >= 0.45? \n"
+        "                   |\n"
+        "          YES ←   -+-   → NO\n"
+        "           ↓              ↓\n"
+        "  Start new track    Extend existing track only\n"
+        "  Extend existing    Radius: 15% of diagonal\n"
+        "  Radius: 30%\n"
+        "```\n\n"
+        "**למה זה עובד**:\n"
+        "- אדם שכבר עקבנו אחריו בפריים הקודם עם conf=0.70, והנה הוא עם "
+        "conf=0.35 בגלל occlusion חלקי — עדיין אדם, רק קשה לראות. נמשיך לעקוב.\n"
+        "- זיהוי חדש עם conf=0.35 בפינת הפריים — כנראה FP (צל, דגל). לא נתחיל "
+        "track חדש.\n\n"
+        "**TRACK_MAX_MISSES = 2**: track יכול לשרוד 2 פריימים ללא התאמה, אחרי "
+        "זה נגנז. טוב למצב של occlusion קצר (אדם מאחורי עץ).\n\n"
+        "**TRACK_VEL_SMOOTH = 0.6 (EMA)**: המהירות מוחלקת עם משקל 0.6 — "
+        "מאזן בין תגובה לשינוי (low α) ליציבות (high α).\n\n"
+        "**ByteTrack original paper**: MOT17/20 benchmarks. BurstTracker הוא "
+        "simplified Python-only version ללא Kalman filter."
+    ),
+    project="Real-Time Tracking",
+    gotchas="ByteTrack לא מטפל ב-Re-ID — רק motion. לזיהוי חזרה אחרי יציאה מהפריים צריך OSNet בנפרד."
+))
+
+BANK.append(Q(
+    qid="CV-PR-015",
+    chapter=CHAPTERS[11],
+    title="RoadGuard — למה YOLOv8n ולא מודלים גדולים",
+    difficulty="בינוני",
+    prompt="בפרויקט RoadGuard זיהוי נזקי כביש רץ בדפדפן של הטלפון עם onnxruntime-web. למה YOLOv8n ב-4 מחלקות בלבד (D00, D10, D20, D40)?",
+    options=[
+        "YOLOv8n הוא הכי קטן (~6MB ONNX) ויחיד שרץ real-time ב-CPU בדפדפן. 4 מחלקות בלבד מ-RDD2022 = פחות classes ל-classifier → פחות FP וזמן אימון קצר. detection בטלפון חוסך upload של תמונה הביתה.",
+        "YOLOv8n הוא היחיד שתומך ב-onnxruntime-web.",
+        "YOLOv8n מבוסס על transformer.",
+        "ל-RoadGuard אין הגבלות על גודל המודל.",
+    ],
+    correct=0,
+    answer=(
+        "**ההחלטה חוזרת על עקרון 'scale the model to the deployment'**:\n\n"
+        "**Deployment**: פלאפון אזרח עם דפדפן. onnxruntime-web מריץ ONNX בדפדפן "
+        "באמצעות WebAssembly (WASM) או WebGPU.\n\n"
+        "**Constraints**:\n"
+        "- CPU של פלאפון: ~10% מכוח של מחשב שולחני.\n"
+        "- Download של המודל = חוויה של user: אזרח לא יחכה 30 שניות לטעון 100MB.\n"
+        "- Inference בפלאפון = פרטיות (התמונה לא עוזבת את המכשיר).\n\n"
+        "**המודל**:\n"
+        "- YOLOv8n: 3.2M params, ~6MB ONNX. טעינה מהירה, inference ~200-500ms על "
+        "פלאפון ממוצע.\n"
+        "- 4 classes מ-RDD2022: D00 (סדקים אורכיים), D10 (סדקים רוחביים), D20 "
+        "(alligator), D40 (potholes). 4 classes רלוונטיות לעירייה.\n"
+        "- על פני 100+ classes של COCO: פחות FP, מודל יותר מתמחה.\n\n"
+        "**Trade-off**:\n"
+        "- **YOLOv8s (11M)** — הכפיל דיוק (~mAP +8), אבל שלשה זמן inference "
+        "ו-3× size.\n"
+        "- **Server-side inference** — הכפיל דיוק (v8m), אבל דורש upload של "
+        "תמונה (פרטיות, bandwidth).\n\n"
+        "**הפיתרון הנבחר**: edge detection ב-v8n, classification גסה. הפסדים "
+        "נשלחים לserver (agent layer) שמעריך ברמת priority."
+    ),
+    project="RoadGuard",
+    followups="מה היה קורה אם היינו משתמשים ב-float16 במקום float32 ב-ONNX?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-016",
+    chapter=CHAPTERS[11],
+    title="Beirut — למה CLIP + LogReg ולא fine-tune של CNN",
+    difficulty="מתקדם",
+    prompt="בפרויקט Beirut street-view לזיהוי בניינים פגועים בחרו CLIP + Logistic Regression ולא fine-tune של ResNet. למה?",
+    options=[
+        "CLIP כבר למד features עשירים בעקבות pretraining על 400M תמונות עם טקסט. Logistic Regression על גבי CLIP embeddings: אימון בשניות, לא דורש GPU, לא דורש הרבה דוגמאות חיוביות. fine-tune של ResNet דורש אלפי דוגמאות ו-GPU, וסיכון גדול ל-overfitting על dataset קטן של 43K תמונות עם מעט חיוביות.",
+        "CLIP הוא המודל היחיד שזמין לקוד פתוח.",
+        "ResNet לא יודע לסווג בניינים.",
+        "Logistic Regression תמיד עדיף על CNN.",
+    ],
+    correct=0,
+    answer=(
+        "**הגישה \"pretrained features + simple classifier\"**:\n\n"
+        "**CLIP (OpenAI, 2021)**: אומן על 400M זוגות תמונה-טקסט. לומד features "
+        "סמנטיים עשירים. ההשפעה: 512D embedding לתמונה שמכיל הרבה מאשר רק "
+        "features ויזואליים — גם 'meaning'.\n\n"
+        "**Logistic Regression על גבי embeddings**:\n"
+        "- אימון: שניות על CPU עם sklearn. ללא GPU.\n"
+        "- הון דוגמאות קטן: 50-100 positives + 1000 negatives מספיקות.\n"
+        "- Interpretable: יודעים בדיוק מה המשקלים של כל feature.\n"
+        "- Generalization: pretraining של CLIP כבר למד 'מבנה' של בניינים, "
+        "רהיטים, הריסות — לא צריך ללמד מאפס.\n\n"
+        "**למה לא fine-tune של ResNet**:\n"
+        "- **דוגמאות חיוביות**: בפרויקט Beirut יש ~500 בניינים פגועים מזוהים "
+        "מתוך 43,611 תמונות. fine-tune של ResNet דורש אלפי דוגמאות לכל class.\n"
+        "- **Overfitting risk**: ResNet עם 25M params, 500 דוגמאות — כמעט בטוח "
+        "overfit ולא יתרגם ל-test.\n"
+        "- **Compute**: fine-tune של ResNet-50 על 43K תמונות = שעות על GPU. LogReg = שניות על CPU.\n"
+        "- **Reproducibility**: LogReg דטרמיניסטי, קל לדמות.\n\n"
+        "**תוצאה**: AUC = 0.901, KS = 0.666 על 5-fold GroupKFold CV. לא רע "
+        "למשימה קשה."
+    ),
+    project="Beirut Street View",
+    gotchas="CLIP דורש normalization ספציפי של תמונת קלט (imagenet mean/std שונים). אם מזניחים, התוצאות תוקף לנפילה.",
+    followups="מה היה קורה אם היינו משתמשים ב-DINOv2 embeddings במקום CLIP?"
+))
+
+BANK.append(Q(
+    qid="CV-PR-017",
+    chapter=CHAPTERS[11],
+    title="Beirut — GroupKFold ולמה לא KFold רגיל",
+    difficulty="מתקדם",
+    prompt="ה-CV בפרויקט Beirut הוא 5-fold **GroupKFold** (group by sequence). למה לא KFold רגיל?",
+    options=[
+        "Mapillary sequences הן סדרות של תמונות עוקבות (כל כמה מטרים לאורך הדרך). תמונות מאותה sequence הן כמעט-כפולים ויזואליים. KFold רגיל ישים את התמונה מזמן 10:00 ב-train ואת התמונה מזמן 10:05 מאותו רחוב ב-test — data leakage ו-AUC מנופחת. GroupKFold דואג שכל sequence שלמה תהיה ב-fold אחד.",
+        "GroupKFold רק מהיר יותר.",
+        "KFold לא נתמך ב-sklearn.",
+        "אין הבדל אמיתי.",
+    ],
+    correct=0,
+    answer=(
+        "**הבעיה — Near-duplicate leakage**:\n\n"
+        "Mapillary street-level sequences: מצלמה מותקנת על רכב, מצלמת כל 5-10m "
+        "לאורך הנסיעה. תוצאה: עשרות תמונות מאותה sequence שמראות את אותם "
+        "בניינים מזוויות שונות.\n\n"
+        "**KFold רגיל**:\n"
+        "- מחלק אקראית 43,611 תמונות ל-5 folds.\n"
+        "- תמונה 105 מ-sequence A ב-train, תמונה 106 מ-sequence A ב-test.\n"
+        "- הclassifier 'לומד' את הבניינים של sequence A, ואז 'מנחש' אותם "
+        "ב-test.\n"
+        "- **תוצאה**: AUC מנופחת (אולי 0.95 במקום 0.85 האמיתי). דגל אדום ב-production.\n\n"
+        "**GroupKFold עם group_by=sequence_id**:\n"
+        "- כל sequence שלמה שוהה ב-fold אחד — כל התמונות מ-sequence A ביחד, "
+        "או ב-train או ב-test.\n"
+        "- הclassifier מוערך על sequences שהוא לא ראה.\n"
+        "- **תוצאה**: AUC ריאלית (0.901 בפרויקט), כללה יותר לתמונות חדשות.\n\n"
+        "**Code**:\n"
+        "```python\n"
+        "from sklearn.model_selection import GroupKFold\n"
+        "gkf = GroupKFold(n_splits=5)\n"
+        "for train_idx, test_idx in gkf.split(X, y, groups=sequence_ids):\n"
+        "    ...\n"
+        "```\n\n"
+        "**עקרון כללי**: אם יש structure בנתונים (time, location, user_id), "
+        "השתמשו בחלוקה שמכבדת את המבנה. אחרת — overfitting של המודל על features "
+        "שלא יופיעו ב-production."
+    ),
+    project="Beirut Street View",
+    followups="איזה אופציות CV אחרות מכבדות structure? (TimeSeriesSplit, LeaveOneGroupOut)"
+))
+
+BANK.append(Q(
+    qid="CV-PR-018",
+    chapter=CHAPTERS[11],
+    title="Beirut — panorama cubemap unwrap לפני CLIP",
+    difficulty="מתקדם",
+    prompt="תמונות פנורמיות ב-Mapillary הן equirectangular 360°. לפני העברתן ל-CLIP, הפרויקט עושה cubemap unwrap ל-4 perspective views. למה?",
+    options=[
+        "CLIP אומן על תמונות perspective רגילות (מצלמת smartphone/webcam). equirectangular panorama נראית מעוותת לCLIP — שמיים מתוחים לצדדים, אופק מעוקל. unwrap ל-4 views של 90° כל אחת: מציג את הסצנה כמו שמצלמה רגילה הייתה מצלמת, CLIP מבין מה הוא רואה.",
+        "זה רק להקטנת גודל הקובץ.",
+        "CLIP לא תומך בתמונות מעל 1024x1024.",
+        "unwrap נדרש רק לתצוגה, לא לinference.",
+    ],
+    correct=0,
+    answer=(
+        "**הבעיה — Distribution mismatch**:\n\n"
+        "CLIP (ו-99% ממודלי ויזואליים) אומן על perspective images: תמונות מ-"
+        "מצלמות רגילות עם lens רחב/צר. הסצנה מוקרנת עם projection טבעי — קווים "
+        "ישרים נראים ישרים.\n\n"
+        "**Equirectangular** (פורמט פנורמה 360°): הסצנה כולה 'מפותחת' על מלבן "
+        "של 2:1 aspect ratio:\n"
+        "- **שמיים מתוחים לצדדים**: הנקודה שמעל הראש מתפרשת על כל השורה העליונה.\n"
+        "- **אופק מעוקל**: קו ישר במציאות נעשה עקומה.\n"
+        "- **Distortion extreme בקצוות**: פינות התמונה לא מציגות סצנה אמיתית.\n\n"
+        "**CLIP על equirectangular**: המודל מנסה לפרש, מקבל features רועשים, "
+        "הציון של 'building' או 'damage' לא אמין.\n\n"
+        "**Cubemap unwrap**:\n"
+        "```\n"
+        "         [top]\n"
+        "[left] [front] [right] [back]\n"
+        "        [bottom]\n"
+        "```\n"
+        "- החותכים את הפנורמה ל-6 פאות של cube (או 4 side faces בד\"כ).\n"
+        "- כל פאה היא perspective projection של 90° FOV.\n"
+        "- מזינים כל פאה בנפרד ל-CLIP, ואז ממוצעים את embeddings.\n\n"
+        "**Code approximation**:\n"
+        "```python\n"
+        "from py360convert import e2c  # equirectangular to cubemap\n"
+        "cube = e2c(panorama, face_w=256)\n"
+        "front, right, back, left = cube[:, :, :4]\n"
+        "embeds = [clip.encode(face) for face in [front, right, back, left]]\n"
+        "avg_embed = mean(embeds)\n"
+        "```\n\n"
+        "**תוצאה**: Recall על בניינים פגועים עולה משמעותית. הclassifier מקבל "
+        "features שמייצגים סצנה אמיתית, לא sphere מעוקל."
+    ),
+    project="Beirut Street View",
+    followups="למה לא פיצול ל-6 פאות (כולל top/bottom)? (רמז: בפנורמת רחוב top הוא שמיים bottom הוא רכב עצמו — אין מידע)"
 ))
 
 
