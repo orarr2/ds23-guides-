@@ -845,17 +845,44 @@ __CSS__
   <div class="entry-head"><h2>מדריך תיאורטי לראייה ממוחשבת</h2></div>
   <div class="intro-body">
 
-<p class="intro-toc-note">המדריך מכיל הגדרות, נוסחאות והסברים תיאורטיים של המושגים שנבחנים במבחן. החומר מרוכז ממדריכי DS23 (Deep Learning, Classical ML, AI Models) ומתיעוד הפרויקטים.</p>
+<p class="intro-toc-note">המדריך מכיל הגדרות, נוסחאות והסברים תיאורטיים של המושגים שנבחנים במבחן. החומר מרוכז ממדריכי DS23 (Deep Learning, Classical ML, AI Models).</p>
 
 <div class="intro-section">
-<h3>§1 · פרספטרון ורשת נוירונים</h3>
+<h3>טבלת מדדים ונוסחאות</h3>
+<table class="intro-table">
+<thead><tr><th>מדד</th><th>נוסחה</th><th>טווח</th></tr></thead>
+<tbody>
+<tr><td>Precision</td><td>TP / (TP + FP)</td><td>[0, 1]</td></tr>
+<tr><td>Recall</td><td>TP / (TP + FN)</td><td>[0, 1]</td></tr>
+<tr><td>F1</td><td>2·P·R / (P + R)</td><td>[0, 1]</td></tr>
+<tr><td>Fβ</td><td>(1+β²)·P·R / (β²·P + R)</td><td>[0, 1]</td></tr>
+<tr><td>Specificity</td><td>TN / (TN + FP)</td><td>[0, 1]</td></tr>
+<tr><td>Accuracy</td><td>(TP + TN) / ALL</td><td>[0, 1]</td></tr>
+<tr><td>IoU</td><td>|A ∩ B| / |A ∪ B|</td><td>[0, 1]</td></tr>
+<tr><td>GIoU</td><td>IoU − |C − A ∪ B| / |C|</td><td>[-1, 1]</td></tr>
+<tr><td>mAP</td><td>(1/N)·Σ AP_class</td><td>[0, 1]</td></tr>
+<tr><td>AP</td><td>∫₀¹ p(r) dr</td><td>[0, 1]</td></tr>
+<tr><td>MOTA</td><td>1 − (FN + FP + IDSW) / GT</td><td>(-∞, 1]</td></tr>
+<tr><td>MOTP</td><td>Mean IoU of matches</td><td>[0, 1]</td></tr>
+<tr><td>HOTA</td><td>√(DetA · AssA)</td><td>[0, 1]</td></tr>
+<tr><td>Cosine Sim</td><td>(a·b) / (‖a‖·‖b‖)</td><td>[-1, 1]</td></tr>
+<tr><td>Cross Entropy</td><td>−Σ y · log(ŷ)</td><td>[0, ∞)</td></tr>
+<tr><td>Focal Loss</td><td>−(1−p)^γ · log(p)</td><td>[0, ∞)</td></tr>
+<tr><td>Output size (conv)</td><td>floor((in + 2P − K) / S) + 1</td><td>integer</td></tr>
+<tr><td>Receptive Field</td><td>RF_prev + (K−1)·Π(strides)</td><td>integer</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>פרספטרון ורשת נוירונים</h3>
 <p><b>פרספטרון</b> הוא יחידה בסיסית בלמידה העמוקה. מקבל וקטור קלט x, משקולות w, בייאס b, ומחזיר z = w·x + b. הפלט עובר דרך פונקציית אקטיבציה לא-לינארית.</p>
 <p><b>שכבה פשוטה אחת</b> של פרספטרונים מסוגלת לפתור בעיות לינארית-נפרדות בלבד. בעיית XOR (הוכחת Minsky ו-Papert, 1969) הדגימה שפרספטרון יחיד לא יכול לפתור פונקציות לא-לינאריות, מה שעצר את המחקר עד גילוי של <b>backpropagation</b> (Rumelhart, Hinton, Williams, 1986).</p>
 <p><b>פרספטרון רב-שכבתי (MLP)</b> כולל שכבת קלט, שכבה/ות נסתרת/ות, ושכבת פלט. בין כל שתי שכבות עוברים weights + bias + activation. MLP עם שכבה נסתרת אחת ומספיק נוירונים הוא <b>universal approximator</b>: יכול לקרב כל פונקציה רציפה.</p>
 </div>
 
 <div class="intro-section">
-<h3>§2 · פונקציות אקטיבציה</h3>
+<h3>פונקציות אקטיבציה</h3>
 <table class="intro-table">
 <thead><tr><th>פונקציה</th><th>נוסחה</th><th>טווח</th><th>שימוש עיקרי</th></tr></thead>
 <tbody>
@@ -875,7 +902,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§3 · יסודות CNN - קונבולוציה, פילטרים, מבנה</h3>
+<h3>יסודות CNN - קונבולוציה, פילטרים, מבנה</h3>
 <p><b>Kernel / Filter</b> - מטריצה קטנה של משקלים (בד"כ 3×3, 5×5, או 7×7) שמחליקה על הקלט ומחשבת מכפלה אלמנטית בכל מיקום. כל kernel מזהה דפוס מקומי אחד (קצה אנכי, קצה אופקי, גוון ורוד, וכו').</p>
 <p><b>Channels</b> - תמונת RGB היא קלט בגודל [3 × H × W]. שכבת conv עם 32 פילטרים מייצרת feature map בגודל [32 × H' × W']. כל אחד מ-32 הערוצים הוא "מפת תגובה" של פילטר אחד על התמונה.</p>
 <p><b>Stride</b> - צעד ההזזה של הפילטר. stride=1 = מזיז פיקסל אחד בכל צעד, stride=2 = מדלג על פיקסל וחוצה את רזולוציית הפלט.</p>
@@ -889,7 +916,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§4 · Normalization ו-Regularization</h3>
+<h3>Normalization ו-Regularization</h3>
 <p><b>Batch Normalization (BN)</b> - מנרמל את הפלט של כל שכבה על פני ה-batch. <code dir="ltr">y = γ·(x − μ_batch)/σ_batch + β</code>. γ ו-β נלמדים. יתרונות: אימון מהיר יותר, סיבוכיות פחותה לinitialization, רגולריזציה קלה. חיסרון: תלוי ב-batch size (batch=1 לא עובד).</p>
 <p><b>Layer Normalization (LN)</b> - מנרמל על פני ערוצי הפיצ'רים של כל דגימה בנפרד. לא תלוי ב-batch size. ברירת המחדל ב-Transformers.</p>
 <p><b>Group Normalization (GN)</b> - מנרמל קבוצות ערוצים. פתרון ל-batch קטן (batch=2 בdetection עם תמונות גדולות).</p>
@@ -901,7 +928,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§5 · אימון - Backprop, Gradient Descent, Optimizers</h3>
+<h3>אימון - Backprop, Gradient Descent, Optimizers</h3>
 <p><b>Backpropagation</b> - אלגוריתם לחישוב גרדיאנטים של loss ביחס לכל משקל ברשת, באמצעות chain rule. עובר forward pass לחישוב הloss, אחר כך backward pass שמעביר את הגרדיאנט מהשכבה האחרונה לראשונה. הלב של אימון רשתות נוירונים.</p>
 <p><b>Gradient Descent (GD)</b> - עדכון המשקלים בכיוון הפוך לגרדיאנט: <code dir="ltr">w ← w − η·∇L</code>. η = learning rate.</p>
 <p><b>Batch GD</b> - משתמש בכל dataset לחישוב גרדיאנט אחד. מדויק אבל איטי וצורך זיכרון.</p>
@@ -934,7 +961,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§6 · פונקציות Loss</h3>
+<h3>פונקציות Loss</h3>
 <p><b>Cross Entropy (CE)</b> - למשימות classification. <code dir="ltr">CE = −Σ y_true · log(y_pred)</code>. בשילוב עם Softmax, גרדיאנט פשוט: y_pred − y_true.</p>
 <p><b>Binary Cross Entropy (BCE)</b> - למשימות classification בינארי או multi-label. <code dir="ltr">BCE = −(y·log(p) + (1−y)·log(1−p))</code>.</p>
 <p><b>Focal Loss (2017, RetinaNet)</b> - CE עם משקל שמוריד את contribution של דגימות קלות: <code dir="ltr">FL = −(1−p)^γ · log(p)</code>. γ=2 בדרך כלל. פתרון ל-class imbalance קיצוני (רקע vs אובייקט בdetection).</p>
@@ -953,7 +980,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§7 · מדדי Classification - Confusion Matrix ועקומות</h3>
+<h3>מדדי Classification - Confusion Matrix ועקומות</h3>
 <p><b>Confusion Matrix</b> - טבלת 2×2 (לבינארי) או N×N (למולטיקלאס) שמציגה תחזיות מול אמת.</p>
 <table class="intro-table">
 <thead><tr><th></th><th>חזוי חיובי</th><th>חזוי שלילי</th></tr></thead>
@@ -977,7 +1004,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§8 · מדדי Detection - IoU ו-mAP</h3>
+<h3>מדדי Detection - IoU ו-mAP</h3>
 <p><b>IoU (Intersection over Union) / Jaccard Index</b> - <code dir="ltr">IoU = |A ∩ B| / |A ∪ B|</code>. מדד לקרבה בין תיבה חזויה לתיבת אמת. 0 = אין חפיפה, 1 = חפיפה מושלמת. סף מקובל: 0.5.</p>
 <p><b>Ground Truth (GT)</b> - התיבה האמיתית, תויגה ידנית.</p>
 <p><b>Prediction</b> - התיבה שהמודל חזה.</p>
@@ -1007,7 +1034,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§9 · ארכיטקטורות ל-Object Detection</h3>
+<h3>ארכיטקטורות ל-Object Detection</h3>
 <p><b>Two-stage detectors (R-CNN family)</b>:
 <ul>
 <li><b>R-CNN (2014)</b>: Selective Search מוציא ~2000 region proposals, CNN מריץ על כל אחת. איטי (40 שניות לתמונה).</li>
@@ -1033,7 +1060,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§10 · YOLO - משפחה מלאה</h3>
+<h3>YOLO - משפחה מלאה</h3>
 <table class="intro-table">
 <thead><tr><th>גרסה</th><th>שנה</th><th>Backbone</th><th>Anchor</th><th>NMS</th><th>חידוש עיקרי</th></tr></thead>
 <tbody>
@@ -1059,7 +1086,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§11 · ארכיטקטורות CNN היסטוריות</h3>
+<h3>ארכיטקטורות CNN היסטוריות</h3>
 <p><b>LeNet-5 (1998, LeCun)</b> - CNN ראשון. MNIST. 5 שכבות.</p>
 <p><b>AlexNet (2012, Krizhevsky)</b> - ניצח ImageNet בהפרש של 10%. 8 שכבות, ReLU, Dropout, GPU. הולדת עידן ה-deep learning.</p>
 <p><b>VGG-16/19 (2014, Simonyan)</b> - פשטות קיצונית: רק שכבות של 3×3 conv ו-2×2 max pool. 138M פרמטרים. אלגנטי אך כבד.</p>
@@ -1072,7 +1099,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§12 · Segmentation</h3>
+<h3>Segmentation</h3>
 <p><b>Semantic Segmentation</b> - label לכל פיקסל, ללא הפרדה בין אובייקטים באותו class (כל האנשים = class "person").</p>
 <p><b>Instance Segmentation</b> - מפריד גם בין אובייקטים באותו class (אדם #1, אדם #2, וכו').</p>
 <p><b>Panoptic Segmentation</b> - משלב semantic (stuff: שמיים, דשא) + instance (things: אנשים, רכבים).</p>
@@ -1084,7 +1111,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§13 · Tracking</h3>
+<h3>Tracking</h3>
 <p><b>Multi-Object Tracking (MOT)</b> - מעקב אחרי כמה אובייקטים בו-זמנית על פני פריימים. בעיות עיקריות: association (מי הוא מי בין פריימים), occlusion (הסתרה זמנית), new/exit tracks.</p>
 <p><b>Tracking-by-Detection</b> - הפרדיגמה המקובלת: מזהה עצמאי לכל פריים, ואז tracker שמקשר detections עוקבות.</p>
 <p><b>Kalman Filter</b> - מסנן סטטיסטי שמעריך מצב של system על פני זמן עם מדידות רועשות. שני שלבים בכל פריים:
@@ -1110,7 +1137,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§14 · Pose Estimation</h3>
+<h3>Pose Estimation</h3>
 <p><b>Pose Estimation</b> - זיהוי מפרקי גוף (keypoints). סטנדרט COCO: 17 keypoints (אף, 2 עיניים, 2 אוזניים, 2 כתפיים, 2 מרפקים, 2 שורשי כף יד, 2 אגנים, 2 ברכיים, 2 קרסוליים).</p>
 <p><b>Top-down</b> - שלב 1: detection של תיבות אנשים. שלב 2: pose על כל תיבה בנפרד. יתרון: pose model רואה אדם בגודל מלא → מדויק. חיסרון: יקר (forward pass לכל אדם).</p>
 <p><b>Bottom-up</b> - שלב 1: מוצא את כל הkeypoints בתמונה. שלב 2: קיבוץ לאנשים. יתרון: קצב תלוי ברזולוציה, לא במספר אנשים. חיסרון: פחות מדויק, בעיות קיבוץ.</p>
@@ -1121,7 +1148,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§15 · Face Detection, Recognition, ו-LPR</h3>
+<h3>Face Detection, Recognition, ו-LPR</h3>
 <p><b>Face Detection</b> - מציאת תיבות של פנים בתמונה.</p>
 <ul>
 <li><b>Viola-Jones (2001)</b>: Haar cascades. קלאסי, עדיין עובד על CPU.</li>
@@ -1148,7 +1175,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§16 · CLIP, Vision Transformers, Embeddings</h3>
+<h3>CLIP, Vision Transformers, Embeddings</h3>
 <p><b>CLIP (Contrastive Language-Image Pre-training, 2021, OpenAI)</b> - אומן על 400M זוגות תמונה-טקסט מהאינטרנט. שני encoders: אחד לתמונה (ViT או ResNet), אחד לטקסט. שניהם מייצרים embedding באותו מרחב 512D.</p>
 <p><b>Contrastive Learning</b> - מטרה: embedding של תמונה קרוב לembedding של הטקסט שמתאר אותה, ורחוק מטקסטים אחרים. loss: InfoNCE.</p>
 <p><b>Zero-shot Classification</b> - בלי אימון על classes חדשים: "a photo of a cat", "a photo of a dog", ... לוקחים את הembedding של הטקסט, משווים לembedding של התמונה, classifying לפי הקרוב ביותר.</p>
@@ -1171,7 +1198,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§17 · Production ו-Real-Time Inference</h3>
+<h3>Production ו-Real-Time Inference</h3>
 <p><b>ONNX (Open Neural Network Exchange)</b> - פורמט ניטראלי למודלים בין frameworks. מאפשר אימון ב-PyTorch והרצה עם ONNX Runtime ב-C++/JS/Python.</p>
 <p><b>ONNX Runtime (ORT)</b> - מנוע inference אופטם. EP (Execution Providers): CPU, CUDA, OpenVINO, TensorRT, CoreML, DirectML.</p>
 <p><b>OpenVINO (Intel)</b> - toolkit ל-inference אופטם על CPU ו-iGPU של Intel. המרה .pt/.onnx → IR (.xml + .bin). מהיר פי 1.5-2.5 לעומת ORT רגיל על CPU.</p>
@@ -1196,7 +1223,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§18 · Data Augmentation ל-CV</h3>
+<h3>Data Augmentation ל-CV</h3>
 <p><b>Geometric augmentation</b>: horizontal flip, rotate (±15°), scale, crop, translate, perspective warp.</p>
 <p><b>Color augmentation (HSV)</b>: שינוי Hue, Saturation, Value. ב-YOLO: hsv_h=0.015, hsv_s=0.7, hsv_v=0.4 בdefaults.</p>
 <p><b>Mosaic Augmentation (YOLOv4+)</b> - 4 תמונות שונות מחוברות לאחת, כל אובייקטי GT עוברים טרנספורמציה לפי המיקום החדש. מלמד את המודל על contexts שונים וגודלים שונים של אותם objects.</p>
@@ -1208,7 +1235,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§19 · Transfer Learning ו-Domain Shift</h3>
+<h3>Transfer Learning ו-Domain Shift</h3>
 <p><b>Transfer Learning</b> - שימוש במודל שאומן על dataset גדול (ImageNet, COCO) כבסיס לdataset קטן של משימה חדשה.</p>
 <p><b>Feature Extraction</b> - הקפאת כל השכבות למעט הHead האחרון, אימון head בלבד. מהיר מאוד, מתאים לdataset קטן ודומה.</p>
 <p><b>Fine-tuning</b> - הקפאת רק השכבות הראשונות, אימון השכבות העמוקות. מאפשר התאמה לdomain חדש.</p>
@@ -1219,7 +1246,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§20 · Cross-Validation ו-Split Strategies</h3>
+<h3>Cross-Validation ו-Split Strategies</h3>
 <p><b>Train/Val/Test Split</b> - חלוקה קלאסית: 70/15/15 או 80/10/10. Val ל-hyperparameter tuning, Test לcheck סופי.</p>
 <p><b>K-Fold CV</b> - חלוקה ל-K (בד"כ 5 או 10) folds. אימון על K-1, בדיקה על 1, סיבוב K פעמים. התוצאה: ממוצע.</p>
 <p><b>Stratified KFold</b> - שומר על פרופורציה של classes בכל fold. חיוני ב-imbalanced.</p>
@@ -1229,71 +1256,6 @@ __CSS__
 <p><b>Data Leakage</b> - מידע מ-test דולף ל-train. גורם ל-overestimate של ביצועים. דוגמאות: פריימים עוקבים באימון ובדיקה, נרמול על dataset שלם לפני split.</p>
 </div>
 
-<div class="intro-section">
-<h3>§21 · הפרויקטים הפרטיים - ארכיטקטורה טכנית</h3>
-<p><b>Turkey Footfall (Real-time YOLOv8 של crowd detection)</b>:
-<ul>
-<li><b>Stack</b>: Python · GCP e2-micro (1GB RAM, 2vCPU shared) · Firestore · GitHub Actions · Firebase Storage.</li>
-<li><b>Pipeline</b>: 4 זרמי HLS (YouTube/skyline/IBB) → YOLOv8s → OSNet x0_25 Re-ID → dedup → Firestore onSnapshot → dashboard.</li>
-<li><b>מודל</b>: YOLOv8s (11M params), בסיסי כי זה מה שנכנס ב-1GB RAM.</li>
-<li><b>Re-ID</b>: OSNet x0_25 ONNX (~5MB), embedding 256D, cosine sim > 0.75 = אותו אדם. Fallback: HSV histogram.</li>
-<li><b>מהירות רכב ללא כיול</b>: VEHICLE_LENGTH_M / mean(bbox_extent) → m_per_px, ואז × speed_px_s × 3.6 → km/h. שגיאה ±30-50%.</li>
-<li><b>Country fallback</b>: טורקיה → תאילנד → יפן → ארה"ב. אם IBB חסומה מגיאוגרפית, Cloudflare Worker ב-ASN אחר מחזיר את הזרם.</li>
-<li><b>Heat map</b>: 48×27 grid (16:9 aspect), half-life 180s, תא = 40×40px.</li>
-</ul></p>
-<p><b>Real-Time CV Object Tracking (YOLO26)</b>:
-<ul>
-<li><b>Stack</b>: Python · OpenVINO · FastAPI · 10 layer modules.</li>
-<li><b>Model</b>: YOLO26-m (OpenVINO IR, פי 1.8 מהיר מ-.pt על UHD 620).</li>
-<li><b>BurstTracker</b>: Python-only, בהשראת ByteTrack. constant velocity motion, 2-tier confidence (high ≥0.45 פותח track, low רק מאריך).</li>
-<li><b>10 שכבות</b>: paths (מסלולים + km/h), pose (top-down על crops, KPS_MIN_BOX_H=96), gestures (hand_raised/wave/both_hands_up), body (fall/fight/erratic), faces (YuNet, FACE_SCORE=0.60, rescue_scale=1.5), line (signed distance sign flip), loiter (polygon + dwell ≥30s), parking (overlap על spots), plates (yolov11-s + fast-plate-ocr cct_s_v2, country grammar), heat (48×27, half-life 180s).</li>
-<li><b>Fall detection</b>: AND של 3 תנאים - FALL_ANGLE ≥65°, FALL_ASPECT ≥1.15, ≥3 ticks של עמידה קודמת. + debounce של 2 ticks רצופים + cooldown 10s.</li>
-</ul></p>
-<p><b>RoadGuard (road damage triage)</b>:
-<ul>
-<li><b>Stack</b>: onnxruntime-web (בדפדפן של אזרח) · FastAPI · LangGraph · SQLite · ChromaDB.</li>
-<li><b>Model</b>: YOLOv8n (6MB ONNX), 4 classes מ-RDD2022 (D00 longitudinal cracks, D10 transverse, D20 alligator, D40 potholes).</li>
-<li><b>Agent pipeline</b>: supervisor → signal_extractor → profile_builder → rag_retriever → Decision → approval gate / evidence pause.</li>
-<li><b>Verdicts</b>: urgent / standard / human_review / known_image / needs_more_evidence.</li>
-<li><b>Grounding</b>: RAG ב-ChromaDB על municipal repair standards.</li>
-</ul></p>
-<p><b>Beirut Street View (urban scene parsing)</b>:
-<ul>
-<li><b>Stack</b>: Jupyter · CLIP · FAISS · SegFormer · scikit-learn.</li>
-<li><b>Data</b>: 43,611 תמונות Mapillary של ביירות (2014-2024). פנורמות מtest unwrapped ל-4 perspective views של cubemap.</li>
-<li><b>Damage classifier</b>: CLIP ViT-B/32 → 512D embedding → Logistic Regression. 5-fold <b>GroupKFold</b> (group by sequence_id, מונע leakage). AUC 0.901, KS 0.666.</li>
-<li><b>Sanity check (Approach B)</b>: Random Forest על metadata בלבד (lat/lon/altitude/time/density). בדיקה אם CLIP מוסיף signal מעבר למטא.</li>
-<li><b>Greenery</b>: SegFormer-Cityscapes → vegetation_frac + terrain_frac פר-תמונה → city-wide green cover map + pre/post 2020-08-04 blast histograms.</li>
-<li><b>Visual similarity</b>: CLIP embeddings → FAISS IndexFlatIP → "find images like this one" ב-~10ms על 43K.</li>
-</ul></p>
-</div>
-
-<div class="intro-section">
-<h3>§22 · טבלת refrence של מדדים - נוסחאות</h3>
-<table class="intro-table">
-<thead><tr><th>מדד</th><th>נוסחה</th><th>טווח</th></tr></thead>
-<tbody>
-<tr><td>Precision</td><td>TP / (TP + FP)</td><td>[0, 1]</td></tr>
-<tr><td>Recall</td><td>TP / (TP + FN)</td><td>[0, 1]</td></tr>
-<tr><td>F1</td><td>2·P·R / (P + R)</td><td>[0, 1]</td></tr>
-<tr><td>Fβ</td><td>(1+β²)·P·R / (β²·P + R)</td><td>[0, 1]</td></tr>
-<tr><td>Specificity</td><td>TN / (TN + FP)</td><td>[0, 1]</td></tr>
-<tr><td>Accuracy</td><td>(TP + TN) / ALL</td><td>[0, 1]</td></tr>
-<tr><td>IoU</td><td>|A ∩ B| / |A ∪ B|</td><td>[0, 1]</td></tr>
-<tr><td>GIoU</td><td>IoU − |C − A ∪ B| / |C|</td><td>[-1, 1]</td></tr>
-<tr><td>mAP</td><td>(1/N)·Σ AP_class</td><td>[0, 1]</td></tr>
-<tr><td>AP</td><td>∫₀¹ p(r) dr</td><td>[0, 1]</td></tr>
-<tr><td>MOTA</td><td>1 − (FN + FP + IDSW) / GT</td><td>(-∞, 1]</td></tr>
-<tr><td>MOTP</td><td>Mean IoU of matches</td><td>[0, 1]</td></tr>
-<tr><td>HOTA</td><td>√(DetA · AssA)</td><td>[0, 1]</td></tr>
-<tr><td>Cosine Sim</td><td>(a·b) / (‖a‖·‖b‖)</td><td>[-1, 1]</td></tr>
-<tr><td>Cross Entropy</td><td>−Σ y · log(ŷ)</td><td>[0, ∞)</td></tr>
-<tr><td>Focal Loss</td><td>−(1−p)^γ · log(p)</td><td>[0, ∞)</td></tr>
-<tr><td>Output size (conv)</td><td>floor((in + 2P − K) / S) + 1</td><td>integer</td></tr>
-<tr><td>Receptive Field</td><td>RF_prev + (K−1)·Π(strides)</td><td>integer</td></tr>
-</tbody>
-</table>
-</div>
 
   </div>
 </section>
