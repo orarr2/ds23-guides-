@@ -89,8 +89,11 @@ a.guide-card:active { transform: translateY(0); }
 .card-de .card-title { color: #B45309; }
 .card-psycho .card-emoji { background: #DBEAFE; }
 .card-psycho .card-title { color: #0D4D7A; }
+.card-interview .card-emoji { background: #D1FAE5; }
+.card-interview .card-title { color: #0F5C4F; }
 .tag.enrichment { background: #E4F0EE; color: #0F5C4F; font-weight: 700; }
 .tag.exam { background: #DBEAFE; color: #0D4D7A; font-weight: 700; }
+.tag.interview { background: #D1FAE5; color: #065F46; font-weight: 700; }
 
 .card-title { margin: 0; font-size: 19px; font-weight: 700; color: var(--accent); }
 .card-en { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 2px; }
@@ -246,8 +249,8 @@ footer a:hover { text-decoration: underline; }
   <h1>📚 מדריכי DS23</h1>
   <p>אוסף מדריכים אינטראקטיביים למדעי הנתונים, למידת מכונה ובינה מלאכותית</p>
   <div class="stats-line">
-    <span>📖 672 ערכים</span>
-    <span>📐 7 תחומים + העשרה + מבחן הכנה</span>
+    <span>📖 752 ערכים</span>
+    <span>📐 7 תחומים + העשרה + 2 מבחני הכנה</span>
     <span>🔍 חיפוש מובנה</span>
   </div>
 </header>
@@ -271,6 +274,7 @@ footer a:hover { text-decoration: underline; }
       <a href="data%20engineering%20guide%20DS23.html" data-base="data%20engineering%20guide%20DS23.html"><span class="ico">🏗️</span><span>חפש בהנדסת נתונים</span></a>
       <a href="network%20assessment%20training%20DS23.html" data-base="network%20assessment%20training%20DS23.html"><span class="ico">🎯</span><span>אימון לראיון רשתות</span></a>
       <a href="analyst%20psychometric%20guide%20DS23.html" data-base="analyst%20psychometric%20guide%20DS23.html"><span class="ico">📐</span><span>מבחן הכנה - אנליסט</span></a>
+      <a href="cv%20interview%20guide%20DS23.html" data-base="cv%20interview%20guide%20DS23.html"><span class="ico">🎥</span><span>ראיון CV - YOLO ופרויקטים</span></a>
     </div>
     <p class="search-hint">הקש Enter לחיפוש במדריך מתמטיקה, או לחץ על אחד הכפתורים לבחירת מדריך אחר</p>
   </div>
@@ -488,6 +492,33 @@ footer a:hover { text-decoration: underline; }
         <span class="tag exam">מבחן הכנה</span>
         <span class="tag">206 שאלות · 4 תחומים</span>
         <span class="tag">61% קשה / מתקדם</span>
+      </div>
+    </a>
+
+    <a class="guide-card card-interview" href="cv%20interview%20guide%20DS23.html">
+      <span class="card-arrow">←</span>
+      <div class="card-head">
+        <div class="card-emoji">🎥</div>
+        <div>
+          <h2 class="card-title">הכנה לראיון — CV, YOLO ופרויקטים</h2>
+          <div class="card-en">CV Interview Gold Deck — YOLO, Metrics, Projects</div>
+        </div>
+      </div>
+      <p class="card-desc">
+        Gold deck של 80 שאלות ראיון מוקפדות לתפקידי Computer Vision Engineer / Analyst,
+        בשמונה פרקים: ארכיטקטורת YOLO והתפתחות (v1 → YOLO26), מדדי detection (IoU, NMS, mAP,
+        MOTA, HOTA), אימון וfinetuning ואוגמנטציה (transfer learning, mosaic, class imbalance),
+        real-time inference (ONNX, OpenVINO, TensorRT, quantization), tracking ו-Re-ID
+        (SORT, DeepSORT, ByteTrack, OSNet), מצלמות רחוב והזרמה חיה (HLS, sampling,
+        night scenes, host breaker), segmentation/pose/LPR/CLIP (SegFormer, Mask R-CNN,
+        MediaPipe, CLIP + FAISS), וsystem design לproduction. כל שאלה עם הסבר עמוק,
+        gotchas, follow-up questions וקישור לאחד מארבעת הפרויקטים: Turkey Business,
+        RoadGuard, Real_Time_CV_YOLO26, Beirut Street-View.
+      </p>
+      <div class="card-meta">
+        <span class="tag interview">הכנה לראיון</span>
+        <span class="tag">80 שאלות · 8 פרקים</span>
+        <span class="tag">56% מתקדם · מבוסס פרויקטים</span>
       </div>
     </a>
 
