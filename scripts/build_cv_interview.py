@@ -278,6 +278,46 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--muted); }
   overflow-x: auto;
 }
 .stimulus svg { max-width: 100%; height: auto; display: inline-block; }
+.intro-body { max-width: 900px; margin: 0 auto; }
+.intro-section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 4px; padding: 16px 18px; margin-bottom: 14px;
+}
+.intro-section h3 {
+  margin: 0 0 12px 0; font-size: 17px; font-weight: 700;
+  color: var(--fg); border-bottom: 1px solid var(--border); padding-bottom: 8px;
+}
+.intro-section p { margin: 6px 0; line-height: 1.7; }
+.intro-section ol, .intro-section ul { margin: 8px 0; padding-right: 24px; line-height: 1.8; }
+.intro-section li { margin-bottom: 4px; }
+.intro-section em { background: var(--accent-soft); padding: 0 4px; border-radius: 3px; font-style: normal; }
+.intro-note {
+  background: var(--accent-soft); border-right: 3px solid var(--accent);
+  padding: 8px 12px; margin: 10px 0 0 0 !important; font-size: 14px;
+}
+.intro-start {
+  text-align: center; font-size: 15px; margin-top: 12px !important;
+  padding: 10px; background: var(--accent); color: white; border-radius: 4px;
+}
+.intro-table {
+  width: 100%; border-collapse: collapse; margin: 8px 0;
+  font-size: 13px; background: var(--bg);
+}
+.intro-table th, .intro-table td {
+  padding: 6px 10px; text-align: right; border: 1px solid var(--border);
+  vertical-align: top;
+}
+.intro-table th { background: var(--accent-soft); font-weight: 700; }
+.intro-table tbody tr:nth-child(even) { background: var(--surface); }
+.intro-table code { font-family: Consolas, monospace; font-size: 12px;
+  background: var(--accent-soft); padding: 1px 4px; border-radius: 3px; direction: ltr; unicode-bidi: isolate; }
+.intro-pitfalls li { margin-bottom: 8px; }
+@media (max-width: 600px) {
+  .intro-table { font-size: 11px; }
+  .intro-table th, .intro-table td { padding: 5px 6px; }
+  .intro-section { padding: 12px 10px; }
+  .intro-section h3 { font-size: 15px; }
+}
 .question-prompt code { background: var(--accent-soft); padding: 1px 6px; border-radius: 3px;
   direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 14px; }
 .question-prompt strong { font-weight: 700; }
@@ -440,13 +480,17 @@ JS = r"""
   document.documentElement.classList.add('js-enabled');
 
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  var totalQ = slides.filter(function(s) { return s.dataset.page !== 'results'; }).length;
+  function isQuestion(s) { return s.dataset.page !== 'intro' && s.dataset.page !== 'results'; }
+  function isSpecial(s) { return !isQuestion(s); }
+  var totalQ = slides.filter(isQuestion).length;
+  // First slide might be intro — question N is at slide (N + introOffset).
+  var introOffset = (slides.length > 0 && slides[0].dataset.page === 'intro') ? 1 : 0;
+  function questionNumber(slideIdx) { return slideIdx - introOffset + 1; }  // 1-indexed
   var PAGE_SIZE = 10;
-  var totalPages = Math.ceil(totalQ / PAGE_SIZE);
   var state = {
     current: 0,
-    answers: new Array(totalQ).fill(null),
-    marked: new Array(totalQ).fill(false),
+    answers: new Array(slides.length).fill(null),
+    marked: new Array(slides.length).fill(false),
     mode: 'practice',
     timerStart: Date.now(),
     finished: false
@@ -468,7 +512,7 @@ JS = r"""
       var raw = localStorage.getItem('ds23-cv-interview');
       if (!raw) return;
       var s = JSON.parse(raw);
-      if (s.answers && s.answers.length === totalQ) {
+      if (s.answers && s.answers.length === slides.length) {
         state.answers = s.answers;
         state.marked = s.marked || state.marked;
         state.mode = s.mode || 'practice';
@@ -496,14 +540,19 @@ JS = r"""
 
   function renderTopbar() {
     var cur = state.current;
-    if (slides[cur].dataset.page === 'results') {
+    var s = slides[cur];
+    if (s.dataset.page === 'results') {
       qs('#counter').textContent = 'תוצאות';
+    } else if (s.dataset.page === 'intro') {
+      qs('#counter').textContent = 'הקדמה';
     } else {
-      var pg = Math.floor(cur / PAGE_SIZE) + 1;
-      qs('#counter').textContent = (cur + 1) + ' / ' + totalQ + ' · עמוד ' + pg;
+      var qn = questionNumber(cur);
+      var pg = s.dataset.page;
+      qs('#counter').textContent = qn + ' / ' + totalQ + ' · עמוד ' + pg;
     }
     var answered = 0, correct = 0;
-    for (var i = 0; i < totalQ; i++) {
+    for (var i = 0; i < slides.length; i++) {
+      if (!isQuestion(slides[i])) continue;
       if (state.answers[i] !== null) {
         answered++;
         var c = parseInt(slides[i].dataset.correct, 10);
@@ -526,15 +575,18 @@ JS = r"""
     dots.innerHTML = '';
     var activeDot = null;
     for (var i = 0; i < slides.length; i++) {
+      var s = slides[i];
       var d = document.createElement('button');
       d.className = 'dot';
-      d.textContent = (slides[i].dataset.page === 'results') ? 'ת' : (i + 1);
+      if (s.dataset.page === 'intro') d.textContent = 'ה';
+      else if (s.dataset.page === 'results') d.textContent = 'ת';
+      else d.textContent = questionNumber(i);
       if (i === state.current) { d.classList.add('active'); activeDot = d; }
-      if (i < totalQ) {
+      if (isQuestion(s)) {
         if (state.marked[i]) d.classList.add('marked');
         if (state.answers[i] !== null) {
           if (state.finished || state.mode === 'practice') {
-            var correct = parseInt(slides[i].dataset.correct, 10);
+            var correct = parseInt(s.dataset.correct, 10);
             if (state.answers[i] === correct) d.classList.add('correct');
             else d.classList.add('wrong');
           } else {
@@ -554,27 +606,38 @@ JS = r"""
   function renderDrawerToc() {
     var toc = qs('#drawerToc');
     toc.innerHTML = '';
-    // Group by page (10 questions per page)
     var groups = {};
     slides.forEach(function(s, idx) {
-      if (s.dataset.page === 'results') return;
-      var pg = Math.floor(idx / PAGE_SIZE) + 1;
+      if (!isQuestion(s)) return;
+      var pg = s.dataset.page;
       if (!groups[pg]) groups[pg] = [];
       groups[pg].push({ idx: idx, title: s.querySelector('h2').textContent, qid: s.dataset.qid });
     });
+    // Intro link (always at top if present)
+    if (introOffset > 0) {
+      var introLi = document.createElement('div');
+      introLi.className = 'drawer-intro-link';
+      var aIntro = document.createElement('a');
+      aIntro.href = '#';
+      aIntro.textContent = 'מדריך ההכנה';
+      if (state.current === 0) aIntro.classList.add('active');
+      aIntro.addEventListener('click', function(e) { e.preventDefault(); closeDrawer(); go(0); });
+      introLi.appendChild(aIntro);
+      toc.appendChild(introLi);
+    }
     Object.keys(groups).sort(function(a,b){return +a - +b;}).forEach(function(k) {
       var det = document.createElement('details');
       det.open = (groups[k][0].idx <= state.current && state.current <= groups[k][groups[k].length-1].idx);
       var sum = document.createElement('summary');
-      var first = groups[k][0].idx + 1;
-      var last = groups[k][groups[k].length - 1].idx + 1;
+      var first = questionNumber(groups[k][0].idx);
+      var last = questionNumber(groups[k][groups[k].length - 1].idx);
       sum.textContent = 'עמוד ' + k + ' (שאלות ' + first + '-' + last + ')';
       det.appendChild(sum);
       var ul = document.createElement('ul');
       groups[k].forEach(function(item) {
         var li = document.createElement('li');
         var a = document.createElement('a');
-        a.textContent = (item.idx + 1) + '. ' + item.title;
+        a.textContent = questionNumber(item.idx) + '. ' + item.title;
         a.href = '#';
         a.title = item.title;
         if (state.answers[item.idx] !== null) a.classList.add('answered');
@@ -590,7 +653,10 @@ JS = r"""
       toc.appendChild(det);
     });
     var sp = qs('#sectionProgress');
-    var answered = state.answers.filter(function(a) { return a !== null; }).length;
+    var answered = 0;
+    for (var ai = 0; ai < slides.length; ai++) {
+      if (isQuestion(slides[ai]) && state.answers[ai] !== null) answered++;
+    }
     sp.textContent = 'ענית על ' + answered + ' מתוך ' + totalQ + ' שאלות';
   }
 
@@ -610,7 +676,7 @@ JS = r"""
   }, 500);
 
   slides.forEach(function(slide, idx) {
-    if (slide.dataset.page === "results") return;
+    if (!isQuestion(slide)) return;
     qsa('.option', slide).forEach(function(opt, oi) {
       function select() {
         state.answers[idx] = oi;
@@ -663,7 +729,7 @@ JS = r"""
   }
 
   slides.forEach(function(slide, idx) {
-    if (slide.dataset.page === "results") return;
+    if (!isQuestion(slide)) return;
     updateSlideFeedback(slide, idx);
   });
 
@@ -694,7 +760,7 @@ JS = r"""
       state.mode = r.value;
       saveState();
       slides.forEach(function(s, i) {
-        if (s.dataset.page === "results") return;
+        if (!isQuestion(s)) return;
         updateSlideFeedback(s, i);
       });
       renderDots();
@@ -705,7 +771,7 @@ JS = r"""
     state.finished = true;
     saveState();
     slides.forEach(function(s, i) {
-      if (s.dataset.page === "results") return;
+      if (!isQuestion(s)) return;
       updateSlideFeedback(s, i);
     });
     go(slides.length - 1);
@@ -713,13 +779,13 @@ JS = r"""
 
   qs('#resetBtn').addEventListener('click', function() {
     if (!confirm('לאפס את כל הבחירות וההתקדמות?')) return;
-    state.answers = new Array(totalQ).fill(null);
-    state.marked = new Array(totalQ).fill(false);
+    state.answers = new Array(slides.length).fill(null);
+    state.marked = new Array(slides.length).fill(false);
     state.finished = false;
     state.timerStart = Date.now();
     saveState();
     slides.forEach(function(s, i) {
-      if (s.dataset.page === "results") return;
+      if (!isQuestion(s)) return;
       updateSlideFeedback(s, i);
     });
     renderDots();
@@ -735,7 +801,7 @@ JS = r"""
     var byPage = {};
     var byDiff = {};
     slides.forEach(function(s, i) {
-      if (s.dataset.page === "results") return;
+      if (!isQuestion(s)) return;
       var ans = state.answers[i];
       var right = parseInt(s.dataset.correct, 10);
       var pg = s.dataset.page;
@@ -836,6 +902,141 @@ __CSS__
 </aside>
 
 <main class="slides-area" id="slidesArea">
+<section class="slide" data-idx="-1" data-page="intro">
+  <div class="layer-context">מדריך הכנה</div>
+  <div class="entry-head"><h2>לפני שמתחילים — תמצית ההכנה לראיון CV</h2></div>
+  <div class="intro-body">
+
+<div class="intro-section">
+<h3>1 · איך לענות על שאלת CV בראיון</h3>
+<p>שאלה טיפוסית בראיון: <em>"איך אתה חושב על X?"</em>. מבנה תשובה שעובד תמיד:</p>
+<ol>
+<li><b>הגדרה קצרה</b> (שורה אחת): מה זה.</li>
+<li><b>דוגמה קונקרטית</b> מפרויקט או מקוד: איפה השתמשת.</li>
+<li><b>Trade-off</b>: מתי זה לא מתאים, מה האלטרנטיבה.</li>
+</ol>
+<p>המראיין לא מחפש חזרה על מאמר — הוא בודק אם אתה יודע <em>מתי</em> להשתמש במה. תשובה שלא מזכירה trade-off נשמעת כמו שיננת.</p>
+</div>
+
+<div class="intro-section">
+<h3>2 · גיליון מדדים — נוסחאות שצריך לדעת בעל-פה</h3>
+<table class="intro-table">
+<thead><tr><th>מדד</th><th>נוסחה</th><th>מתי משתמשים</th></tr></thead>
+<tbody>
+<tr><td><b>Precision</b></td><td>TP / (TP + FP)</td><td>חשוב כש-FP עולה ביוקר (התראת שווא)</td></tr>
+<tr><td><b>Recall / Sensitivity</b></td><td>TP / (TP + FN)</td><td>חשוב כש-FN עולה ביוקר (פספוס אירוע)</td></tr>
+<tr><td><b>F1</b></td><td>2·P·R / (P + R)</td><td>איזון — harmonic mean, מעדיף את הנמוך</td></tr>
+<tr><td><b>Specificity</b></td><td>TN / (TN + FP)</td><td>ברפואה, כש-TN מוגדר</td></tr>
+<tr><td><b>Accuracy</b></td><td>(TP + TN) / ALL</td><td>רק כש-classes מאוזנים</td></tr>
+<tr><td><b>IoU</b></td><td>Area_intersection / Area_union</td><td>Detection: סף 0.5 = TP</td></tr>
+<tr><td><b>mAP@0.5</b></td><td>ממוצע AP ב-IoU=0.5</td><td>benchmark של YOLO, R-CNN</td></tr>
+<tr><td><b>mAP@0.5:0.95</b></td><td>ממוצע AP על 10 ספי IoU</td><td>COCO standard, מחמיר יותר</td></tr>
+<tr><td><b>MOTA</b></td><td>1 − (FN + FP + IDSW) / GT</td><td>Tracking — שגיאות ביחס ל-GT</td></tr>
+<tr><td><b>HOTA</b></td><td>√(DetA · AssA)</td><td>Tracking מודרני — מאזן detection ו-association</td></tr>
+</tbody>
+</table>
+<p class="intro-note"><b>טריק חישוב ידני</b>: תמיד תתחילו מ-TP. Precision = TP/(TP+FP) → אם TP=80 ו-FP=20, אז 80/100 = 0.8.</p>
+</div>
+
+<div class="intro-section">
+<h3>3 · YOLO v1 → v26 בטבלה אחת</h3>
+<table class="intro-table">
+<thead><tr><th>גרסה</th><th>שנה</th><th>Anchor</th><th>NMS</th><th>Neck</th><th>חידוש עיקרי</th></tr></thead>
+<tbody>
+<tr><td>v1-v4</td><td>2016-2020</td><td>כן</td><td>נדרש</td><td>FPN</td><td>Grid-based, single-stage</td></tr>
+<tr><td>v5</td><td>2020</td><td>כן</td><td>נדרש</td><td>PANet</td><td>Ultralytics PyTorch, AutoAnchor</td></tr>
+<tr><td>v8</td><td>2023</td><td>לא (anchor-free)</td><td>נדרש</td><td>PAN-FPN</td><td>C2f blocks, DFL loss</td></tr>
+<tr><td>v10</td><td>2024</td><td>לא</td><td><b>NMS-free</b></td><td>PAN</td><td>Consistent dual assignment</td></tr>
+<tr><td>v11</td><td>2024</td><td>לא</td><td>אופציונלי</td><td>PAN</td><td>C3k2, SPPF משופר, pose/seg מאוחדים</td></tr>
+<tr><td>v26</td><td>2026</td><td>לא</td><td><b>NMS-free ברירת מחדל</b></td><td>משופר</td><td>one-to-one head, transformer-hybrid</td></tr>
+</tbody>
+</table>
+<p class="intro-note">בחירה מעשית: <b>v8s/v11n</b> לפרודקשן יציב, <b>v26</b> לניסוי חדש. הבדל mAP בין v8 ל-v11 קטן (~1-2), הבדל מהירות גדול יותר.</p>
+</div>
+
+<div class="intro-section">
+<h3>4 · מושגי core של CNN</h3>
+<table class="intro-table">
+<thead><tr><th>מושג</th><th>נוסחה/הגדרה</th><th>טריק זכירה</th></tr></thead>
+<tbody>
+<tr><td><b>Kernel</b></td><td>מטריצת משקלים (3×3, 5×5, 7×7)</td><td>פילטר שמחליק על הקלט</td></tr>
+<tr><td><b>Stride</b></td><td>צעד ההזזה של הפילטר</td><td>stride=2 → חוצה גודל</td></tr>
+<tr><td><b>Padding</b></td><td>אפסים בשוליים</td><td>same = שומר על גודל, valid = מצטמצם</td></tr>
+<tr><td><b>גודל פלט</b></td><td>floor((W + 2P − K) / S) + 1</td><td>בעל-פה!</td></tr>
+<tr><td><b>Pooling</b></td><td>Max/Avg 2×2, stride=2</td><td>מקטין מרחבית, שומר עמקות</td></tr>
+<tr><td><b>Receptive Field</b></td><td>RF += (K−1) · product(strides)</td><td>כמה קלט "רואה" נוירון אחד בפלט</td></tr>
+<tr><td><b>Feature Map</b></td><td>פלט של conv layer</td><td>[C × H × W] → כל ערוץ = דפוס שונה</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>5 · יסודות אימון — בלוק דביר לזכור</h3>
+<table class="intro-table">
+<thead><tr><th>רכיב</th><th>ברירת מחדל חכמה</th><th>מתי לשנות</th></tr></thead>
+<tbody>
+<tr><td><b>Optimizer</b></td><td>AdamW (lr=1e-3)</td><td>SGD+momentum כש-batch גדול ויש vision backbone</td></tr>
+<tr><td><b>Loss (classification)</b></td><td>Cross Entropy</td><td>Focal Loss ב-class imbalance קיצוני</td></tr>
+<tr><td><b>Loss (detection box)</b></td><td>IoU / GIoU / CIoU / DIoU</td><td>CIoU מכסה את כולם — default ב-YOLOv5+</td></tr>
+<tr><td><b>Init</b></td><td>Kaiming (He) ל-ReLU</td><td>Xavier/Glorot ל-sigmoid/tanh</td></tr>
+<tr><td><b>Normalization</b></td><td>BatchNorm (vision)</td><td>LayerNorm (transformers), GroupNorm (batch קטן)</td></tr>
+<tr><td><b>Regularization</b></td><td>Weight Decay 1e-4</td><td>Dropout רק ב-FC, לא ב-conv</td></tr>
+<tr><td><b>LR Schedule</b></td><td>Cosine annealing</td><td>Step decay כש-loss מתייצב</td></tr>
+<tr><td><b>Mixed Precision</b></td><td>FP16 (AMP) על GPU</td><td>FP32 רק אם יש nan בgradients</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>6 · Tracking Stack</h3>
+<table class="intro-table">
+<thead><tr><th>טרקר</th><th>שנה</th><th>Motion</th><th>Association</th><th>Re-ID</th></tr></thead>
+<tbody>
+<tr><td><b>SORT</b></td><td>2016</td><td>Kalman filter</td><td>Hungarian (IoU)</td><td>לא</td></tr>
+<tr><td><b>DeepSORT</b></td><td>2017</td><td>Kalman filter</td><td>Hungarian (IoU + appearance)</td><td>CNN embedding</td></tr>
+<tr><td><b>ByteTrack</b></td><td>2022</td><td>Kalman filter</td><td>2-stage (high-conf + low-conf)</td><td>לא</td></tr>
+<tr><td><b>BoT-SORT</b></td><td>2022</td><td>Kalman + camera motion</td><td>Hungarian (משופר)</td><td>כן</td></tr>
+<tr><td><b>BurstTracker</b> (שלך)</td><td>—</td><td>Constant velocity EMA</td><td>30%/15% radius ב-2 ספים</td><td>לא (בנפרד: OSNet)</td></tr>
+</tbody>
+</table>
+<p class="intro-note"><b>חבילה לחיים</b>: מזהה ברמה גבוהה → Kalman → Hungarian → Re-ID (אם יש חזרות אחרי יציאה).</p>
+</div>
+
+<div class="intro-section">
+<h3>7 · הפרויקטים שלך בשורה אחת</h3>
+<table class="intro-table">
+<thead><tr><th>פרויקט</th><th>Stack</th><th>מודל עיקרי</th><th>אתגר</th><th>מדד מפתח</th></tr></thead>
+<tbody>
+<tr><td><b>Turkey Footfall</b></td><td>Python · GCP e2-micro · Firestore</td><td>YOLOv8s + OSNet Re-ID</td><td>1GB RAM, 4 זרמי HLS במקביל</td><td>Footfall per camera, Re-ID accuracy</td></tr>
+<tr><td><b>Real-Time Tracking</b> (YOLO26)</td><td>Python · OpenVINO · FastAPI</td><td>YOLO26 + BurstTracker + YuNet + fast-plate-ocr</td><td>10 שכבות בו-זמנית, CPU only</td><td>Latency per tick, MOTA</td></tr>
+<tr><td><b>RoadGuard</b></td><td>onnxruntime-web · FastAPI · LangGraph</td><td>YOLOv8n בדפדפן, 4 RDD2022 classes</td><td>Inference בפלאפון, privacy</td><td>Recall על potholes, F1</td></tr>
+<tr><td><b>Beirut Street View</b></td><td>Jupyter · CLIP · FAISS · SegFormer</td><td>CLIP+LogReg + SegFormer-Cityscapes</td><td>43K תמונות, 500 positives בלבד</td><td>AUC (GroupKFold), KS statistic</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>8 · 7 מלכודות נפוצות בראיון CV</h3>
+<ol class="intro-pitfalls">
+<li><b>לא לשאול על constraints</b>: לתת v8x כתשובה לשאלת "איזה מודל?" בלי לשאול על RAM, latency, deployment.</li>
+<li><b>לשכוח FP vs FN</b>: להגיד "נרצה F1 גבוה" לכל שאלה. התשובה הנכונה תלויה בעלות של כל סוג שגיאה — נפילה של קשיש ≠ קופה לקנייה.</li>
+<li><b>לא להזכיר trade-off</b>: "DeepSORT טוב יותר מ-SORT" — חיובי אבל חסר. התשובה: "טוב יותר ב-ID switches אבל פי 5 איטי, ב-edge כדאי SORT".</li>
+<li><b>לערבב mAP@0.5 עם mAP@0.5:0.95</b>: הראשון הוא סף יחיד (רך), השני ממוצע על 10 ספים (מחמיר). COCO בוחר את השני.</li>
+<li><b>NMS לפני או אחרי?</b>: NMS מופעל אחרי חיזוי, לא לפני. v10/v26 הם NMS-free — מעבירים לאימון, לא ל-inference.</li>
+<li><b>Data leakage ב-CV split</b>: KFold על רצף פריימים = leakage. GroupKFold על sequence_id בפרויקט Beirut פתר בדיוק את זה.</li>
+<li><b>Augmentation לא תלוית-משימה</b>: Mosaic נהדר ל-detection, מזיק ל-pose estimation (משבש סטרוקטורת גוף).</li>
+</ol>
+</div>
+
+<div class="intro-section">
+<h3>9 · איך המבחן בנוי</h3>
+<p><b>136 שאלות</b> ממוינות לפי קושי: עמודים 1-2 (<b>בסיסי</b>, 19 שאלות) → עמודים 2-7 (<b>בינוני</b>, 45) → עמודים 7-14 (<b>מתקדם</b>, 72).</p>
+<p>כפתור <b>מצב תרגול</b> (משוב מיידי אחרי כל תשובה) או <b>מצב סימולציה</b> (משוב רק בסוף). בשני המצבים הפתרון המלא זמין ב-"הצג פתרון מלא".</p>
+<p class="intro-start">לחץ <b>הבאה ←</b> להתחיל.</p>
+</div>
+
+  </div>
+</section>
 __SLIDES__
 <section class="slide" data-idx="__N__" data-page="results">
   <div class="layer-context"><span class="layer-name">תוצאות</span></div>

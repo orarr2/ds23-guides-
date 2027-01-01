@@ -4969,6 +4969,14 @@ BANK.append(Q(
 ))
 
 
+# ==========================================================================
+# Sort questions by difficulty (easy → medium → hard) while preserving
+# original order within each level.
+# ==========================================================================
+_DIFF_ORDER = {"בסיסי": 0, "בינוני": 1, "מתקדם": 2}
+BANK.sort(key=lambda q: _DIFF_ORDER.get(q.difficulty, 1))
+
+
 _rebalance_positions(BANK)
 
 
