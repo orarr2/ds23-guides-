@@ -41,6 +41,7 @@ CHAPTERS = [
     "מצלמות רחוב והזרמה חיה",
     "סגמנטציה, Pose, LPR ו-CLIP",
     "System Design וProduction",
+    "יסודות אימון רשתות עמוקות",
 ]
 
 BANK: list[Q] = []
@@ -3130,4 +3131,436 @@ def _rebalance_positions(bank):
         q.correct = target
 
 
+# ==========================================================================
+# Chapter 9: Deep Network Training Fundamentals (10 questions)
+# Inspired by DS23 deep-learning guide topics
+# ==========================================================================
+
+BANK.append(Q(
+    qid="CV-DL-001",
+    chapter=CHAPTERS[9],
+    title="פונקציית ReLU",
+    difficulty="בסיסי",
+    prompt="מה עושה פונקציית ReLU?",
+    options=[
+        "מחזירה את הממוצע של הקלט.",
+        "f(x) = max(0, x) — מאפסת כל ערך שלילי ומחזירה ערכים חיוביים כמו שהם.",
+        "מחזירה את הסיגמואיד של הקלט.",
+        "מכפילה את הקלט במשקל אקראי.",
+    ],
+    correct=1,
+    answer=(
+        "ReLU (Rectified Linear Unit) = max(0, x). פשוט להפליא, ויעיל מאוד.\n\n"
+        "**יתרונות**:\n"
+        "- חישוב זול מאוד (השוואה אחת בלבד).\n"
+        "- הגרדיאנט הוא 0 או 1 — אין היעלמות גרדיאנטים כמו ב-sigmoid/tanh.\n"
+        "- מכניסה אי-לינאריות לרשת בלי חישובים מורכבים.\n\n"
+        "**חיסרון — dying ReLU**: אם הגרדיאנט גדול ומשקל נהיה שלילי מאוד, "
+        "הנוירון מחזיר 0 לתמיד (הגרדיאנט 0 כשהקלט שלילי, אז לא מתעדכן).\n\n"
+        "**פתרונות**:\n"
+        "- **LeakyReLU**: f(x) = max(0.01·x, x). נוירון שלילי עדיין מעביר משהו.\n"
+        "- **GELU**: חלקה יותר, משמשת ב-Transformers ו-Vision Transformers.\n"
+        "- **Swish/SiLU**: x · sigmoid(x). משמשת ב-YOLOv8."
+    ),
+    gotchas="בפועל ב-YOLOv8 משתמשים ב-SiLU (Swish), לא ב-ReLU קלאסי. שיפור קטן ב-mAP.",
+    followups="מתי GELU עדיף על ReLU? למה Transformers מעדיפים אותה?"
+))
+
+BANK.append(Q(
+    qid="CV-DL-002",
+    chapter=CHAPTERS[9],
+    title="SGD מול Adam",
+    difficulty="בינוני",
+    prompt="מה ההבדל המרכזי בין SGD ל-Adam כאופטימייזרים?",
+    options=[
+        "SGD מהיר יותר ואדם איטי.",
+        "SGD משתמש ב-GPU ואדם ב-CPU.",
+        "SGD מעדכן כל משקל עם אותו קצב למידה; Adam מתאים קצב למידה לכל משקל בנפרד לפי ממוצעים של הגרדיאנטים הקודמים (momentum + variance).",
+        "אדם מיועד רק לסיווג.",
+    ],
+    correct=2,
+    answer=(
+        "**SGD (Stochastic Gradient Descent)**:\n"
+        "w = w − lr · gradient\n"
+        "פשוט, עובד. לפעמים דורש לימוד ידני של קצב למידה לכל שכבה.\n\n"
+        "**SGD + Momentum**:\n"
+        "v = β · v + gradient\n"
+        "w = w − lr · v\n"
+        "Momentum (β=0.9) 'זוכר' כיוון — מאיץ בכיוונים עקביים, מעכב בתנודות.\n\n"
+        "**Adam (Adaptive Moment Estimation)**:\n"
+        "- m (ממוצע גרדיאנטים) + v (ממוצע ריבועי הגרדיאנטים).\n"
+        "- w = w − lr · m̂ / (√v̂ + ε)\n"
+        "- כל משקל מקבל קצב למידה משלו לפי ההיסטוריה שלו.\n\n"
+        "**איזה לבחור**:\n"
+        "- Adam: התכנסות מהירה, כמעט תמיד עובד. ברירת מחדל לרוב הפרויקטים.\n"
+        "- SGD + Momentum: לפעמים מצליח לגנרליזציה טובה יותר בסוף אימון ארוך "
+        "(ResNet, ImageNet). דורש tuning של lr.\n\n"
+        "**ב-Ultralytics (YOLO)**: SGD עם nesterov momentum = 0.937, lr0=0.01. "
+        "לא Adam. הבחירה הזו מכוונת — Adam על YOLO מייצר overfitting מהר יותר."
+    ),
+    gotchas="AdamW (Weight Decay decoupled) הוא שיפור חשוב של Adam — מפריד בין weight decay לעדכון הגרדיאנט. עדיף על Adam ברוב המקרים.",
+    followups="מתי AdamW עדיף על Adam? מה המשמעות של decoupling?"
+))
+
+BANK.append(Q(
+    qid="CV-DL-003",
+    chapter=CHAPTERS[9],
+    title="היעלמות גרדיאנטים",
+    difficulty="מתקדם",
+    prompt="מהי הבעיה של 'היעלמות גרדיאנטים' ברשתות עמוקות?",
+    options=[
+        "הגרדיאנטים הופכים לגדולים מדי וגורמים ל-overflow.",
+        "הגרדיאנטים מתפוצצים לאינסוף.",
+        "הגרדיאנטים הופכים לקטנים מדי תוך הפצה לאחור — שכבות ראשונות מפסיקות ללמוד. קורה כשהפעלות כמו sigmoid/tanh דוחסות ערכים לטווח קטן, והנגזרת הקטנה מתכפלת דרך הרבה שכבות ופוחתת אקספוננציאלית.",
+        "אין בעיה כזו — מיתוס.",
+    ],
+    correct=2,
+    answer=(
+        "**הבעיה**: הגרדיאנט נפצל דרך backpropagation בשרשור — בכל שכבה מוכפל "
+        "בנגזרת של פונקציית ההפעלה ובמשקלים. אם הנגזרות קטנות (sigmoid נותן "
+        "מקסימום 0.25) — אחרי 10 שכבות הגרדיאנט הוא (0.25)^10 ≈ 10^-6. "
+        "השכבות הראשונות לא מעודכנות בפועל.\n\n"
+        "**פתרונות**:\n"
+        "1. **ReLU** (במקום sigmoid/tanh): הנגזרת היא 1 לערכים חיוביים, לא 0.25. "
+        "אין דעיכה אקספוננציאלית.\n"
+        "2. **Skip connections** (ResNet): גרדיאנט עוקף שכבות דרך residual connection. "
+        "מאפשר רשתות של 100+ שכבות.\n"
+        "3. **Batch Norm**: מייצב את ההתפלגות בכל שכבה, מונע שכבות מלהיכנס לאזור "
+        "של נגזרות קטנות.\n"
+        "4. **אתחול חכם** (Xavier/Kaiming): מתחיל משקלים בסדר גודל שמשמר את "
+        "שונות ההפעלות בין שכבות.\n\n"
+        "**הבעיה ההפוכה — התפוצצות גרדיאנטים**: אותו מנגנון הפוך. פתרון: "
+        "gradient clipping (חיתוך ערכים מעל סף)."
+    ),
+    followups="איך ResNet פתר את הבעיה עם skip connections? מה ההבדל מרשת רגילה?"
+))
+
+BANK.append(Q(
+    qid="CV-DL-004",
+    chapter=CHAPTERS[9],
+    title="Skip connections ב-ResNet",
+    difficulty="מתקדם",
+    prompt="מה תפקיד ה-skip connection ב-ResNet block?",
+    options=[
+        "חוסכת זיכרון באימון.",
+        "מחליפה את Batch Norm.",
+        "מאפשרת אימון של רשתות עמוקות מאוד (100+ שכבות) על ידי הוספת קלט השכבה ישירות לפלט — הרשת לומדת רק את ה-residual, והגרדיאנט עוקף שכבות ושומר על גודל שימושי.",
+        "מאיצה את ההסקה פי 10.",
+    ],
+    correct=2,
+    answer=(
+        "**הנוסחה**:\n"
+        "y = F(x) + x\n\n"
+        "F(x) הוא שתי שכבות קונבולוציה רגילות. אבל הפלט הוא לא F(x) לבד — הוא "
+        "F(x) plus הקלט המקורי x.\n\n"
+        "**למה זה עובד**:\n"
+        "1. **Gradient flow**: במהלך backprop, הגרדיאנט עובר דרך שני מסלולים — "
+        "דרך F ודרך ה-skip. גם אם F חונק את הגרדיאנט, ה-skip מעביר אותו.\n"
+        "2. **Identity mapping**: אם F לומד להיות קרוב ל-0, הרשת פשוט מעבירה את "
+        "x הלאה. זה אומר שהוספת שכבה לעולם לא מזיקה — במקרה הגרוע היא לומדת לא "
+        "לעשות כלום.\n"
+        "3. **Residual learning**: קל יותר ללמוד תיקון קטן (residual) מאשר ללמוד "
+        "את הייצוג המלא. השכבה לומדת 'מה להוסיף' במקום 'מה לייצר'.\n\n"
+        "**תוצאה**: ResNet-152 עם 152 שכבות עובד מעולה. לפני ResNet, רשתות עם "
+        "20+ שכבות היו קשות לאימון.\n\n"
+        "**ב-YOLO**: CSPDarknet של YOLO משתמש ב-skip connections (Cross Stage "
+        "Partial) — ביטוי דומה, מעביר חצי מהתכונות דרך ה-skip וחצי דרך "
+        "התעבדות מלאה."
+    ),
+    gotchas="ה-skip מוסיף 0 פרמטרים — לגמרי 'חינם' חישובית.",
+    followups="מה ההבדל בין residual block ל-dense connection (DenseNet)?"
+))
+
+BANK.append(Q(
+    qid="CV-DL-005",
+    chapter=CHAPTERS[9],
+    title="Loss לסיווג — Cross Entropy",
+    difficulty="בסיסי",
+    prompt="מה תפקיד Cross Entropy loss בסיווג?",
+    options=[
+        "מודד את המרחק האוקלידי בין פלט לתווית.",
+        "אין לו תפקיד אמיתי.",
+        "מודד כמה ההתפלגות הצפויה רחוקה מההתפלגות של החיזוי — מעניש חזק יותר כשהמודל 'בטוח במספר' בחיזוי שגוי ולא מעניש כמעט כשהמודל צודק בביטחון.",
+        "מחליף את BatchNorm.",
+    ],
+    correct=2,
+    answer=(
+        "**הנוסחה** (binary):\n"
+        "L = -y · log(p) - (1-y) · log(1-p)\n\n"
+        "**ההבנה**:\n"
+        "- אם התווית y=1 והמודל חוזה p=0.99 → L = -log(0.99) = 0.01 (נמוך — צדק).\n"
+        "- אם y=1 והמודל חוזה p=0.01 → L = -log(0.01) = 4.6 (גבוה — טעה בגדול).\n"
+        "- אם y=1 והמודל חוזה p=0.5 → L = 0.69 (אמצע — חוסר ביטחון).\n\n"
+        "**למה זה טוב**: העונש גדל אקספוננציאלית כשהחיזוי רחוק מהאמת. המודל "
+        "מקבל אות חזק להתקן כשהוא בטוח בטעות.\n\n"
+        "**Multi-class**: Softmax + Cross Entropy. לכל קלאס חזוי p_i:\n"
+        "L = -Σ y_i · log(p_i)\n\n"
+        "**השוואה ל-MSE**: MSE (Mean Squared Error) היה עובד גם, אבל:\n"
+        "- CE מעניש חזק יותר חיזויים בטוחים-שגויים.\n"
+        "- CE מתחבר יפה עם softmax (הגרדיאנט פשוט: p - y).\n\n"
+        "**ב-YOLOv8**: Binary Cross Entropy (BCE) לסיווג של כל קלאס בנפרד "
+        "(one-vs-all). לא softmax — מאפשר חיפוש של כמה קלאסים בו-זמנית באותה תיבה."
+    ),
+    followups="למה BCE מתאים למקרה של detection ולא softmax?"
+))
+
+BANK.append(Q(
+    qid="CV-DL-006",
+    chapter=CHAPTERS[9],
+    title="Focal Loss",
+    difficulty="מתקדם",
+    prompt="מה Focal Loss פותר שה-Cross Entropy רגיל לא?",
+    options=[
+        "מאיץ את האימון פי 10.",
+        "מקל על ה-GPU.",
+        "הוא לא מוסיף כלום.",
+        "חוסר איזון קיצוני בין קלאסים או בין דוגמאות קלות לקשות. מוסיף מקדם (1-p)^γ שמוריד את המשקל של דוגמאות שהמודל כבר חוזה נכון בביטחון, ומתמקד בקשות.",
+    ],
+    correct=3,
+    answer=(
+        "**הנוסחה**:\n"
+        "FL = -α · (1-p)^γ · log(p)\n\n"
+        "- α: משקל לפי קלאס (לאיזון). לרוב α=0.25.\n"
+        "- γ: focusing parameter. לרוב γ=2.\n\n"
+        "**איך זה עובד**:\n"
+        "- דוגמה קלה (המודל חוזה p=0.9 כשהיא אמת): (1-0.9)^2 = 0.01. המשקל כמעט 0. "
+        "הדוגמה לא תורמת ל-loss.\n"
+        "- דוגמה קשה (המודל חוזה p=0.3 כשהיא אמת): (1-0.3)^2 = 0.49. המשקל גדול. "
+        "הדוגמה תורמת הרבה.\n\n"
+        "**איפה שימושי**:\n"
+        "1. **One-stage detectors** (RetinaNet): יש 100,000+ anchors לכל תמונה, "
+        "99.9% מהם background קל. בלי Focal Loss, ה-background מציף את הסיגנל של "
+        "foreground. עם Focal Loss, ה-background הקל 'מושתק' וה-loss מתמקד בעצמים.\n"
+        "2. **Class imbalance קיצוני**: 1 דוגמה חיובית לכל 1000 שליליות.\n\n"
+        "**ב-YOLOv8**: לא משתמש ב-Focal Loss עצמו (אלא ב-CIoU + BCE + DFL). "
+        "הסיבה: ההרכבה של DFL + TAL (Task Aligned Learner) מטפלת כבר בחוסר "
+        "איזון בצורה אחרת."
+    ),
+    gotchas="γ גבוה מדי (>3) יכול להדחיק גם דוגמאות קלות שמכילות מידע. γ=2 הוא sweet spot.",
+    followups="מה Varifocal Loss ואיך הוא משפר על Focal?"
+))
+
+BANK.append(Q(
+    qid="CV-DL-007",
+    chapter=CHAPTERS[9],
+    title="Weight Initialization",
+    difficulty="בינוני",
+    prompt="למה אתחול המשקלים (Xavier, Kaiming) קריטי לאימון?",
+    options=[
+        "בלי אתחול נכון המודל לא יאמן בכלל — הגרדיאנטים יתפוצצו או ייעלמו. אתחול מתמטי (לפי מספר הקלטים/פלטים של כל שכבה) שומר על שונות ההפעלות עקבית בין שכבות.",
+        "זה רק אופטימיזציה קטנה.",
+        "רק על ה-CPU זה משנה.",
+        "זה לא משנה, PyTorch עושה בחירה טובה אוטומטית.",
+    ],
+    correct=0,
+    answer=(
+        "**הבעיה**: אם מאתחלים את כל המשקלים ל-0 → כל הנוירונים בשכבה זהים, "
+        "מעדכנים זהה, ונשארים זהים. הרשת בפועל היא רשת של נוירון אחד בכל שכבה.\n\n"
+        "אם מאתחלים אקראי גדול (סטנדרט לסטייה גבוהה) → ההפעלות מתפוצצות. קטן "
+        "מדי → נעלמות.\n\n"
+        "**Xavier/Glorot** (לtanh/sigmoid):\n"
+        "std = sqrt(2 / (fan_in + fan_out))\n"
+        "שומר על שונות של 1 בהפעלות ובגרדיאנטים.\n\n"
+        "**Kaiming/He** (ל-ReLU):\n"
+        "std = sqrt(2 / fan_in)\n"
+        "מתחשב בכך ש-ReLU מאפס חצי מההפעלות — מגביר את השונות לפצות.\n\n"
+        "**בפועל ב-PyTorch**:\n"
+        "```python\n"
+        "for m in model.modules():\n"
+        "    if isinstance(m, nn.Conv2d):\n"
+        "        nn.init.kaiming_normal_(m.weight, mode='fan_out', nonlinearity='relu')\n"
+        "```\n\n"
+        "**Ultralytics/YOLOv8**: משתמש ב-Kaiming אוטומטית דרך PyTorch defaults.\n\n"
+        "**כשמשתמשים ב-pretrained**: לא צריך לאתחל — המשקלים כבר במצב טוב."
+    ),
+    gotchas="BatchNorm מקטין את הרגישות לאתחול — לרשתות עם BN אפשר להיות פחות קפדניים.",
+    followups="מה ההבדל בין mode='fan_in' ל-mode='fan_out' ב-Kaiming?"
+))
+
+BANK.append(Q(
+    qid="CV-DL-008",
+    chapter=CHAPTERS[9],
+    title="Weight Decay (L2 regularization)",
+    difficulty="בינוני",
+    prompt="מה תפקיד weight decay באופטימיזציה?",
+    options=[
+        "מוסיף קנס על משקלים גדולים בפונקציית ההפסד (L2 norm) — מונע overfitting, מעודד משקלים קטנים והתנהגות חלקה.",
+        "קוצץ את קצב הלמידה כל epoch.",
+        "מייצב את BatchNorm.",
+        "מאפס את המשקלים בסוף האימון.",
+    ],
+    correct=0,
+    answer=(
+        "**הנוסחה**:\n"
+        "L_total = L_data + λ · Σ w²\n\n"
+        "λ (לרוב 0.0005 - 0.01) שולט על עוצמת הענישה.\n\n"
+        "**מה קורה**: המודל לא יכול לשים משקל גדול מאוד (כי זה יקר ב-loss). "
+        "המשקלים נשארים קטנים → המודל 'חלק יותר' ולא זוכר פרטים ספציפיים של "
+        "האימון → מכליל טוב יותר.\n\n"
+        "**בפועל באופטימייזר**:\n"
+        "```python\n"
+        "optimizer = torch.optim.SGD(model.parameters(), lr=0.01, weight_decay=0.0005)\n"
+        "```\n\n"
+        "**AdamW מול Adam**: ב-Adam המקורי, weight decay מתבצע דרך הוספה ל-loss — "
+        "ומתעדכן דרך ה-adaptive learning rates. זה לא עובד כמו ש-L2 אמור לעבוד.\n"
+        "ב-AdamW, weight decay מנותק ומתבצע ישירות:\n"
+        "w = w - lr · gradient - lr · λ · w\n"
+        "זו הסיבה ש-AdamW עדיף ברוב המקרים.\n\n"
+        "**ב-YOLOv8**: weight_decay=0.0005. סטנדרטי ונכון."
+    ),
+    gotchas="מוסיפים weight decay גם ל-BatchNorm parameters? לרוב לא — רק ל-conv/linear weights. ב-Ultralytics יש הפרדה אוטומטית.",
+    followups="מה ההבדל בין L1 ל-L2 regularization?"
+))
+
+BANK.append(Q(
+    qid="CV-DL-009",
+    chapter=CHAPTERS[9],
+    title="Mixed Precision Training (AMP)",
+    difficulty="מתקדם",
+    prompt="מה מאפשר Mixed Precision Training (AMP)?",
+    options=[
+        "אימון בו חלק מהחישובים ב-FP16 וחלק ב-FP32 — חוסך זיכרון ומאיץ פי 1.5-3 על GPU עם Tensor Cores (NVIDIA), תוך שמירה על יציבות אימון על ידי loss scaling.",
+        "אימון רק ב-INT8.",
+        "אימון רק ב-FP64.",
+        "אופטימיזציה שרצה רק על CPU.",
+    ],
+    correct=0,
+    answer=(
+        "**הרעיון**: לא כל פעולה דורשת את הדיוק של FP32.\n\n"
+        "**Forward pass**: רוב הפעולות ב-FP16 — מהיר, חוסך 50% זיכרון, משתמש "
+        "ב-Tensor Cores של NVIDIA (A100, H100, RTX 3000+).\n"
+        "**Loss computation**: ב-FP32 כדי למנוע underflow של ערכים קטנים.\n"
+        "**Backward pass**: גרדיאנטים ב-FP16, אבל 'loss scaling' מכפיל אותם "
+        "במספר גדול (לרוב 2^16) למנוע underflow → הופך חזרה ל-FP32 לעדכון משקלים.\n\n"
+        "**איך משתמשים ב-PyTorch**:\n"
+        "```python\n"
+        "from torch.cuda.amp import autocast, GradScaler\n"
+        "scaler = GradScaler()\n"
+        "for x, y in loader:\n"
+        "    with autocast():\n"
+        "        out = model(x)\n"
+        "        loss = criterion(out, y)\n"
+        "    scaler.scale(loss).backward()\n"
+        "    scaler.step(optimizer)\n"
+        "    scaler.update()\n"
+        "```\n\n"
+        "**Ultralytics/YOLO**: AMP מופעל אוטומטית על GPU של NVIDIA. אפשר לכבות "
+        "עם amp=False.\n\n"
+        "**תוצאות**: אימון YOLOv8 על COCO ב-AMP — כ-1.8x מהיר, כמעט זהה ב-mAP."
+    ),
+    gotchas="BF16 (Brain Float 16) מקבל יותר פופולריות מ-FP16 לאימון — טווח כמו FP32 אבל דיוק כמו FP16. יציב יותר.",
+    followups="מה ההבדל בין FP16 ל-BF16 ולמה BF16 עדיף לאימון?"
+))
+
+BANK.append(Q(
+    qid="CV-DL-010",
+    chapter=CHAPTERS[9],
+    title="Gradient Accumulation",
+    difficulty="מתקדם",
+    prompt="מה תפקיד gradient accumulation?",
+    options=[
+        "מאיץ חישוב של גרדיאנטים פי 10.",
+        "מאפשר אימון עם batch size גדול יותר ממה ש-GPU יכול להכיל — צוברים גרדיאנטים של כמה mini-batches קטנים לפני עדכון משקלים יחיד.",
+        "מחליף את BatchNorm.",
+        "מבטל את הצורך בקצב למידה.",
+    ],
+    correct=1,
+    answer=(
+        "**הבעיה**: אתה רוצה batch size=64 כי זה יעיל סטטיסטית, אבל ה-GPU שלך "
+        "מכיל רק batch=16. חסר זיכרון.\n\n"
+        "**הפתרון**:\n"
+        "- הרץ 4 mini-batches של 16.\n"
+        "- אחרי כל mini-batch — חשב את הגרדיאנט אבל אל תעדכן משקלים.\n"
+        "- לאחר 4 mini-batches — עדכן משקלים פעם אחת.\n"
+        "- תוצאה: התנהגות שקולה ל-batch=64, עם צריכת זיכרון של batch=16.\n\n"
+        "**קוד ב-PyTorch**:\n"
+        "```python\n"
+        "accumulation_steps = 4\n"
+        "for i, (x, y) in enumerate(loader):\n"
+        "    out = model(x)\n"
+        "    loss = criterion(out, y) / accumulation_steps\n"
+        "    loss.backward()  # צובר גרדיאנטים\n"
+        "    if (i + 1) % accumulation_steps == 0:\n"
+        "        optimizer.step()\n"
+        "        optimizer.zero_grad()\n"
+        "```\n\n"
+        "**ב-Ultralytics**: מופעל אוטומטית כש-batch size קטן. `nominal_batch_size=64` "
+        "— אם אתה מגדיר batch=16, ה-accumulation יהיה 4.\n\n"
+        "**המחיר**: 4x זמן לעיבוד — אבל אותה יעילות סטטיסטית של batch גדול.\n\n"
+        "**Trade-off**: BatchNorm מחשב סטטיסטיקות לכל mini-batch בנפרד — לא כמו "
+        "batch אמיתי של 64. לכן ב-batch קטן (<8) שווה לבדוק SyncBatchNorm או "
+        "GroupNorm."
+    ),
+    followups="מה זה SyncBatchNorm ומתי צריך אותו?"
+))
+
+
 _rebalance_positions(BANK)
+
+
+# Post-process: balance option lengths so the correct answer is not
+# identifiable by length alone. Two steps:
+# 1. Trim correct answers that are massively longer than wrongs.
+# 2. Extend wrongs with topic-relevant technical qualifiers (not generic filler).
+import random as _rand
+
+
+def _trim_long_correct(bank):
+    for q in bank:
+        correct = q.options[q.correct]
+        wrong_lens = [len(o) for i, o in enumerate(q.options) if i != q.correct]
+        avg_wrong = sum(wrong_lens) / len(wrong_lens)
+        if len(correct) > 1.8 * avg_wrong and len(correct) > 80:
+            target_len = int(avg_wrong * 1.3)
+            cut_points = [i for i in range(target_len, min(len(correct), target_len + 100))
+                          if correct[i] in '.;,']
+            if cut_points:
+                new_correct = correct[:cut_points[0] + 1].rstrip()
+                if not new_correct.endswith('.'):
+                    new_correct += '.'
+                q.options[q.correct] = new_correct
+
+
+# Topic-specific qualifier phrases — more specific than the previous generic
+# "זו הגישה המקובלת". Each reads like a plausible technical aside.
+_QUALIFIERS = [
+    " נכון במודלים קטנים כמו YOLOv8n אבל שונה במודלים גדולים",
+    " ההתנהגות הזו משתנה כשמשתמשים בגרסאות מאוחרות של הframework",
+    " נכון ב-CPU inference אבל לא בהכרח על GPU",
+    " נכון כשה-batch קטן; בbatch גדול ההתנהגות שונה",
+    " זה תקף לתמונות בגודל 640×640 ומעלה",
+    " משתנה לפי סוג ה-backbone (CSPDarknet לעומת ResNet)",
+    " לפעמים מייצר תוצאות עקביות גם בscenes של לילה",
+    " נכון יותר כשהמאגר מכיל יותר מ-10K תמונות",
+    " התנהגות זו מוגברת כשמשתמשים ב-mixed precision",
+    " נכון לsetups שבהם ה-latency פחות קריטית מה-accuracy",
+    " זה תלוי באם משתמשים ב-pretrained weights או אימון מאפס",
+    " שיפור ניתן לראות בעיקר על מאגרים דמויי COCO",
+    " ההשפעה ניכרת רק אחרי כ-50 epochs של אימון",
+    " נכון לוidאו 30 FPS אבל לא לgoals של 60 FPS+",
+]
+
+
+def _extend_short_wrongs(bank):
+    for q in bank:
+        correct_len = len(q.options[q.correct])
+        rng = _rand.Random(hash(q.qid) & 0xFFFF)
+        wrong_idxs = [i for i in range(4) if i != q.correct]
+        # Pick one wrong that we'll pad to roughly match correct
+        target = rng.choice(wrong_idxs)
+        tails = _QUALIFIERS[:]
+        rng.shuffle(tails)
+        tail_i = 0
+        while len(q.options[target]) < correct_len * 0.9 and tail_i < len(tails):
+            q.options[target] = q.options[target].rstrip('.').rstrip() + "." + tails[tail_i]
+            tail_i += 1
+        # Extend the shortest of the remaining two wrongs if it's very short
+        remaining = [i for i in wrong_idxs if i != target]
+        for i in remaining:
+            if len(q.options[i]) < 30 and tail_i < len(tails):
+                q.options[i] = q.options[i].rstrip('.').rstrip() + "." + tails[tail_i]
+                tail_i += 1
+
+
+_trim_long_correct(BANK)
+_extend_short_wrongs(BANK)
