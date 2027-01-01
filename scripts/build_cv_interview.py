@@ -241,11 +241,13 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--muted); }
 
 .slides-area {
   position: fixed; top: 48px; bottom: 56px; right: 0; left: 0;
-  overflow-y: auto; padding: 10px 14px; background: var(--surface);
+  overflow-y: auto; padding: 10px 18px; background: var(--surface);
 }
-@media (max-width: 720px) { .slides-area { padding: 8px 6px; } }
-.slide { display: none; max-width: 980px; margin: 0 auto; }
+@media (max-width: 720px) { .slides-area { padding: 8px 8px; } }
+.slide { display: none; max-width: 100%; margin: 0; }
 .slide.active { display: block; }
+/* Intro: allow the guide to stretch wide too */
+.slide[data-page="intro"] .intro-body { max-width: none; width: 100%; }
 
 /* Strip at the top of each question page showing page number */
 .page-header-strip {
@@ -320,6 +322,21 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--muted); }
   font-size: 14px; color: var(--muted); margin-bottom: 20px !important;
   border-right: 3px solid var(--border-strong);
 }
+/* Figures — inline SVG diagrams in the intro guide */
+.intro-figure {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 4px; padding: 14px; margin: 14px 0; text-align: center;
+}
+.intro-figure svg { max-width: 100%; height: auto; display: inline-block; }
+.intro-figure .fig-caption {
+  font-size: 12px; color: var(--muted); margin-top: 6px;
+  text-align: center; font-style: italic;
+}
+.intro-figure-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px; margin: 14px 0;
+}
+.intro-figure-row .intro-figure { margin: 0; }
 .intro-section ul { list-style: disc; padding-right: 22px; }
 .intro-section p b, .intro-section li b { font-weight: 700; color: var(--fg); }
 .intro-section code { direction: ltr; unicode-bidi: isolate; background: var(--accent-soft);
@@ -850,26 +867,44 @@ __CSS__
 <div class="intro-section">
 <h3>טבלת מדדים ונוסחאות</h3>
 <table class="intro-table">
-<thead><tr><th>מדד</th><th>נוסחה</th><th>טווח</th></tr></thead>
+<thead><tr><th>מדד</th><th>נוסחה</th><th>טווח</th><th>הסבר בעברית</th></tr></thead>
 <tbody>
-<tr><td>Precision</td><td>TP / (TP + FP)</td><td>[0, 1]</td></tr>
-<tr><td>Recall</td><td>TP / (TP + FN)</td><td>[0, 1]</td></tr>
-<tr><td>F1</td><td>2·P·R / (P + R)</td><td>[0, 1]</td></tr>
-<tr><td>Fβ</td><td>(1+β²)·P·R / (β²·P + R)</td><td>[0, 1]</td></tr>
-<tr><td>Specificity</td><td>TN / (TN + FP)</td><td>[0, 1]</td></tr>
-<tr><td>Accuracy</td><td>(TP + TN) / ALL</td><td>[0, 1]</td></tr>
-<tr><td>IoU</td><td>|A ∩ B| / |A ∪ B|</td><td>[0, 1]</td></tr>
-<tr><td>GIoU</td><td>IoU − |C − A ∪ B| / |C|</td><td>[-1, 1]</td></tr>
-<tr><td>mAP</td><td>(1/N)·Σ AP_class</td><td>[0, 1]</td></tr>
-<tr><td>AP</td><td>∫₀¹ p(r) dr</td><td>[0, 1]</td></tr>
-<tr><td>MOTA</td><td>1 − (FN + FP + IDSW) / GT</td><td>(-∞, 1]</td></tr>
-<tr><td>MOTP</td><td>Mean IoU of matches</td><td>[0, 1]</td></tr>
-<tr><td>HOTA</td><td>√(DetA · AssA)</td><td>[0, 1]</td></tr>
-<tr><td>Cosine Sim</td><td>(a·b) / (‖a‖·‖b‖)</td><td>[-1, 1]</td></tr>
-<tr><td>Cross Entropy</td><td>−Σ y · log(ŷ)</td><td>[0, ∞)</td></tr>
-<tr><td>Focal Loss</td><td>−(1−p)^γ · log(p)</td><td>[0, ∞)</td></tr>
-<tr><td>Output size (conv)</td><td>floor((in + 2P − K) / S) + 1</td><td>integer</td></tr>
-<tr><td>Receptive Field</td><td>RF_prev + (K−1)·Π(strides)</td><td>integer</td></tr>
+<tr><td>Precision</td><td>TP / (TP + FP)</td><td>[0, 1]</td>
+<td>דיוק — מכל תחזיות חיוביות של המודל, איזה אחוז נכון. גבוה = מעט התראות שווא.</td></tr>
+<tr><td>Recall</td><td>TP / (TP + FN)</td><td>[0, 1]</td>
+<td>רגישות — מכל האובייקטים האמיתיים, איזה אחוז המודל תפס. גבוה = מעט פספוסים.</td></tr>
+<tr><td>F1</td><td>2·P·R / (P + R)</td><td>[0, 1]</td>
+<td>ממוצע הרמוני של דיוק ורגישות. נגרר לערך הנמוך מביניהם, מדד מאוזן.</td></tr>
+<tr><td>Fβ</td><td>(1+β²)·P·R / (β²·P + R)</td><td>[0, 1]</td>
+<td>F1 כללי עם משקל. β=2 מעדיף רגישות, β=0.5 מעדיף דיוק.</td></tr>
+<tr><td>Specificity</td><td>TN / (TN + FP)</td><td>[0, 1]</td>
+<td>סגוליות — מכל השליליים האמיתיים, איזה אחוז המודל זיהה נכון. משמש ברפואה.</td></tr>
+<tr><td>Accuracy</td><td>(TP + TN) / ALL</td><td>[0, 1]</td>
+<td>אחוז התחזיות הנכונות מתוך כולן. מטעה כשקלאסים לא מאוזנים.</td></tr>
+<tr><td>IoU</td><td>|A ∩ B| / |A ∪ B|</td><td>[0, 1]</td>
+<td>יחס חפיפה לאיחוד בין שתי תיבות. מעל 0.5 נחשב זיהוי תקף ב-COCO.</td></tr>
+<tr><td>GIoU</td><td>IoU - |C − A∪B| / |C|</td><td>[-1, 1]</td>
+<td>IoU מוכלל — מעניש גם כשהתיבות רחוקות לגמרי ו-IoU הרגיל שווה אפס.</td></tr>
+<tr><td>mAP</td><td>(1/N)·Σ AP_class</td><td>[0, 1]</td>
+<td>ממוצע Average Precision על פני כל הקלאסים. המדד המרכזי להשוואת מזהי עצמים.</td></tr>
+<tr><td>AP</td><td>∫₀¹ p(r) dr</td><td>[0, 1]</td>
+<td>שטח מתחת לעקומת Precision-Recall עבור קלאס אחד.</td></tr>
+<tr><td>MOTA</td><td>1 - (FN+FP+IDSW)/GT</td><td>(-∞, 1]</td>
+<td>מדד איכות למעקב — סופר פספוסים, התראות שווא והחלפות זהות של אובייקט.</td></tr>
+<tr><td>MOTP</td><td>ממוצע IoU בהתאמות</td><td>[0, 1]</td>
+<td>דיוק מיקום של תיבות מעקב — כמה מדויקת תיבת המעקב יחסית לאמת.</td></tr>
+<tr><td>HOTA</td><td>√(DetA · AssA)</td><td>[0, 1]</td>
+<td>המדד המודרני למעקב — איזון בין זיהוי לקישור זהויות לאורך זמן.</td></tr>
+<tr><td>Cosine Sim</td><td>(a·b) / (‖a‖·‖b‖)</td><td>[-1, 1]</td>
+<td>דמיון קוסינוס — מודד את הזווית בין שני וקטורים. סטנדרט ל-embeddings.</td></tr>
+<tr><td>Cross Entropy</td><td>-Σ y · log(ŷ)</td><td>[0, ∞)</td>
+<td>אנטרופיה חוצה — המרחק בין התפלגות התחזית להתפלגות האמת. לקלסיפיקציה.</td></tr>
+<tr><td>Focal Loss</td><td>-(1-p)^γ · log(p)</td><td>[0, ∞)</td>
+<td>Cross Entropy עם משקל שמוריד תרומת דגימות קלות. לחוסר איזון קיצוני.</td></tr>
+<tr><td>Output size (conv)</td><td>floor((in+2P-K)/S)+1</td><td>שלם</td>
+<td>גודל הפלט של שכבת קונבולוציה לפי קלט, ריפוד, גרעין וצעד.</td></tr>
+<tr><td>Receptive Field</td><td>RF_prev + (K-1)·Π(strides)</td><td>שלם</td>
+<td>שדה הקליטה — גודל האזור בקלט שמשפיע על נוירון בשכבה עמוקה.</td></tr>
 </tbody>
 </table>
 </div>
@@ -883,6 +918,30 @@ __CSS__
 
 <div class="intro-section">
 <h3>פונקציות אקטיבציה</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" style="max-width:100%;height:auto">
+  <rect x="40" y="20" width="480" height="160" fill="#FAFAFA" stroke="#9CA3AF"/>
+  <line x1="40" y1="100" x2="520" y2="100" stroke="#6B7280" stroke-width="0.5"/>
+  <line x1="280" y1="20" x2="280" y2="180" stroke="#6B7280" stroke-width="0.5"/>
+  <text x="40" y="195" font-size="10" fill="#6B7280">-5</text>
+  <text x="515" y="195" font-size="10" fill="#6B7280">+5</text>
+  <text x="285" y="33" font-size="10" fill="#6B7280">y</text>
+  <text x="510" y="115" font-size="10" fill="#6B7280">x</text>
+  <!-- ReLU: 0 for x<0, x for x>=0 -->
+  <polyline points="40,100 280,100 520,20" fill="none" stroke="#111827" stroke-width="2"/>
+  <text x="485" y="35" font-size="11" fill="#111827" font-weight="600">ReLU</text>
+  <!-- Sigmoid -->
+  <path d="M 40,100 Q 200,100 280,50 T 520,32" fill="none" stroke="#2563EB" stroke-width="2"/>
+  <text x="485" y="55" font-size="11" fill="#2563EB" font-weight="600">Sigmoid</text>
+  <!-- Tanh: -1 to +1 -->
+  <path d="M 40,132 Q 200,132 280,100 T 520,68" fill="none" stroke="#DC2626" stroke-width="2"/>
+  <text x="485" y="75" font-size="11" fill="#DC2626" font-weight="600">Tanh</text>
+  <!-- GELU -->
+  <path d="M 40,100 Q 200,100 280,95 Q 350,80 400,55 T 520,25" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="3,3"/>
+  <text x="485" y="155" font-size="11" fill="#059669" font-weight="600">GELU</text>
+</svg>
+<div class="fig-caption">השוואת פונקציות אקטיבציה עיקריות. ציר x: קלט z. ציר y: פלט f(z).</div>
+</div>
 <table class="intro-table">
 <thead><tr><th>פונקציה</th><th>נוסחה</th><th>טווח</th><th>שימוש עיקרי</th></tr></thead>
 <tbody>
@@ -903,6 +962,86 @@ __CSS__
 
 <div class="intro-section">
 <h3>יסודות CNN - קונבולוציה, פילטרים, מבנה</h3>
+<div class="intro-figure-row">
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" style="max-width:100%;height:auto">
+  <text x="160" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">פעולת קונבולוציה</text>
+  <!-- Input 5x5 -->
+  <g>
+  <text x="50" y="30" text-anchor="middle" font-size="10" fill="#6B7280">קלט 5×5</text>
+  <g font-family="monospace" font-size="10" fill="#111">
+    <rect x="10" y="35" width="80" height="80" fill="#FFF" stroke="#9CA3AF"/>
+    <rect x="10" y="35" width="48" height="48" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="20" y="50">3</text><text x="36" y="50">1</text><text x="52" y="50">2</text><text x="68" y="50">0</text><text x="84" y="50">1</text>
+    <text x="20" y="66">0</text><text x="36" y="66">2</text><text x="52" y="66">1</text><text x="68" y="66">3</text><text x="84" y="66">0</text>
+    <text x="20" y="82">1</text><text x="36" y="82">0</text><text x="52" y="82">2</text><text x="68" y="82">1</text><text x="84" y="82">2</text>
+    <text x="20" y="98">2</text><text x="36" y="98">1</text><text x="52" y="98">0</text><text x="68" y="98">2</text><text x="84" y="98">1</text>
+    <text x="20" y="114">1</text><text x="36" y="114">3</text><text x="52" y="114">2</text><text x="68" y="114">0</text><text x="84" y="114">1</text>
+  </g>
+  </g>
+  <!-- Arrow -->
+  <path d="M 100 75 L 130 75" stroke="#111" stroke-width="1.5" fill="none" marker-end="url(#ar1)"/>
+  <defs><marker id="ar1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6 Z" fill="#111"/>
+  </marker></defs>
+  <!-- Kernel -->
+  <g>
+  <text x="170" y="30" text-anchor="middle" font-size="10" fill="#6B7280">גרעין 3×3</text>
+  <g font-family="monospace" font-size="10" fill="#111">
+    <rect x="140" y="35" width="60" height="60" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+    <text x="150" y="50">1</text><text x="166" y="50">0</text><text x="182" y="50">-1</text>
+    <text x="150" y="66">1</text><text x="166" y="66">0</text><text x="182" y="66">-1</text>
+    <text x="150" y="82">1</text><text x="166" y="82">0</text><text x="182" y="82">-1</text>
+  </g>
+  </g>
+  <!-- Arrow -->
+  <path d="M 200 75 L 230 75" stroke="#111" stroke-width="1.5" fill="none" marker-end="url(#ar1)"/>
+  <!-- Output -->
+  <g>
+  <text x="280" y="30" text-anchor="middle" font-size="10" fill="#6B7280">פלט 3×3</text>
+  <g font-family="monospace" font-size="10" fill="#111">
+    <rect x="240" y="35" width="60" height="60" fill="#FFF" stroke="#9CA3AF"/>
+    <rect x="240" y="35" width="20" height="20" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="250" y="50">3</text><text x="266" y="50">-5</text><text x="282" y="50">-1</text>
+    <text x="250" y="66">-1</text><text x="266" y="66">2</text><text x="282" y="66">0</text>
+    <text x="250" y="82">3</text><text x="266" y="82">-2</text><text x="282" y="82">1</text>
+  </g>
+  </g>
+  <!-- Legend -->
+  <text x="160" y="140" text-anchor="middle" font-size="9" fill="#92400E">צהוב: חלון 3×3 של הקלט שמוכפל element-wise בגרעין</text>
+  <text x="160" y="155" text-anchor="middle" font-size="9" fill="#166534">ירוק: מיקום הפלט המתאים (סכום המכפלות)</text>
+  <text x="160" y="170" text-anchor="middle" font-size="9" fill="#2563EB">כחול: הגרעין זז ב-stride=1, החלון מזיז ימינה ולמטה</text>
+</svg>
+<div class="fig-caption">קונבולוציה 2D: גרעין מחליק על הקלט, כל מיקום מייצר פיקסל אחד בפלט.</div>
+</div>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" style="max-width:100%;height:auto">
+  <text x="160" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">Padding: valid מול same</text>
+  <!-- Valid (no padding) -->
+  <g>
+    <text x="70" y="35" text-anchor="middle" font-size="10" fill="#6B7280">valid (ללא ריפוד)</text>
+    <rect x="30" y="40" width="80" height="80" fill="#FFF" stroke="#9CA3AF"/>
+    <text x="70" y="85" text-anchor="middle" font-size="12" fill="#111">5×5</text>
+    <text x="70" y="128" text-anchor="middle" font-size="9" fill="#6B7280">kernel 3×3</text>
+    <rect x="50" y="138" width="40" height="30" fill="#DCFCE7" stroke="#16A34A"/>
+    <text x="70" y="158" text-anchor="middle" font-size="11" fill="#166534">פלט 3×3</text>
+  </g>
+  <!-- Same padding -->
+  <g>
+    <text x="250" y="35" text-anchor="middle" font-size="10" fill="#6B7280">same (ריפוד=1)</text>
+    <!-- Padded area -->
+    <rect x="195" y="40" width="110" height="80" fill="#FEF3C7" stroke="#F59E0B" stroke-dasharray="3,2"/>
+    <rect x="210" y="51" width="80" height="58" fill="#FFF" stroke="#9CA3AF"/>
+    <text x="250" y="85" text-anchor="middle" font-size="12" fill="#111">5×5</text>
+    <text x="195" y="51" font-size="7" fill="#92400E">0 0 0 0 0</text>
+    <text x="250" y="128" text-anchor="middle" font-size="9" fill="#6B7280">kernel 3×3</text>
+    <rect x="210" y="138" width="80" height="30" fill="#DCFCE7" stroke="#16A34A"/>
+    <text x="250" y="158" text-anchor="middle" font-size="11" fill="#166534">פלט 5×5</text>
+  </g>
+</svg>
+<div class="fig-caption">valid מצמצם את הפלט. same מוסיף אפסים בקצוות ושומר על הגודל.</div>
+</div>
+</div>
 <p><b>Kernel / Filter</b> - מטריצה קטנה של משקלים (בד"כ 3×3, 5×5, או 7×7) שמחליקה על הקלט ומחשבת מכפלה אלמנטית בכל מיקום. כל kernel מזהה דפוס מקומי אחד (קצה אנכי, קצה אופקי, גוון ורוד, וכו').</p>
 <p><b>Channels</b> - תמונת RGB היא קלט בגודל [3 × H × W]. שכבת conv עם 32 פילטרים מייצרת feature map בגודל [32 × H' × W']. כל אחד מ-32 הערוצים הוא "מפת תגובה" של פילטר אחד על התמונה.</p>
 <p><b>Stride</b> - צעד ההזזה של הפילטר. stride=1 = מזיז פיקסל אחד בכל צעד, stride=2 = מדלג על פיקסל וחוצה את רזולוציית הפלט.</p>
@@ -929,6 +1068,45 @@ __CSS__
 
 <div class="intro-section">
 <h3>אימון - Backprop, Gradient Descent, Optimizers</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" style="max-width:100%;height:auto">
+  <text x="200" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">בלוק Residual של ResNet</text>
+  <!-- Input x -->
+  <text x="30" y="90" text-anchor="middle" font-size="12" fill="#111" font-weight="700">x</text>
+  <path d="M 40 90 L 80 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar5)"/>
+  <defs><marker id="ar5" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6 Z" fill="#111"/>
+  </marker></defs>
+  <!-- Main path: conv -> relu -> conv -->
+  <rect x="85" y="75" width="70" height="30" fill="#DBEAFE" stroke="#2563EB"/>
+  <text x="120" y="95" text-anchor="middle" font-size="10" fill="#1E40AF">Conv 3×3</text>
+  <path d="M 160 90 L 180 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar5)"/>
+  <rect x="185" y="75" width="55" height="30" fill="#FEF3C7" stroke="#F59E0B"/>
+  <text x="212" y="95" text-anchor="middle" font-size="10" fill="#92400E">ReLU</text>
+  <path d="M 245 90 L 265 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar5)"/>
+  <rect x="270" y="75" width="70" height="30" fill="#DBEAFE" stroke="#2563EB"/>
+  <text x="305" y="95" text-anchor="middle" font-size="10" fill="#1E40AF">Conv 3×3</text>
+  <!-- F(x) label -->
+  <text x="200" y="65" text-anchor="middle" font-size="10" fill="#6B7280" font-style="italic">F(x)</text>
+  <!-- Skip connection -->
+  <path d="M 60 90 Q 60 40 200 40 Q 340 40 345 80" fill="none" stroke="#16A34A" stroke-width="2.5" marker-end="url(#ar5green)"/>
+  <defs><marker id="ar5green" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6 Z" fill="#16A34A"/>
+  </marker></defs>
+  <text x="200" y="30" text-anchor="middle" font-size="11" fill="#16A34A" font-weight="600">skip connection: x</text>
+  <!-- Add -->
+  <circle cx="357" cy="90" r="14" fill="#FFF" stroke="#111" stroke-width="2"/>
+  <text x="357" y="94" text-anchor="middle" font-size="14" fill="#111" font-weight="700">+</text>
+  <!-- Output -->
+  <path d="M 370 90 L 390 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar5)"/>
+  <text x="400" y="93" font-size="10" fill="#111" text-anchor="end" font-weight="600">F(x) + x</text>
+  <!-- Caption -->
+  <text x="200" y="140" text-anchor="middle" font-size="10" fill="#111">הקלט 'מדלג' על הבלוק ומתחבר לפלט</text>
+  <text x="200" y="158" text-anchor="middle" font-size="10" fill="#111">הגרדיאנט יכול לעבור ישירות אחורה ולהישמר</text>
+  <text x="200" y="174" text-anchor="middle" font-size="9" fill="#6B7280">פתר את בעיית ה-vanishing gradient בשנת 2015</text>
+</svg>
+<div class="fig-caption">בלוק Residual של ResNet: הפתרון ל-vanishing gradient ברשתות עמוקות.</div>
+</div>
 <p><b>Backpropagation</b> - אלגוריתם לחישוב גרדיאנטים של loss ביחס לכל משקל ברשת, באמצעות chain rule. עובר forward pass לחישוב הloss, אחר כך backward pass שמעביר את הגרדיאנט מהשכבה האחרונה לראשונה. הלב של אימון רשתות נוירונים.</p>
 <p><b>Gradient Descent (GD)</b> - עדכון המשקלים בכיוון הפוך לגרדיאנט: <code dir="ltr">w ← w − η·∇L</code>. η = learning rate.</p>
 <p><b>Batch GD</b> - משתמש בכל dataset לחישוב גרדיאנט אחד. מדויק אבל איטי וצורך זיכרון.</p>
@@ -981,6 +1159,60 @@ __CSS__
 
 <div class="intro-section">
 <h3>מדדי Classification - Confusion Matrix ועקומות</h3>
+<div class="intro-figure-row">
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" style="max-width:100%;height:auto">
+  <text x="140" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">Confusion Matrix</text>
+  <text x="140" y="32" text-anchor="middle" font-size="10" fill="#6B7280">חזוי (Predicted)</text>
+  <text x="25" y="110" text-anchor="middle" font-size="10" fill="#6B7280" transform="rotate(-90 25 110)">אמת (Actual)</text>
+  <!-- Header row -->
+  <text x="110" y="50" text-anchor="middle" font-size="11" fill="#111" font-weight="600">חיובי</text>
+  <text x="200" y="50" text-anchor="middle" font-size="11" fill="#111" font-weight="600">שלילי</text>
+  <!-- Row labels -->
+  <text x="55" y="85" text-anchor="middle" font-size="11" fill="#111" font-weight="600">חיובי</text>
+  <text x="55" y="145" text-anchor="middle" font-size="11" fill="#111" font-weight="600">שלילי</text>
+  <!-- Cells -->
+  <rect x="70" y="60" width="80" height="55" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="110" y="85" text-anchor="middle" font-size="14" fill="#166534" font-weight="700">TP</text>
+  <text x="110" y="100" text-anchor="middle" font-size="9" fill="#166534">True Positive</text>
+
+  <rect x="160" y="60" width="80" height="55" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="200" y="85" text-anchor="middle" font-size="14" fill="#991B1B" font-weight="700">FN</text>
+  <text x="200" y="100" text-anchor="middle" font-size="9" fill="#991B1B">False Negative</text>
+
+  <rect x="70" y="120" width="80" height="55" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="110" y="145" text-anchor="middle" font-size="14" fill="#991B1B" font-weight="700">FP</text>
+  <text x="110" y="160" text-anchor="middle" font-size="9" fill="#991B1B">False Positive</text>
+
+  <rect x="160" y="120" width="80" height="55" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="200" y="145" text-anchor="middle" font-size="14" fill="#166534" font-weight="700">TN</text>
+  <text x="200" y="160" text-anchor="middle" font-size="9" fill="#166534">True Negative</text>
+</svg>
+<div class="fig-caption">מטריצת הבלבול: ארבעת התוצאות האפשריות של מסווג בינארי.</div>
+</div>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" style="max-width:100%;height:auto">
+  <text x="140" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">עקומת ROC</text>
+  <rect x="50" y="30" width="200" height="140" fill="#FAFAFA" stroke="#9CA3AF"/>
+  <!-- Diagonal -->
+  <line x1="50" y1="170" x2="250" y2="30" stroke="#9CA3AF" stroke-dasharray="3,3" stroke-width="1"/>
+  <text x="230" y="75" font-size="9" fill="#6B7280">אקראי</text>
+  <!-- Perfect corner -->
+  <circle cx="50" cy="30" r="3" fill="#16A34A"/>
+  <text x="60" y="38" font-size="9" fill="#16A34A">מושלם</text>
+  <!-- Good curve -->
+  <path d="M 50,170 Q 80,80 120,50 T 250,30" fill="none" stroke="#16A34A" stroke-width="2"/>
+  <text x="155" y="85" font-size="10" fill="#16A34A" font-weight="600">AUC גבוה</text>
+  <!-- Bad curve -->
+  <path d="M 50,170 Q 130,150 180,100 T 250,30" fill="none" stroke="#DC2626" stroke-width="2"/>
+  <text x="155" y="140" font-size="10" fill="#DC2626" font-weight="600">AUC נמוך</text>
+  <!-- Axes -->
+  <text x="150" y="190" text-anchor="middle" font-size="10" fill="#111">FPR (Specificity'=1 -)</text>
+  <text x="25" y="100" text-anchor="middle" font-size="10" fill="#111" transform="rotate(-90 25 100)">TPR (Recall)</text>
+</svg>
+<div class="fig-caption">ROC: ככל שהעקומה קרובה יותר לפינה שמאל-עליון, AUC גבוה יותר (מסווג טוב יותר).</div>
+</div>
+</div>
 <p><b>Confusion Matrix</b> - טבלת 2×2 (לבינארי) או N×N (למולטיקלאס) שמציגה תחזיות מול אמת.</p>
 <table class="intro-table">
 <thead><tr><th></th><th>חזוי חיובי</th><th>חזוי שלילי</th></tr></thead>
@@ -1005,6 +1237,50 @@ __CSS__
 
 <div class="intro-section">
 <h3>מדדי Detection - IoU ו-mAP</h3>
+<div class="intro-figure-row">
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" style="max-width:100%;height:auto">
+  <text x="140" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">IoU - יחס חפיפה לאיחוד</text>
+  <rect x="20" y="30" width="240" height="140" fill="#FAFAFA" stroke="#9CA3AF"/>
+  <!-- Ground truth box (green) -->
+  <rect x="50" y="55" width="110" height="95" fill="rgba(22,163,74,0.20)" stroke="#16A34A" stroke-width="2.5"/>
+  <text x="50" y="50" font-size="10" fill="#166534" font-weight="600">אמת (GT)</text>
+  <!-- Predicted box (blue) -->
+  <rect x="95" y="80" width="130" height="75" fill="rgba(37,99,235,0.20)" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="225" y="50" font-size="10" fill="#2563EB" font-weight="600" text-anchor="end">חיזוי</text>
+  <!-- Intersection -->
+  <rect x="95" y="80" width="65" height="70" fill="rgba(234,88,12,0.40)" stroke="#EA580C" stroke-width="1.5"/>
+  <text x="127" y="120" text-anchor="middle" font-size="9" fill="#9A3412" font-weight="600">חפיפה</text>
+  <!-- Formula -->
+  <text x="140" y="190" text-anchor="middle" font-size="10" fill="#111">IoU = שטח חפיפה / שטח איחוד</text>
+</svg>
+<div class="fig-caption">IoU: שטח הכתום (חפיפה) חלקי סכום השטחים הירוק+כחול פחות הכתום.</div>
+</div>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" style="max-width:100%;height:auto">
+  <text x="140" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">NMS - לפני ואחרי</text>
+  <!-- Before -->
+  <text x="75" y="35" text-anchor="middle" font-size="10" fill="#6B7280">לפני NMS</text>
+  <rect x="25" y="40" width="100" height="100" fill="#FFF" stroke="#9CA3AF"/>
+  <rect x="35" y="55" width="70" height="55" fill="none" stroke="#DC2626" stroke-width="2"/>
+  <rect x="45" y="60" width="70" height="55" fill="none" stroke="#DC2626" stroke-width="2"/>
+  <rect x="40" y="65" width="70" height="55" fill="none" stroke="#DC2626" stroke-width="2"/>
+  <text x="75" y="155" text-anchor="middle" font-size="9" fill="#991B1B">3 תיבות חופפות</text>
+  <!-- Arrow -->
+  <path d="M 130 90 L 160 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <defs><marker id="ar2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6 Z" fill="#111"/>
+  </marker></defs>
+  <!-- After -->
+  <text x="215" y="35" text-anchor="middle" font-size="10" fill="#6B7280">אחרי NMS</text>
+  <rect x="165" y="40" width="100" height="100" fill="#FFF" stroke="#9CA3AF"/>
+  <rect x="180" y="60" width="70" height="55" fill="none" stroke="#16A34A" stroke-width="2.5"/>
+  <text x="215" y="155" text-anchor="middle" font-size="9" fill="#166534">רק הבטוחה ביותר</text>
+  <text x="140" y="185" text-anchor="middle" font-size="9" fill="#6B7280">ממיינים לפי ביטחון, מוחקים את החופפות עם IoU &gt; 0.5</text>
+</svg>
+<div class="fig-caption">NMS (Non-Maximum Suppression): מסיר חיזויים כפולים של אותו אובייקט.</div>
+</div>
+</div>
 <p><b>IoU (Intersection over Union) / Jaccard Index</b> - <code dir="ltr">IoU = |A ∩ B| / |A ∪ B|</code>. מדד לקרבה בין תיבה חזויה לתיבת אמת. 0 = אין חפיפה, 1 = חפיפה מושלמת. סף מקובל: 0.5.</p>
 <p><b>Ground Truth (GT)</b> - התיבה האמיתית, תויגה ידנית.</p>
 <p><b>Prediction</b> - התיבה שהמודל חזה.</p>
@@ -1035,6 +1311,47 @@ __CSS__
 
 <div class="intro-section">
 <h3>ארכיטקטורות ל-Object Detection</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 180" style="max-width:100%;height:auto">
+  <text x="270" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">Backbone → Neck → Head</text>
+  <!-- Image -->
+  <rect x="15" y="50" width="75" height="75" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="52" y="93" text-anchor="middle" font-size="11" fill="#1E40AF" font-weight="600">תמונה</text>
+  <text x="52" y="140" text-anchor="middle" font-size="9" fill="#6B7280">640×640</text>
+  <!-- Arrow -->
+  <path d="M 95 87 L 125 87" stroke="#111" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <defs><marker id="ar3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6 Z" fill="#111"/>
+  </marker></defs>
+  <!-- Backbone -->
+  <rect x="130" y="40" width="120" height="100" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="190" y="75" text-anchor="middle" font-size="12" fill="#92400E" font-weight="700">Backbone</text>
+  <text x="190" y="93" text-anchor="middle" font-size="10" fill="#92400E">CSPDarknet</text>
+  <text x="190" y="108" text-anchor="middle" font-size="10" fill="#92400E">/ ResNet</text>
+  <text x="190" y="125" text-anchor="middle" font-size="9" fill="#6B7280">שולף פיצ'רים</text>
+  <!-- Arrow -->
+  <path d="M 255 87 L 285 87" stroke="#111" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <!-- Neck -->
+  <rect x="290" y="40" width="120" height="100" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="350" y="75" text-anchor="middle" font-size="12" fill="#166534" font-weight="700">Neck</text>
+  <text x="350" y="93" text-anchor="middle" font-size="10" fill="#166534">FPN + PAN</text>
+  <text x="350" y="108" text-anchor="middle" font-size="10" fill="#166534">BiFPN</text>
+  <text x="350" y="125" text-anchor="middle" font-size="9" fill="#6B7280">מאחד רמות</text>
+  <!-- Arrow -->
+  <path d="M 415 87 L 445 87" stroke="#111" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <!-- Head -->
+  <rect x="450" y="40" width="85" height="100" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="492" y="75" text-anchor="middle" font-size="12" fill="#991B1B" font-weight="700">Head</text>
+  <text x="492" y="93" text-anchor="middle" font-size="10" fill="#991B1B">class + box</text>
+  <text x="492" y="108" text-anchor="middle" font-size="10" fill="#991B1B">(+ mask/pose)</text>
+  <text x="492" y="125" text-anchor="middle" font-size="9" fill="#6B7280">מוציא פלט</text>
+  <!-- Bottom labels -->
+  <text x="190" y="160" text-anchor="middle" font-size="9" fill="#6B7280">שכבות עמוקות (P3, P4, P5)</text>
+  <text x="350" y="160" text-anchor="middle" font-size="9" fill="#6B7280">ממזג בין סמנטיקה ומרחב</text>
+  <text x="492" y="160" text-anchor="middle" font-size="9" fill="#6B7280">per-scale</text>
+</svg>
+<div class="fig-caption">מבנה כללי של מזהה עצמים: Backbone שולף פיצ'רים, Neck ממזג, Head מחזה.</div>
+</div>
 <p><b>Two-stage detectors (R-CNN family)</b>:
 <ul>
 <li><b>R-CNN (2014)</b>: Selective Search מוציא ~2000 region proposals, CNN מריץ על כל אחת. איטי (40 שניות לתמונה).</li>
@@ -1112,6 +1429,42 @@ __CSS__
 
 <div class="intro-section">
 <h3>Tracking</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" style="max-width:100%;height:auto">
+  <text x="280" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">צינור Tracking-by-Detection</text>
+  <!-- Detection -->
+  <rect x="10" y="40" width="100" height="70" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="60" y="68" text-anchor="middle" font-size="11" fill="#92400E" font-weight="700">Detection</text>
+  <text x="60" y="85" text-anchor="middle" font-size="9" fill="#92400E">YOLO/Faster R-CNN</text>
+  <text x="60" y="99" text-anchor="middle" font-size="9" fill="#92400E">פריים → תיבות</text>
+  <path d="M 115 75 L 145 75" stroke="#111" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <defs><marker id="ar4" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6 Z" fill="#111"/>
+  </marker></defs>
+  <!-- Kalman predict -->
+  <rect x="150" y="40" width="100" height="70" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="200" y="68" text-anchor="middle" font-size="11" fill="#1E40AF" font-weight="700">Kalman Predict</text>
+  <text x="200" y="85" text-anchor="middle" font-size="9" fill="#1E40AF">x̂ = F·x + B·u</text>
+  <text x="200" y="99" text-anchor="middle" font-size="9" fill="#1E40AF">חיזוי מצב חדש</text>
+  <path d="M 255 75 L 285 75" stroke="#111" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <!-- Hungarian -->
+  <rect x="290" y="40" width="100" height="70" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="340" y="68" text-anchor="middle" font-size="11" fill="#166534" font-weight="700">Hungarian</text>
+  <text x="340" y="85" text-anchor="middle" font-size="9" fill="#166534">IoU / cosine sim</text>
+  <text x="340" y="99" text-anchor="middle" font-size="9" fill="#166534">שיוך (matching)</text>
+  <path d="M 395 75 L 425 75" stroke="#111" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <!-- Update -->
+  <rect x="430" y="40" width="120" height="70" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="490" y="68" text-anchor="middle" font-size="11" fill="#991B1B" font-weight="700">Update + Re-ID</text>
+  <text x="490" y="85" text-anchor="middle" font-size="9" fill="#991B1B">OSNet embedding</text>
+  <text x="490" y="99" text-anchor="middle" font-size="9" fill="#991B1B">לזיהוי חזרות</text>
+  <!-- Loop arrow -->
+  <path d="M 490 115 Q 490 150 200 150 Q 50 150 60 115" fill="none" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ar4)"/>
+  <text x="280" y="170" text-anchor="middle" font-size="10" fill="#6B7280">פריים הבא: חוזרים על הצינור עם מצב מעודכן</text>
+  <text x="280" y="192" text-anchor="middle" font-size="9" fill="#6B7280">מזהים חדשים יקבלו ID חדש; שכבר במעקב → עדכון קיים</text>
+</svg>
+<div class="fig-caption">SORT/DeepSORT/ByteTrack: Detection לכל פריים + Kalman+Hungarian ל-association.</div>
+</div>
 <p><b>Multi-Object Tracking (MOT)</b> - מעקב אחרי כמה אובייקטים בו-זמנית על פני פריימים. בעיות עיקריות: association (מי הוא מי בין פריימים), occlusion (הסתרה זמנית), new/exit tracks.</p>
 <p><b>Tracking-by-Detection</b> - הפרדיגמה המקובלת: מזהה עצמאי לכל פריים, ואז tracker שמקשר detections עוקבות.</p>
 <p><b>Kalman Filter</b> - מסנן סטטיסטי שמעריך מצב של system על פני זמן עם מדידות רועשות. שני שלבים בכל פריים:
@@ -1138,6 +1491,63 @@ __CSS__
 
 <div class="intro-section">
 <h3>Pose Estimation</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 320" style="max-width:280px;height:auto">
+  <text x="140" y="15" text-anchor="middle" font-size="12" fill="#111" font-weight="600">17 נקודות ציון של COCO</text>
+  <!-- Skeleton connections (draw first so they appear behind dots) -->
+  <g stroke="#2563EB" stroke-width="2" fill="none">
+    <!-- Head to shoulders -->
+    <line x1="140" y1="45" x2="115" y2="90"/>
+    <line x1="140" y1="45" x2="165" y2="90"/>
+    <!-- Shoulders across -->
+    <line x1="115" y1="90" x2="165" y2="90"/>
+    <!-- Left arm -->
+    <line x1="115" y1="90" x2="95" y2="145"/>
+    <line x1="95" y1="145" x2="85" y2="200"/>
+    <!-- Right arm -->
+    <line x1="165" y1="90" x2="185" y2="145"/>
+    <line x1="185" y1="145" x2="195" y2="200"/>
+    <!-- Torso to hips -->
+    <line x1="115" y1="90" x2="120" y2="180"/>
+    <line x1="165" y1="90" x2="160" y2="180"/>
+    <line x1="120" y1="180" x2="160" y2="180"/>
+    <!-- Left leg -->
+    <line x1="120" y1="180" x2="115" y2="240"/>
+    <line x1="115" y1="240" x2="110" y2="295"/>
+    <!-- Right leg -->
+    <line x1="160" y1="180" x2="165" y2="240"/>
+    <line x1="165" y1="240" x2="170" y2="295"/>
+  </g>
+  <!-- Keypoints -->
+  <g fill="#DC2626" stroke="#991B1B" stroke-width="1">
+    <!-- Face -->
+    <circle cx="140" cy="45" r="4"/> <text x="148" y="48" font-size="8" fill="#111">אף</text>
+    <circle cx="133" cy="40" r="3"/>
+    <circle cx="147" cy="40" r="3"/>
+    <circle cx="127" cy="45" r="3"/>
+    <circle cx="153" cy="45" r="3"/>
+    <!-- Shoulders -->
+    <circle cx="115" cy="90" r="4"/> <text x="80" y="85" font-size="8" fill="#111">כתף שמ'</text>
+    <circle cx="165" cy="90" r="4"/> <text x="175" y="85" font-size="8" fill="#111">כתף ימ'</text>
+    <!-- Elbows -->
+    <circle cx="95" cy="145" r="4"/> <text x="60" y="150" font-size="8" fill="#111">מרפק שמ'</text>
+    <circle cx="185" cy="145" r="4"/> <text x="195" y="150" font-size="8" fill="#111">מרפק ימ'</text>
+    <!-- Wrists -->
+    <circle cx="85" cy="200" r="4"/> <text x="50" y="205" font-size="8" fill="#111">שורש שמ'</text>
+    <circle cx="195" cy="200" r="4"/> <text x="205" y="205" font-size="8" fill="#111">שורש ימ'</text>
+    <!-- Hips -->
+    <circle cx="120" cy="180" r="4"/> <text x="80" y="175" font-size="8" fill="#111">אגן שמ'</text>
+    <circle cx="160" cy="180" r="4"/> <text x="170" y="175" font-size="8" fill="#111">אגן ימ'</text>
+    <!-- Knees -->
+    <circle cx="115" cy="240" r="4"/> <text x="80" y="245" font-size="8" fill="#111">ברך שמ'</text>
+    <circle cx="165" cy="240" r="4"/> <text x="175" y="245" font-size="8" fill="#111">ברך ימ'</text>
+    <!-- Ankles -->
+    <circle cx="110" cy="295" r="4"/> <text x="75" y="300" font-size="8" fill="#111">קרסול שמ'</text>
+    <circle cx="170" cy="295" r="4"/> <text x="180" y="300" font-size="8" fill="#111">קרסול ימ'</text>
+  </g>
+</svg>
+<div class="fig-caption">17 נקודות ציון של COCO: פנים (5), כתפיים (2), מרפקים (2), שורשי כף יד (2), אגן (2), ברכיים (2), קרסוליים (2).</div>
+</div>
 <p><b>Pose Estimation</b> - זיהוי מפרקי גוף (keypoints). סטנדרט COCO: 17 keypoints (אף, 2 עיניים, 2 אוזניים, 2 כתפיים, 2 מרפקים, 2 שורשי כף יד, 2 אגנים, 2 ברכיים, 2 קרסוליים).</p>
 <p><b>Top-down</b> - שלב 1: detection של תיבות אנשים. שלב 2: pose על כל תיבה בנפרד. יתרון: pose model רואה אדם בגודל מלא → מדויק. חיסרון: יקר (forward pass לכל אדם).</p>
 <p><b>Bottom-up</b> - שלב 1: מוצא את כל הkeypoints בתמונה. שלב 2: קיבוץ לאנשים. יתרון: קצב תלוי ברזולוציה, לא במספר אנשים. חיסרון: פחות מדויק, בעיות קיבוץ.</p>
