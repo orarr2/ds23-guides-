@@ -3221,10 +3221,27 @@ footer.bottomnav {
 
 @media (max-width: 720px) {
   .topbar .title { font-size: 13px; }
-  .topbar .counter { display: none; }
+  .topbar .counter { font-size: 12px; padding: 2px 8px; background: rgba(255,255,255,0.18); border-radius: 10px; }
   .topbar .score { font-size: 11px; padding: 3px 7px; min-width: 56px; }
   .entry-head h2 { font-size: 18px; }
   .question-prompt { font-size: 14px; }
+  .dots {
+    flex-wrap: nowrap;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    justify-content: flex-start;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 4px;
+  }
+  .dots::-webkit-scrollbar { display: none; }
+  .dot {
+    min-width: 30px; height: 30px; padding: 0 8px;
+    flex-shrink: 0; scroll-snap-align: center;
+    font-size: 11px; line-height: 30px;
+  }
 }
 
 /* Results page */
@@ -3398,11 +3415,12 @@ JS = r"""
   function renderDots() {
     var dots = qs('#dots');
     dots.innerHTML = '';
+    var activeDot = null;
     for (var i = 0; i < slides.length; i++) {
       var d = document.createElement('button');
       d.className = 'dot';
       d.textContent = (slides[i].dataset.layer === 'results') ? 'ת' : (i + 1);
-      if (i === state.current) d.classList.add('active');
+      if (i === state.current) { d.classList.add('active'); activeDot = d; }
       if (i < totalQ) {
         if (state.marked[i]) d.classList.add('marked');
         if (state.answers[i] !== null) {
@@ -3417,6 +3435,10 @@ JS = r"""
       }
       (function(k) { d.addEventListener('click', function() { go(k); }); })(i);
       dots.appendChild(d);
+    }
+    if (activeDot && activeDot.scrollIntoView) {
+      try { activeDot.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'instant'}); }
+      catch(e) { activeDot.scrollIntoView(); }
     }
   }
 
