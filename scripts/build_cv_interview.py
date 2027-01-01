@@ -97,12 +97,8 @@ def bold_fmt(s: str) -> str:
     return out
 
 
-def slide_html(q: Q, idx: int) -> str:
-    diff_class = DIFF_CLASS[q.difficulty]
-    project_chip = (
-        f'<span class="chip project">פרויקט: {esc(q.project)}</span>'
-        if q.project else ""
-    )
+def question_html(q, global_idx: int) -> str:
+    """Render a single question as a compact article inside a page."""
     opts_html = []
     for i, opt_text in enumerate(q.options):
         opts_html.append(
@@ -111,46 +107,45 @@ def slide_html(q: Q, idx: int) -> str:
             f'<div class="opt-content">{bold_fmt(opt_text)}</div>'
             f'</div>'
         )
-    # Stimulus SVG (for visual questions)
     stimulus_html = ""
     if hasattr(q, 'stimulus_svg') and q.stimulus_svg:
         stimulus_html = f'<div class="stimulus">{q.stimulus_svg}</div>'
-    # Solution content
     sol_parts = [f'<div class="sol-answer">{fmt_multiline(q.answer)}</div>']
     if q.code:
         sol_parts.append(f'<pre class="code">{esc(q.code)}</pre>')
     if q.gotchas:
         sol_parts.append(
-            f'<div class="sol-gotchas"><strong>⚠️ Gotchas:</strong> {bold_fmt(q.gotchas)}</div>'
+            f'<div class="sol-gotchas"><strong>שים לב:</strong> {bold_fmt(q.gotchas)}</div>'
         )
     if q.followups:
         sol_parts.append(
-            f'<div class="sol-followups"><strong>🎯 Follow-ups:</strong> {bold_fmt(q.followups)}</div>'
+            f'<div class="sol-followups"><strong>להעמקה:</strong> {bold_fmt(q.followups)}</div>'
         )
     solution = "".join(sol_parts)
-
-    # Page number = idx // 10 + 1 (10 questions per page)
-    page_num = idx // 10 + 1
     return (
-        f'<section class="slide" data-idx="{idx}" data-page="{page_num}" '
-        f'data-correct="{q.correct}" data-qid="{esc(q.qid)}" '
-        f'data-difficulty="{q.difficulty}">'
-        f'<div class="layer-context">שאלה {idx + 1}</div>'
-        f'<div class="entry-head"><h2>{esc(q.title)}</h2><span class="qid">{esc(q.qid)}</span></div>'
-        f'<div class="meta-row">'
-        f'<span class="chip {diff_class}">רמה: {esc(DIFF_LABEL[q.difficulty])}</span>'
-        f'{project_chip}'
-        f'</div>'
+        f'<article class="question" data-idx="{global_idx}" data-correct="{q.correct}" '
+        f'data-qid="{esc(q.qid)}">'
+        f'<div class="q-num">שאלה {global_idx + 1}</div>'
+        f'<h3 class="q-title">{esc(q.title)}</h3>'
         f'<div class="question-prompt">{bold_fmt(q.prompt)}</div>'
         f'{stimulus_html}'
         f'<div class="options-grid">{"".join(opts_html)}</div>'
-        f'<div class="q-actions">'
-        f'<button class="mark-btn" data-action="mark">⚑ סמן לחזרה</button>'
-        f'<button data-action="clear">נקה בחירה</button>'
-        f'</div>'
         f'<details class="solution"><summary>הצג פתרון מלא</summary>'
         f'<div class="sol-body">{solution}</div>'
         f'</details>'
+        f'</article>'
+    )
+
+
+def page_html(questions, page_num: int, start_global_idx: int) -> str:
+    """Render a page containing up to 10 questions."""
+    q_blocks = [question_html(q, start_global_idx + i) for i, q in enumerate(questions)]
+    first = start_global_idx + 1
+    last = start_global_idx + len(questions)
+    return (
+        f'<section class="slide page-of-questions" data-page="{page_num}">'
+        f'<div class="page-header-strip">עמוד {page_num} · שאלות {first}–{last}</div>'
+        f'{"".join(q_blocks)}'
         f'</section>'
     )
 
@@ -183,26 +178,28 @@ html, body {
   overflow: hidden;
 }
 
-/* Topbar — solid, no gradient */
+/* Topbar — compact, no timer */
 header.topbar {
-  position: fixed; top: 0; right: 0; left: 0; height: 56px;
+  position: fixed; top: 0; right: 0; left: 0; height: 48px;
   background: var(--accent); color: white;
-  display: flex; align-items: center; padding: 0 18px;
+  display: flex; align-items: center; padding: 0 12px;
   z-index: 10; border-bottom: 1px solid var(--accent);
-  gap: 10px;
+  gap: 8px;
 }
 .topbar .menu-btn { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3);
-  font-size: 20px; padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+  font-size: 18px; padding: 3px 10px; border-radius: 3px; cursor: pointer; }
 .topbar .menu-btn:hover { background: rgba(255,255,255,0.1); }
-.topbar .title { font-size: 15px; font-weight: 600; flex: 1; }
-.topbar .timer { font-family: Consolas, monospace; font-size: 14px; opacity: 0.85; }
+.topbar .title { font-size: 14px; font-weight: 600; flex: 1; }
 .topbar .score {
-  font-size: 13px; padding: 3px 10px;
-  border: 1px solid rgba(255,255,255,0.3); border-radius: 4px;
+  font-size: 12px; padding: 3px 8px;
+  border: 1px solid rgba(255,255,255,0.3); border-radius: 3px;
   white-space: nowrap;
 }
-.topbar .counter { font-size: 13px; opacity: 0.85; direction: ltr; padding: 3px 10px;
-  border: 1px solid rgba(255,255,255,0.3); border-radius: 4px; }
+.topbar .counter { font-size: 12px; opacity: 0.9; padding: 3px 8px;
+  border: 1px solid rgba(255,255,255,0.3); border-radius: 3px; white-space: nowrap; }
+@media (max-width: 500px) {
+  .topbar .title { display: none; }
+}
 
 .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 20; display: none; }
 .drawer-backdrop.open { display: block; }
@@ -243,33 +240,39 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--muted); }
 .drawer-actions .danger:hover { background: #000; }
 
 .slides-area {
-  position: fixed; top: 56px; bottom: 76px; right: 0; left: 0;
-  overflow-y: auto; padding: 24px 32px; background: var(--surface);
+  position: fixed; top: 48px; bottom: 56px; right: 0; left: 0;
+  overflow-y: auto; padding: 10px 14px; background: var(--surface);
 }
-@media (max-width: 720px) { .slides-area { padding: 14px 10px; } }
+@media (max-width: 720px) { .slides-area { padding: 8px 6px; } }
 .slide { display: none; max-width: 980px; margin: 0 auto; }
-.slide.active { display: block; animation: fadeIn .15s ease; }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.slide.active { display: block; }
 
-.slide .layer-context { font-size: 13px; color: var(--muted); margin-bottom: 8px; text-align: center; }
-.slide .layer-context .layer-name { font-weight: 600; color: var(--fg); }
+/* Strip at the top of each question page showing page number */
+.page-header-strip {
+  background: var(--fg); color: var(--bg);
+  padding: 8px 14px; border-radius: 4px; margin-bottom: 12px;
+  font-size: 14px; font-weight: 600; text-align: center;
+  position: sticky; top: 0; z-index: 2;
+}
 
-.entry-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-.entry-head h2 { font-size: 22px; color: var(--fg); margin: 0; }
-.entry-head .qid { font-size: 12px; color: var(--muted); direction: ltr; font-family: Consolas, monospace; }
-
-/* Meta row — all chips neutral gray. No color coding. */
-.meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12px; }
-.meta-row .chip {
-  padding: 3px 10px; border-radius: 3px;
-  background: var(--accent-soft); color: var(--muted);
-  font-weight: 500;
+/* Compact question card: each question a tight block */
+.question {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 4px; padding: 12px 14px; margin-bottom: 14px;
+}
+.question .q-num {
+  font-size: 12px; color: var(--muted); font-weight: 600;
+  margin-bottom: 4px;
+}
+.question .q-title {
+  font-size: 16px; font-weight: 700; margin: 0 0 8px 0;
+  color: var(--fg); line-height: 1.3;
 }
 
 .question-prompt {
-  background: var(--bg); padding: 14px 18px;
-  border: 1px solid var(--border); border-right: 3px solid var(--accent);
-  border-radius: 4px; margin-bottom: 14px; font-size: 16px; line-height: 1.7;
+  padding: 8px 12px; margin-bottom: 10px;
+  background: var(--surface); border-right: 3px solid var(--accent);
+  border-radius: 3px; font-size: 14px; line-height: 1.55;
 }
 .stimulus {
   background: var(--bg); padding: 16px;
@@ -331,49 +334,41 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--muted); }
   direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 14px; }
 .question-prompt strong { font-weight: 700; }
 
-.options-grid { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.options-grid { display: flex; flex-direction: column; gap: 5px; margin: 8px 0 0 0; }
 .option {
-  padding: 12px 14px; border: 1px solid var(--border); border-radius: 4px;
+  padding: 7px 10px; border: 1px solid var(--border); border-radius: 3px;
   cursor: pointer; background: var(--bg); display: flex; align-items: flex-start;
-  gap: 10px; min-height: 44px; transition: border-color .12s;
+  gap: 8px; transition: border-color .12s;
 }
 .option:hover { border-color: var(--border-strong); }
-.option .opt-label { font-size: 14px; font-weight: 700; color: var(--fg);
-  min-width: 22px;
+.option .opt-label { font-size: 12px; font-weight: 700; color: var(--fg);
+  min-width: 20px;
   border: 1px solid var(--border);
   border-radius: 50%;
-  width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
-  flex-shrink: 0; }
-.option .opt-content { flex: 1; text-align: right; font-size: 15px; line-height: 1.6; }
-.option .opt-content code { background: var(--accent-soft); padding: 1px 6px; border-radius: 3px;
-  direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 13px; }
+  width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px; }
+.option .opt-content { flex: 1; text-align: right; font-size: 13.5px; line-height: 1.5; }
+.option .opt-content code { background: var(--accent-soft); padding: 1px 5px; border-radius: 3px;
+  direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 12px; }
 .option .opt-content strong { font-weight: 700; }
-.option.selected { border-color: var(--accent); border-width: 2px; padding: 11px 13px; }
+.option.selected { border-color: var(--accent); border-width: 2px; padding: 6px 9px; }
 .option.selected .opt-label { background: var(--accent); color: white; border-color: var(--accent); }
-.option.correct { border: 2px solid var(--ok); padding: 11px 13px; }
-.option.wrong   { border: 2px solid var(--bad); padding: 11px 13px; }
+.option.correct { border: 2px solid var(--ok); padding: 6px 9px; }
+.option.wrong   { border: 2px solid var(--bad); padding: 6px 9px; }
 
-.q-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-.q-actions button {
-  padding: 7px 12px; border-radius: 4px; border: 1px solid var(--border);
-  background: var(--bg); color: var(--fg); cursor: pointer; font-size: 13px; font-family: inherit;
-}
-.q-actions button:hover { border-color: var(--border-strong); }
-.q-actions .mark-btn.active { background: var(--accent-soft); border-color: var(--border-strong); }
-
-.solution { margin-top: 14px; }
+.solution { margin-top: 8px; }
 .solution summary {
-  cursor: pointer; padding: 8px 14px;
+  cursor: pointer; padding: 5px 10px;
   background: var(--accent-soft); border: 1px solid var(--border);
-  border-radius: 4px; font-size: 14px; font-weight: 600;
+  border-radius: 3px; font-size: 12px; font-weight: 600;
   display: inline-block; list-style: none;
 }
 .solution summary::-webkit-details-marker { display: none; }
 .solution[open] summary { background: var(--accent); color: white; border-color: var(--accent); }
 .solution .sol-body {
-  margin-top: 10px; padding: 14px 18px;
-  background: var(--bg); border: 1px solid var(--border);
-  border-radius: 4px; font-size: 14px; line-height: 1.7;
+  margin-top: 8px; padding: 10px 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 3px; font-size: 13px; line-height: 1.6;
 }
 .solution .sol-body p { margin: 0 0 8px 0; }
 .solution .sol-body ul { margin: 6px 0; padding-inline-start: 20px; }
@@ -397,15 +392,15 @@ pre.code { background: var(--code-bg); color: var(--code-fg); padding: 12px 16px
 
 /* Bottom nav */
 footer.bottomnav {
-  position: fixed; bottom: 0; right: 0; left: 0; height: 76px;
+  position: fixed; bottom: 0; right: 0; left: 0; height: 56px;
   background: var(--bg); border-top: 1px solid var(--border);
-  display: flex; align-items: center; padding: 0 18px;
-  z-index: 10; gap: 14px;
+  display: flex; align-items: center; padding: 0 10px;
+  z-index: 10; gap: 10px;
 }
 .nav-arrow {
   background: var(--accent); color: white; border: none;
-  padding: 9px 18px; border-radius: 4px; cursor: pointer;
-  font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 3px; cursor: pointer;
+  font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
 }
 .nav-arrow:hover { background: #000; }
 .nav-arrow:disabled { background: var(--border); color: var(--muted); cursor: default; }
@@ -489,19 +484,15 @@ JS = r"""
   document.documentElement.classList.add('js-enabled');
 
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  function isQuestion(s) { return s.dataset.page !== 'intro' && s.dataset.page !== 'results'; }
-  function isSpecial(s) { return !isQuestion(s); }
-  var totalQ = slides.filter(isQuestion).length;
-  // First slide might be intro — question N is at slide (N + introOffset).
-  var introOffset = (slides.length > 0 && slides[0].dataset.page === 'intro') ? 1 : 0;
-  function questionNumber(slideIdx) { return slideIdx - introOffset + 1; }  // 1-indexed
-  var PAGE_SIZE = 10;
+  function isQuestionPage(s) { return s.dataset.page !== 'intro' && s.dataset.page !== 'results'; }
+  // All question articles across all pages (global question index = article order)
+  var allQuestions = Array.prototype.slice.call(document.querySelectorAll('.question'));
+  var totalQ = allQuestions.length;
   var state = {
     current: 0,
-    answers: new Array(slides.length).fill(null),
-    marked: new Array(slides.length).fill(false),
+    answers: new Array(totalQ).fill(null),
+    marked: new Array(totalQ).fill(false),
     mode: 'practice',
-    timerStart: Date.now(),
     finished: false
   };
 
@@ -512,7 +503,7 @@ JS = r"""
     try {
       localStorage.setItem('ds23-cv-interview', JSON.stringify({
         answers: state.answers, marked: state.marked, mode: state.mode,
-        timerStart: state.timerStart, finished: state.finished
+        finished: state.finished
       }));
     } catch (e) {}
   }
@@ -521,11 +512,10 @@ JS = r"""
       var raw = localStorage.getItem('ds23-cv-interview');
       if (!raw) return;
       var s = JSON.parse(raw);
-      if (s.answers && s.answers.length === slides.length) {
+      if (s.answers && s.answers.length === totalQ) {
         state.answers = s.answers;
         state.marked = s.marked || state.marked;
         state.mode = s.mode || 'practice';
-        state.timerStart = s.timerStart || Date.now();
         state.finished = !!s.finished;
       }
     } catch (e) {}
@@ -553,18 +543,18 @@ JS = r"""
     if (s.dataset.page === 'results') {
       qs('#counter').textContent = 'תוצאות';
     } else if (s.dataset.page === 'intro') {
-      qs('#counter').textContent = 'הקדמה';
+      qs('#counter').textContent = 'מדריך ההכנה';
     } else {
-      var qn = questionNumber(cur);
-      var pg = s.dataset.page;
-      qs('#counter').textContent = qn + ' / ' + totalQ + ' · עמוד ' + pg;
+      // Count question-pages only, exclude intro/results
+      var qPages = slides.filter(isQuestionPage).length;
+      var pgNum = parseInt(s.dataset.page, 10);
+      qs('#counter').textContent = 'עמוד ' + pgNum + ' מתוך ' + qPages;
     }
     var answered = 0, correct = 0;
-    for (var i = 0; i < slides.length; i++) {
-      if (!isQuestion(slides[i])) continue;
+    for (var i = 0; i < totalQ; i++) {
       if (state.answers[i] !== null) {
         answered++;
-        var c = parseInt(slides[i].dataset.correct, 10);
+        var c = parseInt(allQuestions[i].dataset.correct, 10);
         if (state.answers[i] === c) correct++;
       }
     }
@@ -587,20 +577,26 @@ JS = r"""
       var s = slides[i];
       var d = document.createElement('button');
       d.className = 'dot';
-      if (s.dataset.page === 'intro') d.textContent = 'ה';
+      if (s.dataset.page === 'intro') d.textContent = 'מ';
       else if (s.dataset.page === 'results') d.textContent = 'ת';
-      else d.textContent = questionNumber(i);
+      else d.textContent = s.dataset.page;
       if (i === state.current) { d.classList.add('active'); activeDot = d; }
-      if (isQuestion(s)) {
-        if (state.marked[i]) d.classList.add('marked');
-        if (state.answers[i] !== null) {
-          if (state.finished || state.mode === 'practice') {
-            var correct = parseInt(s.dataset.correct, 10);
-            if (state.answers[i] === correct) d.classList.add('correct');
-            else d.classList.add('wrong');
-          } else {
-            d.classList.add('answered');
+      // Page-level completion indicator (colored if all questions in page answered)
+      if (isQuestionPage(s)) {
+        var qs_in_page = Array.prototype.slice.call(s.querySelectorAll('.question'));
+        var allAnswered = true, allCorrect = true, anyAnswered = false;
+        qs_in_page.forEach(function(qel) {
+          var qIdx = parseInt(qel.dataset.idx, 10);
+          if (state.answers[qIdx] === null) { allAnswered = false; }
+          else {
+            anyAnswered = true;
+            if (state.answers[qIdx] !== parseInt(qel.dataset.correct, 10)) allCorrect = false;
           }
+        });
+        if (allAnswered && (state.finished || state.mode === 'practice')) {
+          d.classList.add(allCorrect ? 'correct' : 'wrong');
+        } else if (anyAnswered) {
+          d.classList.add('answered');
         }
       }
       (function(k) { d.addEventListener('click', function() { go(k); }); })(i);
@@ -615,45 +611,41 @@ JS = r"""
   function renderDrawerToc() {
     var toc = qs('#drawerToc');
     toc.innerHTML = '';
-    var groups = {};
-    slides.forEach(function(s, idx) {
-      if (!isQuestion(s)) return;
-      var pg = s.dataset.page;
-      if (!groups[pg]) groups[pg] = [];
-      groups[pg].push({ idx: idx, title: s.querySelector('h2').textContent, qid: s.dataset.qid });
-    });
-    // Intro link (always at top if present)
-    if (introOffset > 0) {
+    var introSlide = slides[0] && slides[0].dataset.page === 'intro' ? 0 : -1;
+    if (introSlide >= 0) {
       var introLi = document.createElement('div');
       introLi.className = 'drawer-intro-link';
       var aIntro = document.createElement('a');
       aIntro.href = '#';
       aIntro.textContent = 'מדריך ההכנה';
-      if (state.current === 0) aIntro.classList.add('active');
-      aIntro.addEventListener('click', function(e) { e.preventDefault(); closeDrawer(); go(0); });
+      if (state.current === introSlide) aIntro.classList.add('active');
+      aIntro.addEventListener('click', function(e) { e.preventDefault(); closeDrawer(); go(introSlide); });
       introLi.appendChild(aIntro);
       toc.appendChild(introLi);
     }
-    Object.keys(groups).sort(function(a,b){return +a - +b;}).forEach(function(k) {
+    slides.forEach(function(s, slideIdx) {
+      if (!isQuestionPage(s)) return;
       var det = document.createElement('details');
-      det.open = (groups[k][0].idx <= state.current && state.current <= groups[k][groups[k].length-1].idx);
+      det.open = (slideIdx === state.current);
       var sum = document.createElement('summary');
-      var first = questionNumber(groups[k][0].idx);
-      var last = questionNumber(groups[k][groups[k].length - 1].idx);
-      sum.textContent = 'עמוד ' + k + ' (שאלות ' + first + '-' + last + ')';
+      var pgNum = s.dataset.page;
+      var qs_in_page = Array.prototype.slice.call(s.querySelectorAll('.question'));
+      var first = qs_in_page.length ? parseInt(qs_in_page[0].dataset.idx, 10) + 1 : 0;
+      var last = qs_in_page.length ? parseInt(qs_in_page[qs_in_page.length - 1].dataset.idx, 10) + 1 : 0;
+      sum.textContent = 'עמוד ' + pgNum + ' (שאלות ' + first + '–' + last + ')';
       det.appendChild(sum);
       var ul = document.createElement('ul');
-      groups[k].forEach(function(item) {
+      qs_in_page.forEach(function(qel) {
+        var qIdx = parseInt(qel.dataset.idx, 10);
         var li = document.createElement('li');
         var a = document.createElement('a');
-        a.textContent = questionNumber(item.idx) + '. ' + item.title;
+        a.textContent = (qIdx + 1) + '. ' + qel.querySelector('.q-title').textContent;
         a.href = '#';
-        a.title = item.title;
-        if (state.answers[item.idx] !== null) a.classList.add('answered');
-        if (state.marked[item.idx]) a.classList.add('marked');
-        if (item.idx === state.current) a.classList.add('active');
+        if (state.answers[qIdx] !== null) a.classList.add('answered');
+        if (state.marked[qIdx]) a.classList.add('marked');
         a.addEventListener('click', function(e) {
-          e.preventDefault(); closeDrawer(); go(item.idx);
+          e.preventDefault(); closeDrawer(); go(slideIdx);
+          setTimeout(function() { qel.scrollIntoView({behavior:'smooth', block:'start'}); }, 80);
         });
         li.appendChild(a);
         ul.appendChild(li);
@@ -662,34 +654,17 @@ JS = r"""
       toc.appendChild(det);
     });
     var sp = qs('#sectionProgress');
-    var answered = 0;
-    for (var ai = 0; ai < slides.length; ai++) {
-      if (isQuestion(slides[ai]) && state.answers[ai] !== null) answered++;
-    }
+    var answered = state.answers.filter(function(a){return a !== null;}).length;
     sp.textContent = 'ענית על ' + answered + ' מתוך ' + totalQ + ' שאלות';
   }
 
-  function formatTime(ms) {
-    var total = Math.floor(ms / 1000);
-    var h = Math.floor(total / 3600);
-    var m = Math.floor((total % 3600) / 60);
-    var s = total % 60;
-    var pad = function(n) { return (n < 10 ? '0' : '') + n; };
-    if (h > 0) return pad(h) + ':' + pad(m) + ':' + pad(s);
-    return pad(m) + ':' + pad(s);
-  }
-  setInterval(function() {
-    if (state.finished) return;
-    var elapsed = Date.now() - state.timerStart;
-    qs('#timer').textContent = formatTime(elapsed);
-  }, 500);
-
-  slides.forEach(function(slide, idx) {
-    if (!isQuestion(slide)) return;
-    qsa('.option', slide).forEach(function(opt, oi) {
+  // Wire up option clicks for every question across all pages
+  allQuestions.forEach(function(qel) {
+    var qIdx = parseInt(qel.dataset.idx, 10);
+    qsa('.option', qel).forEach(function(opt, oi) {
       function select() {
-        state.answers[idx] = oi;
-        updateSlideFeedback(slide, idx);
+        state.answers[qIdx] = oi;
+        updateQuestionFeedback(qel, qIdx);
         saveState();
         renderDots();
         renderDrawerToc();
@@ -700,32 +675,13 @@ JS = r"""
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); }
       });
     });
-    qsa('[data-action="mark"]', slide).forEach(function(b) {
-      b.addEventListener('click', function() {
-        state.marked[idx] = !state.marked[idx];
-        b.classList.toggle('active', state.marked[idx]);
-        saveState();
-        renderDots();
-        renderDrawerToc();
-      });
-    });
-    qsa('[data-action="clear"]', slide).forEach(function(b) {
-      b.addEventListener('click', function() {
-        state.answers[idx] = null;
-        updateSlideFeedback(slide, idx);
-        saveState();
-        renderDots();
-        renderDrawerToc();
-        renderTopbar();
-      });
-    });
   });
 
-  function updateSlideFeedback(slide, idx) {
-    var sel = state.answers[idx];
-    var correct = parseInt(slide.dataset.correct, 10);
+  function updateQuestionFeedback(qel, qIdx) {
+    var sel = state.answers[qIdx];
+    var correct = parseInt(qel.dataset.correct, 10);
     var showFeedback = state.finished || state.mode === 'practice';
-    qsa('.option', slide).forEach(function(opt, oi) {
+    qsa('.option', qel).forEach(function(opt, oi) {
       opt.classList.remove('selected', 'correct', 'wrong');
       if (oi === sel) opt.classList.add('selected');
       if (showFeedback && sel !== null) {
@@ -733,13 +689,9 @@ JS = r"""
         if (oi === sel && sel !== correct) opt.classList.add('wrong');
       }
     });
-    var mb = qs('[data-action="mark"]', slide);
-    if (mb) mb.classList.toggle('active', state.marked[idx]);
   }
-
-  slides.forEach(function(slide, idx) {
-    if (!isQuestion(slide)) return;
-    updateSlideFeedback(slide, idx);
+  allQuestions.forEach(function(qel) {
+    updateQuestionFeedback(qel, parseInt(qel.dataset.idx, 10));
   });
 
   qs('#prevBtn').addEventListener('click', function() { go(state.current - 1); });
@@ -750,11 +702,6 @@ JS = r"""
     if (e.key === 'ArrowLeft') go(state.current + 1);
     else if (e.key === 'ArrowRight') go(state.current - 1);
     else if (e.key === 'Escape') closeDrawer();
-    else if (['1','2','3','4'].indexOf(e.key) >= 0) {
-      var opts = qsa('.option', slides[state.current]);
-      var oi = parseInt(e.key, 10) - 1;
-      if (opts[oi]) opts[oi].click();
-    }
   });
 
   function openDrawer() { qs('#drawer').classList.add('open'); qs('#drawerBackdrop').classList.add('open'); renderDrawerToc(); }
@@ -768,9 +715,8 @@ JS = r"""
     r.addEventListener('change', function() {
       state.mode = r.value;
       saveState();
-      slides.forEach(function(s, i) {
-        if (!isQuestion(s)) return;
-        updateSlideFeedback(s, i);
+      allQuestions.forEach(function(qel) {
+        updateQuestionFeedback(qel, parseInt(qel.dataset.idx, 10));
       });
       renderDots();
     });
@@ -779,23 +725,20 @@ JS = r"""
   qs('#finishBtn').addEventListener('click', function() {
     state.finished = true;
     saveState();
-    slides.forEach(function(s, i) {
-      if (!isQuestion(s)) return;
-      updateSlideFeedback(s, i);
+    allQuestions.forEach(function(qel) {
+      updateQuestionFeedback(qel, parseInt(qel.dataset.idx, 10));
     });
     go(slides.length - 1);
   });
 
   qs('#resetBtn').addEventListener('click', function() {
     if (!confirm('לאפס את כל הבחירות וההתקדמות?')) return;
-    state.answers = new Array(slides.length).fill(null);
-    state.marked = new Array(slides.length).fill(false);
+    state.answers = new Array(totalQ).fill(null);
+    state.marked = new Array(totalQ).fill(false);
     state.finished = false;
-    state.timerStart = Date.now();
     saveState();
-    slides.forEach(function(s, i) {
-      if (!isQuestion(s)) return;
-      updateSlideFeedback(s, i);
+    allQuestions.forEach(function(qel) {
+      updateQuestionFeedback(qel, parseInt(qel.dataset.idx, 10));
     });
     renderDots();
     renderDrawerToc();
@@ -808,35 +751,30 @@ JS = r"""
     var total = totalQ;
     var answered = 0, correct = 0;
     var byPage = {};
-    var byDiff = {};
-    slides.forEach(function(s, i) {
-      if (!isQuestion(s)) return;
-      var ans = state.answers[i];
-      var right = parseInt(s.dataset.correct, 10);
+    slides.forEach(function(s) {
+      if (!isQuestionPage(s)) return;
       var pg = s.dataset.page;
-      var diff = s.dataset.difficulty;
       byPage[pg] = byPage[pg] || { total: 0, correct: 0 };
-      byDiff[diff] = byDiff[diff] || { total: 0, correct: 0 };
-      byPage[pg].total++;
-      byDiff[diff].total++;
-      if (ans !== null) {
-        answered++;
-        if (ans === right) {
-          correct++;
-          byPage[pg].correct++;
-          byDiff[diff].correct++;
+      qsa('.question', s).forEach(function(qel) {
+        var qIdx = parseInt(qel.dataset.idx, 10);
+        var right = parseInt(qel.dataset.correct, 10);
+        byPage[pg].total++;
+        if (state.answers[qIdx] !== null) {
+          answered++;
+          if (state.answers[qIdx] === right) {
+            correct++;
+            byPage[pg].correct++;
+          }
         }
-      }
+      });
     });
-    var scorePct = Math.round(correct / total * 100);
-    var answeredPct = Math.round(answered / total * 100);
-    var elapsed = Date.now() - state.timerStart;
+    var scorePct = total ? Math.round(correct / total * 100) : 0;
+    var answeredPct = total ? Math.round(answered / total * 100) : 0;
     var html = '';
     html += '<div class="results-grid">';
     html += '<div class="result-card"><div class="big">' + correct + ' / ' + total + '</div><div class="label">תשובות נכונות</div></div>';
     html += '<div class="result-card"><div class="big">' + scorePct + '%</div><div class="label">ציון כללי</div></div>';
     html += '<div class="result-card"><div class="big">' + answered + ' / ' + total + '</div><div class="label">נענו (' + answeredPct + '%)</div></div>';
-    html += '<div class="result-card"><div class="big">' + formatTime(elapsed) + '</div><div class="label">זמן כולל</div></div>';
     html += '</div>';
     html += '<div class="result-breakdown"><h3>פילוח לפי עמוד</h3>';
     Object.keys(byPage).sort(function(a,b){return +a - +b;}).forEach(function(k) {
@@ -844,14 +782,6 @@ JS = r"""
       html += '<div class="row"><span>עמוד ' + k + '</span><span>' + d.correct + ' / ' + d.total + ' (' + Math.round(d.correct / d.total * 100) + '%)</span></div>';
     });
     html += '</div>';
-    html += '<div class="result-breakdown"><h3>פילוח לפי רמת קושי</h3>';
-    ['בסיסי','בינוני','מתקדם'].forEach(function(k) {
-      var d = byDiff[k];
-      if (!d) return;
-      html += '<div class="row"><span>' + k + '</span><span>' + d.correct + ' / ' + d.total + ' (' + Math.round(d.correct / d.total * 100) + '%)</span></div>';
-    });
-    html += '</div>';
-    html += '<p style="margin-top:16px;color:var(--muted);font-size:13px">הערה: המבחן הוא כלי הכנה — לא תחליף לראיון אמיתי.</p>';
     body.innerHTML = html;
   }
 
@@ -884,8 +814,7 @@ __CSS__
 <body>
 <header class="topbar">
   <button class="menu-btn" id="drawerBtn" aria-label="תפריט">☰</button>
-  <div class="title">מבחן הכנה לראיון CV — YOLO, מדדים, פרויקטים</div>
-  <div class="timer" id="timer" aria-live="polite">00:00</div>
+  <div class="title">מבחן הכנה לראיון CV</div>
   <div class="score" id="score" aria-live="polite">ציון: 0/0</div>
   <div class="counter" id="counter"></div>
 </header>
@@ -946,44 +875,44 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§3 · יסודות CNN — קונבולוציה, פילטרים, מבנה</h3>
-<p><b>Kernel / Filter</b> — מטריצה קטנה של משקלים (בד"כ 3×3, 5×5, או 7×7) שמחליקה על הקלט ומחשבת מכפלה אלמנטית בכל מיקום. כל kernel מזהה דפוס מקומי אחד (קצה אנכי, קצה אופקי, גוון ורוד, וכו').</p>
-<p><b>Channels</b> — תמונת RGB היא קלט בגודל [3 × H × W]. שכבת conv עם 32 פילטרים מייצרת feature map בגודל [32 × H' × W']. כל אחד מ-32 הערוצים הוא "מפת תגובה" של פילטר אחד על התמונה.</p>
-<p><b>Stride</b> — צעד ההזזה של הפילטר. stride=1 = מזיז פיקסל אחד בכל צעד, stride=2 = מדלג על פיקסל וחוצה את רזולוציית הפלט.</p>
-<p><b>Padding</b> — אפסים (או reflect, replicate) מסביב לקלט לפני הקונבולוציה. <i>same padding</i> שומר על גודל הקלט, <i>valid padding</i> (בלי padding) מקטין את הפלט. כדי לשמור על הגודל עם kernel 3×3 נדרש padding=1; עם kernel 5×5, padding=2.</p>
+<h3>§3 · יסודות CNN - קונבולוציה, פילטרים, מבנה</h3>
+<p><b>Kernel / Filter</b> - מטריצה קטנה של משקלים (בד"כ 3×3, 5×5, או 7×7) שמחליקה על הקלט ומחשבת מכפלה אלמנטית בכל מיקום. כל kernel מזהה דפוס מקומי אחד (קצה אנכי, קצה אופקי, גוון ורוד, וכו').</p>
+<p><b>Channels</b> - תמונת RGB היא קלט בגודל [3 × H × W]. שכבת conv עם 32 פילטרים מייצרת feature map בגודל [32 × H' × W']. כל אחד מ-32 הערוצים הוא "מפת תגובה" של פילטר אחד על התמונה.</p>
+<p><b>Stride</b> - צעד ההזזה של הפילטר. stride=1 = מזיז פיקסל אחד בכל צעד, stride=2 = מדלג על פיקסל וחוצה את רזולוציית הפלט.</p>
+<p><b>Padding</b> - אפסים (או reflect, replicate) מסביב לקלט לפני הקונבולוציה. <i>same padding</i> שומר על גודל הקלט, <i>valid padding</i> (בלי padding) מקטין את הפלט. כדי לשמור על הגודל עם kernel 3×3 נדרש padding=1; עם kernel 5×5, padding=2.</p>
 <p><b>נוסחת גודל הפלט</b>: <code dir="ltr">out = floor((in + 2·P − K) / S) + 1</code></p>
-<p><b>Pooling</b> — מקטין רזולוציה מרחבית ללא משקלים נלמדים. <i>Max Pooling</i> לוקח את הערך הגבוה בכל חלון (שומר על הפיצ'רים הבולטים), <i>Average Pooling</i> ממצע (חלק יותר). <i>Global Average Pooling</i> מחליף FC בסוף CNN: ממצע כל feature map לערך יחיד.</p>
-<p><b>Feature Map</b> — הפלט של שכבת conv. מייצג "איפה בתמונה הופיע הדפוס שהפילטר מחפש". שכבות מוקדמות מזהות קצוות ופינות, עמוקות יותר — חלקי אובייקטים (עיניים, גלגלים), עמוקות ביותר — אובייקטים שלמים.</p>
-<p><b>Receptive Field</b> — שטח הקלט שמשפיע על נוירון בשכבה עמוקה. נוסחה מצטברת: <code dir="ltr">RF = RF_prev + (K − 1) · Π(strides)</code>. שלוש שכבות של conv 3×3 ברצף נותנות RF של 7×7, זול יותר פרמטרים משכבה אחת של 7×7 (ויותר לא-לינארית).</p>
-<p><b>1×1 Convolution</b> — מקטין או מגדיל את מספר הערוצים בלי לשנות רזולוציה מרחבית. משמש ב-<i>bottleneck blocks</i> (ResNet): 1×1 → 3×3 → 1×1 חוסך פרמטרים ביחס ל-3×3 בלבד.</p>
-<p><b>Dilated (Atrous) Convolution</b> — הפילטר מדלג על פיקסלים בתוך הקלט. dilation=2 עם kernel 3×3 מכסה 5×5 בפועל. מרחיב RF בלי להקטין רזולוציה — שימושי בסגמנטציה.</p>
+<p><b>Pooling</b> - מקטין רזולוציה מרחבית ללא משקלים נלמדים. <i>Max Pooling</i> לוקח את הערך הגבוה בכל חלון (שומר על הפיצ'רים הבולטים), <i>Average Pooling</i> ממצע (חלק יותר). <i>Global Average Pooling</i> מחליף FC בסוף CNN: ממצע כל feature map לערך יחיד.</p>
+<p><b>Feature Map</b> - הפלט של שכבת conv. מייצג "איפה בתמונה הופיע הדפוס שהפילטר מחפש". שכבות מוקדמות מזהות קצוות ופינות, עמוקות יותר - חלקי אובייקטים (עיניים, גלגלים), עמוקות ביותר - אובייקטים שלמים.</p>
+<p><b>Receptive Field</b> - שטח הקלט שמשפיע על נוירון בשכבה עמוקה. נוסחה מצטברת: <code dir="ltr">RF = RF_prev + (K − 1) · Π(strides)</code>. שלוש שכבות של conv 3×3 ברצף נותנות RF של 7×7, זול יותר פרמטרים משכבה אחת של 7×7 (ויותר לא-לינארית).</p>
+<p><b>1×1 Convolution</b> - מקטין או מגדיל את מספר הערוצים בלי לשנות רזולוציה מרחבית. משמש ב-<i>bottleneck blocks</i> (ResNet): 1×1 → 3×3 → 1×1 חוסך פרמטרים ביחס ל-3×3 בלבד.</p>
+<p><b>Dilated (Atrous) Convolution</b> - הפילטר מדלג על פיקסלים בתוך הקלט. dilation=2 עם kernel 3×3 מכסה 5×5 בפועל. מרחיב RF בלי להקטין רזולוציה - שימושי בסגמנטציה.</p>
 </div>
 
 <div class="intro-section">
 <h3>§4 · Normalization ו-Regularization</h3>
-<p><b>Batch Normalization (BN)</b> — מנרמל את הפלט של כל שכבה על פני ה-batch. <code dir="ltr">y = γ·(x − μ_batch)/σ_batch + β</code>. γ ו-β נלמדים. יתרונות: אימון מהיר יותר, סיבוכיות פחותה לinitialization, רגולריזציה קלה. חיסרון: תלוי ב-batch size (batch=1 לא עובד).</p>
-<p><b>Layer Normalization (LN)</b> — מנרמל על פני ערוצי הפיצ'רים של כל דגימה בנפרד. לא תלוי ב-batch size. ברירת המחדל ב-Transformers.</p>
-<p><b>Group Normalization (GN)</b> — מנרמל קבוצות ערוצים. פתרון ל-batch קטן (batch=2 בdetection עם תמונות גדולות).</p>
-<p><b>Dropout</b> — מבטל באופן אקראי נוירונים בעת אימון (rate טיפוסי 0.2-0.5). מונע co-adaptation בין נוירונים, ומאלץ למידה של פיצ'רים עמידים. בזמן inference הדרופאוט מבוטל והמשקלים מוכפלים ב-(1-rate). לא משתמשים ב-conv layers בדרך כלל (רק FC).</p>
-<p><b>Weight Decay (L2 regularization)</b> — מוסיף λ·‖w‖² לפונקציית ה-loss. מעניש משקלים גדולים, מעודד פתרונות פשוטים. ערך טיפוסי: 1e-4 עד 5e-4. ב-AdamW מופרד מהopt step (בניגוד ל-Adam רגיל).</p>
-<p><b>L1 Regularization (Lasso)</b> — λ·‖w‖₁. מעודד sparsity (משקלים שהם 0 ממש). פחות נפוץ ב-deep learning.</p>
-<p><b>Early Stopping</b> — עצירת אימון כש-validation loss מפסיק לרדת. patience: מספר epochs לחכות לפני עצירה.</p>
-<p><b>Data Augmentation</b> — יוצר תמונות חדשות מהקיימות: flip, rotate, crop, color jitter. מעלה גיוון ללא עלות איסוף. ייעודי ל-CV: Mosaic (4 תמונות לאחת, YOLOv4+), MixUp (שתי תמונות עם weighted sum), CutMix, Copy-Paste (חיתוך ודבק אובייקטים).</p>
+<p><b>Batch Normalization (BN)</b> - מנרמל את הפלט של כל שכבה על פני ה-batch. <code dir="ltr">y = γ·(x − μ_batch)/σ_batch + β</code>. γ ו-β נלמדים. יתרונות: אימון מהיר יותר, סיבוכיות פחותה לinitialization, רגולריזציה קלה. חיסרון: תלוי ב-batch size (batch=1 לא עובד).</p>
+<p><b>Layer Normalization (LN)</b> - מנרמל על פני ערוצי הפיצ'רים של כל דגימה בנפרד. לא תלוי ב-batch size. ברירת המחדל ב-Transformers.</p>
+<p><b>Group Normalization (GN)</b> - מנרמל קבוצות ערוצים. פתרון ל-batch קטן (batch=2 בdetection עם תמונות גדולות).</p>
+<p><b>Dropout</b> - מבטל באופן אקראי נוירונים בעת אימון (rate טיפוסי 0.2-0.5). מונע co-adaptation בין נוירונים, ומאלץ למידה של פיצ'רים עמידים. בזמן inference הדרופאוט מבוטל והמשקלים מוכפלים ב-(1-rate). לא משתמשים ב-conv layers בדרך כלל (רק FC).</p>
+<p><b>Weight Decay (L2 regularization)</b> - מוסיף λ·‖w‖² לפונקציית ה-loss. מעניש משקלים גדולים, מעודד פתרונות פשוטים. ערך טיפוסי: 1e-4 עד 5e-4. ב-AdamW מופרד מהopt step (בניגוד ל-Adam רגיל).</p>
+<p><b>L1 Regularization (Lasso)</b> - λ·‖w‖₁. מעודד sparsity (משקלים שהם 0 ממש). פחות נפוץ ב-deep learning.</p>
+<p><b>Early Stopping</b> - עצירת אימון כש-validation loss מפסיק לרדת. patience: מספר epochs לחכות לפני עצירה.</p>
+<p><b>Data Augmentation</b> - יוצר תמונות חדשות מהקיימות: flip, rotate, crop, color jitter. מעלה גיוון ללא עלות איסוף. ייעודי ל-CV: Mosaic (4 תמונות לאחת, YOLOv4+), MixUp (שתי תמונות עם weighted sum), CutMix, Copy-Paste (חיתוך ודבק אובייקטים).</p>
 </div>
 
 <div class="intro-section">
-<h3>§5 · אימון — Backprop, Gradient Descent, Optimizers</h3>
-<p><b>Backpropagation</b> — אלגוריתם לחישוב גרדיאנטים של loss ביחס לכל משקל ברשת, באמצעות chain rule. עובר forward pass לחישוב הloss, אחר כך backward pass שמעביר את הגרדיאנט מהשכבה האחרונה לראשונה. הלב של אימון רשתות נוירונים.</p>
-<p><b>Gradient Descent (GD)</b> — עדכון המשקלים בכיוון הפוך לגרדיאנט: <code dir="ltr">w ← w − η·∇L</code>. η = learning rate.</p>
-<p><b>Batch GD</b> — משתמש בכל dataset לחישוב גרדיאנט אחד. מדויק אבל איטי וצורך זיכרון.</p>
-<p><b>Stochastic GD (SGD)</b> — משתמש בדגימה אחת לגרדיאנט. רועש אבל מהיר.</p>
-<p><b>Mini-batch GD</b> — משתמש בסאב-batch (בד"כ 32-256). הפשרה הסטנדרטית. השימוש הנפוץ של "SGD" בפועל.</p>
-<p><b>Momentum</b> — מוסיף אינרציה לעדכונים: <code dir="ltr">v = β·v + ∇L; w ← w − η·v</code>. β≈0.9. מאיץ התכנסות, מוריד oscillations.</p>
-<p><b>Nesterov Momentum</b> — מחשב את הגרדיאנט בנקודת "lookahead" (w − β·v). מעט יותר מדויק.</p>
+<h3>§5 · אימון - Backprop, Gradient Descent, Optimizers</h3>
+<p><b>Backpropagation</b> - אלגוריתם לחישוב גרדיאנטים של loss ביחס לכל משקל ברשת, באמצעות chain rule. עובר forward pass לחישוב הloss, אחר כך backward pass שמעביר את הגרדיאנט מהשכבה האחרונה לראשונה. הלב של אימון רשתות נוירונים.</p>
+<p><b>Gradient Descent (GD)</b> - עדכון המשקלים בכיוון הפוך לגרדיאנט: <code dir="ltr">w ← w − η·∇L</code>. η = learning rate.</p>
+<p><b>Batch GD</b> - משתמש בכל dataset לחישוב גרדיאנט אחד. מדויק אבל איטי וצורך זיכרון.</p>
+<p><b>Stochastic GD (SGD)</b> - משתמש בדגימה אחת לגרדיאנט. רועש אבל מהיר.</p>
+<p><b>Mini-batch GD</b> - משתמש בסאב-batch (בד"כ 32-256). הפשרה הסטנדרטית. השימוש הנפוץ של "SGD" בפועל.</p>
+<p><b>Momentum</b> - מוסיף אינרציה לעדכונים: <code dir="ltr">v = β·v + ∇L; w ← w − η·v</code>. β≈0.9. מאיץ התכנסות, מוריד oscillations.</p>
+<p><b>Nesterov Momentum</b> - מחשב את הגרדיאנט בנקודת "lookahead" (w − β·v). מעט יותר מדויק.</p>
 
-<p><b>Adam</b> — משלב momentum (ממוצע רץ של גרדיאנט) עם RMSProp (ממוצע רץ של גרדיאנט²). לכל פרמטר learning rate מותאם. מתכנס מהר עם tuning מינימלי. חולשה: גנרליזציה לפעמים פחות טובה מ-SGD+momentum בdetection.</p>
-<p><b>AdamW</b> — Adam עם decoupled weight decay. ה-L2 מוחל ישירות על w במקום דרך ה-gradient step. גנרליזציה טובה יותר, ברירת המחדל ב-Transformers ורבים ב-CV.</p>
-<p><b>RMSProp</b> — מנרמל גרדיאנטים לפי ממוצע רץ של גודלם. טוב ל-RNN.</p>
+<p><b>Adam</b> - משלב momentum (ממוצע רץ של גרדיאנט) עם RMSProp (ממוצע רץ של גרדיאנט²). לכל פרמטר learning rate מותאם. מתכנס מהר עם tuning מינימלי. חולשה: גנרליזציה לפעמים פחות טובה מ-SGD+momentum בdetection.</p>
+<p><b>AdamW</b> - Adam עם decoupled weight decay. ה-L2 מוחל ישירות על w במקום דרך ה-gradient step. גנרליזציה טובה יותר, ברירת המחדל ב-Transformers ורבים ב-CV.</p>
+<p><b>RMSProp</b> - מנרמל גרדיאנטים לפי ממוצע רץ של גודלם. טוב ל-RNN.</p>
 <p><b>Learning Rate Schedulers</b>:
 <ul>
 <li><b>Step Decay</b>: מחלק lr בגורם (בד"כ 10) כל N epochs. פשוט אך נוקשה.</li>
@@ -997,35 +926,35 @@ __CSS__
 <li><b>Xavier/Glorot</b> (2010): Var(w) = 2/(n_in + n_out). מתאים ל-Sigmoid/Tanh.</li>
 <li><b>Kaiming/He</b> (2015): Var(w) = 2/n_in. מתאים ל-ReLU (שיש לה 0 בחצי מהטווח).</li>
 </ul></p>
-<p><b>Vanishing Gradient</b> — ברשתות עמוקות, הגרדיאנט מוכפל שוב ושוב עד שהוא קרוב ל-0. התוצאה: שכבות מוקדמות לא מתעדכנות. פתרונות: ReLU (נגזרת 1), BN (שומר על גדלים), skip connections (ResNet), LSTM gates ל-RNN.</p>
-<p><b>Exploding Gradient</b> — ההיפך: גרדיאנט גדל אקספוננציאלית, משקלים קופצים ל-nan. פתרון: <b>Gradient Clipping</b> (חותך גרדיאנט לנורמה מקסימלית, בד"כ 1.0 או 5.0).</p>
-<p><b>ResNet Skip Connections (2015)</b> — F(x) + x. הקלט "מדלג" על הבלוק ומתחבר לפלט. הגרדיאנט יכול לעבור ישירות אחורה דרך ה-skip, ובכך נשמר. אפשר לאמן רשתות עם 150+ שכבות.</p>
-<p><b>Mixed Precision Training (AMP)</b> — שימוש ב-FP16 לחישובים עיקריים ו-FP32 ל-master weights ו-gradient accumulation. חוסך זיכרון, מאיץ פי 1.5-3 על GPU Tensor Cores. נדרש <i>loss scaling</i> למניעת underflow של גרדיאנטים קטנים.</p>
-<p><b>Gradient Accumulation</b> — מצטבר גרדיאנטים של כמה mini-batches לפני עדכון משקלים. מדמה batch גדול בזיכרון מוגבל: accumulate_steps=4 על batch=8 = effective batch=32.</p>
+<p><b>Vanishing Gradient</b> - ברשתות עמוקות, הגרדיאנט מוכפל שוב ושוב עד שהוא קרוב ל-0. התוצאה: שכבות מוקדמות לא מתעדכנות. פתרונות: ReLU (נגזרת 1), BN (שומר על גדלים), skip connections (ResNet), LSTM gates ל-RNN.</p>
+<p><b>Exploding Gradient</b> - ההיפך: גרדיאנט גדל אקספוננציאלית, משקלים קופצים ל-nan. פתרון: <b>Gradient Clipping</b> (חותך גרדיאנט לנורמה מקסימלית, בד"כ 1.0 או 5.0).</p>
+<p><b>ResNet Skip Connections (2015)</b> - F(x) + x. הקלט "מדלג" על הבלוק ומתחבר לפלט. הגרדיאנט יכול לעבור ישירות אחורה דרך ה-skip, ובכך נשמר. אפשר לאמן רשתות עם 150+ שכבות.</p>
+<p><b>Mixed Precision Training (AMP)</b> - שימוש ב-FP16 לחישובים עיקריים ו-FP32 ל-master weights ו-gradient accumulation. חוסך זיכרון, מאיץ פי 1.5-3 על GPU Tensor Cores. נדרש <i>loss scaling</i> למניעת underflow של גרדיאנטים קטנים.</p>
+<p><b>Gradient Accumulation</b> - מצטבר גרדיאנטים של כמה mini-batches לפני עדכון משקלים. מדמה batch גדול בזיכרון מוגבל: accumulate_steps=4 על batch=8 = effective batch=32.</p>
 </div>
 
 <div class="intro-section">
 <h3>§6 · פונקציות Loss</h3>
-<p><b>Cross Entropy (CE)</b> — למשימות classification. <code dir="ltr">CE = −Σ y_true · log(y_pred)</code>. בשילוב עם Softmax, גרדיאנט פשוט: y_pred − y_true.</p>
-<p><b>Binary Cross Entropy (BCE)</b> — למשימות classification בינארי או multi-label. <code dir="ltr">BCE = −(y·log(p) + (1−y)·log(1−p))</code>.</p>
-<p><b>Focal Loss (2017, RetinaNet)</b> — CE עם משקל שמוריד את contribution של דגימות קלות: <code dir="ltr">FL = −(1−p)^γ · log(p)</code>. γ=2 בדרך כלל. פתרון ל-class imbalance קיצוני (רקע vs אובייקט בdetection).</p>
-<p><b>MSE (Mean Squared Error)</b> — למשימות regression: <code dir="ltr">MSE = (1/N)·Σ(y − ŷ)²</code>. רגיש ל-outliers.</p>
-<p><b>MAE (Mean Absolute Error)</b> — <code dir="ltr">MAE = (1/N)·Σ|y − ŷ|</code>. עמיד יותר ל-outliers, אבל לא דיפרנציאבילי ב-0.</p>
-<p><b>Huber Loss</b> — משלב את שניהם: MSE ליד 0, MAE רחוק. ל-regression עם outliers.</p>
-<p><b>IoU Loss (Detection Box)</b> — <code dir="ltr">L = 1 − IoU(pred, gt)</code>. אינה דיפרנציאבילית כשהתיבות לא חופפות.</p>
-<p><b>GIoU (Generalized IoU)</b> — מוסיף penalty על המרחק של התיבות: <code dir="ltr">GIoU = IoU − |C − A ∪ B| / |C|</code>, C = smallest enclosing box.</p>
-<p><b>DIoU</b> — כולל את המרחק בין מרכזי התיבות.</p>
-<p><b>CIoU (Complete IoU)</b> — מוסיף גם aspect ratio. Default ב-YOLOv5+ לbox regression.</p>
-<p><b>Dice Loss</b> — למשימות segmentation: <code dir="ltr">Dice = 2·|A ∩ B| / (|A| + |B|)</code>. טוב ל-class imbalance ב-segmentation.</p>
-<p><b>Tversky Loss</b> — הכללה של Dice עם משקלים שונים ל-FP ו-FN.</p>
-<p><b>Contrastive Loss</b> — למשימות metric learning: מקרב זוגות חיוביים, מרחיק זוגות שליליים.</p>
-<p><b>Triplet Loss (FaceNet)</b> — <code dir="ltr">L = max(0, d(a,p) − d(a,n) + margin)</code>. a=anchor, p=positive, n=negative. לומד embedding space שבו אותו אדם קרוב, אנשים שונים רחוקים.</p>
-<p><b>CTC Loss (Connectionist Temporal Classification)</b> — למשימות של רצף ללא alignment (OCR, speech). מאפשר פלט ברצף באורך משתנה מבלי לדעת מראש איפה בתמונה כל תו.</p>
+<p><b>Cross Entropy (CE)</b> - למשימות classification. <code dir="ltr">CE = −Σ y_true · log(y_pred)</code>. בשילוב עם Softmax, גרדיאנט פשוט: y_pred − y_true.</p>
+<p><b>Binary Cross Entropy (BCE)</b> - למשימות classification בינארי או multi-label. <code dir="ltr">BCE = −(y·log(p) + (1−y)·log(1−p))</code>.</p>
+<p><b>Focal Loss (2017, RetinaNet)</b> - CE עם משקל שמוריד את contribution של דגימות קלות: <code dir="ltr">FL = −(1−p)^γ · log(p)</code>. γ=2 בדרך כלל. פתרון ל-class imbalance קיצוני (רקע vs אובייקט בdetection).</p>
+<p><b>MSE (Mean Squared Error)</b> - למשימות regression: <code dir="ltr">MSE = (1/N)·Σ(y − ŷ)²</code>. רגיש ל-outliers.</p>
+<p><b>MAE (Mean Absolute Error)</b> - <code dir="ltr">MAE = (1/N)·Σ|y − ŷ|</code>. עמיד יותר ל-outliers, אבל לא דיפרנציאבילי ב-0.</p>
+<p><b>Huber Loss</b> - משלב את שניהם: MSE ליד 0, MAE רחוק. ל-regression עם outliers.</p>
+<p><b>IoU Loss (Detection Box)</b> - <code dir="ltr">L = 1 − IoU(pred, gt)</code>. אינה דיפרנציאבילית כשהתיבות לא חופפות.</p>
+<p><b>GIoU (Generalized IoU)</b> - מוסיף penalty על המרחק של התיבות: <code dir="ltr">GIoU = IoU − |C − A ∪ B| / |C|</code>, C = smallest enclosing box.</p>
+<p><b>DIoU</b> - כולל את המרחק בין מרכזי התיבות.</p>
+<p><b>CIoU (Complete IoU)</b> - מוסיף גם aspect ratio. Default ב-YOLOv5+ לbox regression.</p>
+<p><b>Dice Loss</b> - למשימות segmentation: <code dir="ltr">Dice = 2·|A ∩ B| / (|A| + |B|)</code>. טוב ל-class imbalance ב-segmentation.</p>
+<p><b>Tversky Loss</b> - הכללה של Dice עם משקלים שונים ל-FP ו-FN.</p>
+<p><b>Contrastive Loss</b> - למשימות metric learning: מקרב זוגות חיוביים, מרחיק זוגות שליליים.</p>
+<p><b>Triplet Loss (FaceNet)</b> - <code dir="ltr">L = max(0, d(a,p) − d(a,n) + margin)</code>. a=anchor, p=positive, n=negative. לומד embedding space שבו אותו אדם קרוב, אנשים שונים רחוקים.</p>
+<p><b>CTC Loss (Connectionist Temporal Classification)</b> - למשימות של רצף ללא alignment (OCR, speech). מאפשר פלט ברצף באורך משתנה מבלי לדעת מראש איפה בתמונה כל תו.</p>
 </div>
 
 <div class="intro-section">
-<h3>§7 · מדדי Classification — Confusion Matrix ועקומות</h3>
-<p><b>Confusion Matrix</b> — טבלת 2×2 (לבינארי) או N×N (למולטיקלאס) שמציגה תחזיות מול אמת.</p>
+<h3>§7 · מדדי Classification - Confusion Matrix ועקומות</h3>
+<p><b>Confusion Matrix</b> - טבלת 2×2 (לבינארי) או N×N (למולטיקלאס) שמציגה תחזיות מול אמת.</p>
 <table class="intro-table">
 <thead><tr><th></th><th>חזוי חיובי</th><th>חזוי שלילי</th></tr></thead>
 <tbody>
@@ -1039,42 +968,42 @@ __CSS__
 <p><b>F1 Score</b> = 2·P·R / (P + R). Harmonic mean של Precision ו-Recall. קרוב יותר לנמוך משניהם.</p>
 <p><b>Fβ</b> = (1+β²)·P·R / (β²·P + R). β=2 מעדיף Recall, β=0.5 מעדיף Precision.</p>
 <p><b>Accuracy</b> = (TP + TN) / (TP + TN + FP + FN). מטעה ב-imbalanced data (90% accuracy חסר משמעות אם 90% מהמקרים שליליים).</p>
-<p><b>Macro-F1</b> — מחשב F1 לכל class ואז ממוצע. משקל שווה לclasses נדירים. מומלץ ב-imbalanced.</p>
-<p><b>Micro-F1</b> — מחשב TP/FP/FN על כל הדגימות ביחד. שוולה ל-accuracy במולטיקלאס עם single-label.</p>
-<p><b>Weighted-F1</b> — macro עם משקלים פרופורציוניים לגודל ה-class.</p>
-<p><b>ROC Curve</b> — Receiver Operating Characteristic. גרף של TPR (y) מול FPR (x) על כל ספי ההחלטה. AUC (Area Under Curve) = שטח מתחת — 1.0 מושלם, 0.5 אקראי.</p>
-<p><b>PR Curve</b> — Precision-Recall curve. גרף של Precision (y) מול Recall (x). עדיף ROC ב-imbalanced data.</p>
-<p><b>Base Rate Fallacy</b> — מבחן עם Specificity 95% על אוכלוסייה עם 1% נגועים יכול לתת Precision של רק 17%. הסיבה: TN גדול מאוד, FP גם גדול בפועל. דורש ניתוח precision תמיד, לא רק specificity.</p>
+<p><b>Macro-F1</b> - מחשב F1 לכל class ואז ממוצע. משקל שווה לclasses נדירים. מומלץ ב-imbalanced.</p>
+<p><b>Micro-F1</b> - מחשב TP/FP/FN על כל הדגימות ביחד. שוולה ל-accuracy במולטיקלאס עם single-label.</p>
+<p><b>Weighted-F1</b> - macro עם משקלים פרופורציוניים לגודל ה-class.</p>
+<p><b>ROC Curve</b> - Receiver Operating Characteristic. גרף של TPR (y) מול FPR (x) על כל ספי ההחלטה. AUC (Area Under Curve) = שטח מתחת - 1.0 מושלם, 0.5 אקראי.</p>
+<p><b>PR Curve</b> - Precision-Recall curve. גרף של Precision (y) מול Recall (x). עדיף ROC ב-imbalanced data.</p>
+<p><b>Base Rate Fallacy</b> - מבחן עם Specificity 95% על אוכלוסייה עם 1% נגועים יכול לתת Precision של רק 17%. הסיבה: TN גדול מאוד, FP גם גדול בפועל. דורש ניתוח precision תמיד, לא רק specificity.</p>
 </div>
 
 <div class="intro-section">
-<h3>§8 · מדדי Detection — IoU ו-mAP</h3>
-<p><b>IoU (Intersection over Union) / Jaccard Index</b> — <code dir="ltr">IoU = |A ∩ B| / |A ∪ B|</code>. מדד לקרבה בין תיבה חזויה לתיבת אמת. 0 = אין חפיפה, 1 = חפיפה מושלמת. סף מקובל: 0.5.</p>
-<p><b>Ground Truth (GT)</b> — התיבה האמיתית, תויגה ידנית.</p>
-<p><b>Prediction</b> — התיבה שהמודל חזה.</p>
-<p><b>True Positive (TP) בdetection</b> — חיזוי עם IoU ≥ threshold מול GT, + class נכון.</p>
-<p><b>False Positive (FP)</b> — חיזוי ללא GT מתאים, או עם IoU נמוך, או class שגוי.</p>
-<p><b>False Negative (FN)</b> — GT שלא קיבל חיזוי תואם.</p>
-<p><b>Average Precision (AP) — לclass אחד</b>:
+<h3>§8 · מדדי Detection - IoU ו-mAP</h3>
+<p><b>IoU (Intersection over Union) / Jaccard Index</b> - <code dir="ltr">IoU = |A ∩ B| / |A ∪ B|</code>. מדד לקרבה בין תיבה חזויה לתיבת אמת. 0 = אין חפיפה, 1 = חפיפה מושלמת. סף מקובל: 0.5.</p>
+<p><b>Ground Truth (GT)</b> - התיבה האמיתית, תויגה ידנית.</p>
+<p><b>Prediction</b> - התיבה שהמודל חזה.</p>
+<p><b>True Positive (TP) בdetection</b> - חיזוי עם IoU ≥ threshold מול GT, + class נכון.</p>
+<p><b>False Positive (FP)</b> - חיזוי ללא GT מתאים, או עם IoU נמוך, או class שגוי.</p>
+<p><b>False Negative (FN)</b> - GT שלא קיבל חיזוי תואם.</p>
+<p><b>Average Precision (AP) - לclass אחד</b>:
 <ol>
 <li>ממיינים את כל החיזויים של ה-class לפי ציון ביטחון יורד.</li>
 <li>עוברים על החיזויים לפי הסדר, בודקים אם TP או FP.</li>
 <li>בכל נקודה מחשבים Precision ו-Recall מצטברים.</li>
 <li>AP = השטח מתחת לעקומת ה-PR (11-point interpolation או all-points).</li>
 </ol></p>
-<p><b>mAP (mean Average Precision)</b> — ממוצע AP על כל ה-classes.</p>
-<p><b>mAP@0.5</b> — AP בסף IoU יחיד של 0.5. קל יותר. benchmark של YOLO ו-PASCAL VOC.</p>
-<p><b>mAP@[.5:.95]</b> — ממוצע AP על 10 ספי IoU (0.5, 0.55, 0.6, ..., 0.95). מחמיר יותר, מעדיף תיבות מדויקות. standard של COCO.</p>
-<p><b>AP_small / AP_medium / AP_large</b> — COCO מחלק לפי area של GT: small < 32², medium 32²-96², large > 96². מזהה חולשות של המודל.</p>
-<p><b>Non-Maximum Suppression (NMS)</b> — post-processing שבוחר תיבה אחת מתוך הרבה תיבות חופפות שהמודל מוציא לאותו אובייקט. אלגוריתם:
+<p><b>mAP (mean Average Precision)</b> - ממוצע AP על כל ה-classes.</p>
+<p><b>mAP@0.5</b> - AP בסף IoU יחיד של 0.5. קל יותר. benchmark של YOLO ו-PASCAL VOC.</p>
+<p><b>mAP@[.5:.95]</b> - ממוצע AP על 10 ספי IoU (0.5, 0.55, 0.6, ..., 0.95). מחמיר יותר, מעדיף תיבות מדויקות. standard של COCO.</p>
+<p><b>AP_small / AP_medium / AP_large</b> - COCO מחלק לפי area של GT: small < 32², medium 32²-96², large > 96². מזהה חולשות של המודל.</p>
+<p><b>Non-Maximum Suppression (NMS)</b> - post-processing שבוחר תיבה אחת מתוך הרבה תיבות חופפות שהמודל מוציא לאותו אובייקט. אלגוריתם:
 <ol>
 <li>ממיינים חיזויים לפי ציון ביטחון.</li>
 <li>בוחרים את החיזוי בעל הציון הגבוה ביותר (keep).</li>
 <li>מוחקים את כל החיזויים עם IoU > threshold (בד"כ 0.5) מולו.</li>
 <li>חוזרים על 2-3 עד שנגמרים חיזויים.</li>
 </ol></p>
-<p><b>Soft-NMS</b> — במקום למחוק, מקטין את הציון של תיבות חופפות פרופורציונית ל-IoU. מאפשר שמירה של תיבות קרובות לגיטימיות.</p>
-<p><b>NMS-free (YOLOv10, YOLO26)</b> — שיטת אימון שמבטיחה שהמודל יוציא תיבה אחת לכל אובייקט כבר. מקבילה ל-Hungarian matching של DETR. חוסך latency של NMS ב-inference.</p>
+<p><b>Soft-NMS</b> - במקום למחוק, מקטין את הציון של תיבות חופפות פרופורציונית ל-IoU. מאפשר שמירה של תיבות קרובות לגיטימיות.</p>
+<p><b>NMS-free (YOLOv10, YOLO26)</b> - שיטת אימון שמבטיחה שהמודל יוציא תיבה אחת לכל אובייקט כבר. מקבילה ל-Hungarian matching של DETR. חוסך latency של NMS ב-inference.</p>
 </div>
 
 <div class="intro-section">
@@ -1087,24 +1016,24 @@ __CSS__
 <li><b>Mask R-CNN (2017)</b>: Faster R-CNN + ענף נוסף שמפיק מסכת סגמנטציה לכל אובייקט.</li>
 </ul></p>
 <p><b>One-stage detectors</b> (YOLO, SSD, RetinaNet): מזהים וממיינים בpass יחיד. מהירים יותר, היסטורית פחות מדויקים. YOLO מודרני (v8+) מתחרה ב-Faster R-CNN בדיוק.</p>
-<p><b>Anchor-based</b> — המודל חוזה offsets מ-anchors קבועים (aspects מוגדרים מראש). דורש tuning של anchors לכל dataset.</p>
-<p><b>Anchor-free</b> — חוזה ישירות קואורדינטות של תיבה מכל נקודה בgrid. פשוט יותר, מאז YOLOv8, FCOS.</p>
-<p><b>Grid-based</b> — חלוקת התמונה ל-S×S תאים. כל תא אחראי לזהות אובייקט שמרכזו בו (רעיון של YOLO משנת 2016).</p>
-<p><b>DETR (Detection Transformer, 2020)</b> — שימוש ב-transformer encoder-decoder עם object queries. NMS-free, אבל אימון איטי. RT-DETR משפר למהירות real-time.</p>
+<p><b>Anchor-based</b> - המודל חוזה offsets מ-anchors קבועים (aspects מוגדרים מראש). דורש tuning של anchors לכל dataset.</p>
+<p><b>Anchor-free</b> - חוזה ישירות קואורדינטות של תיבה מכל נקודה בgrid. פשוט יותר, מאז YOLOv8, FCOS.</p>
+<p><b>Grid-based</b> - חלוקת התמונה ל-S×S תאים. כל תא אחראי לזהות אובייקט שמרכזו בו (רעיון של YOLO משנת 2016).</p>
+<p><b>DETR (Detection Transformer, 2020)</b> - שימוש ב-transformer encoder-decoder עם object queries. NMS-free, אבל אימון איטי. RT-DETR משפר למהירות real-time.</p>
 <p><b>Backbone / Neck / Head</b>:
 <ul>
 <li><b>Backbone</b>: CNN שמוציא פיצ'רים מהתמונה (ResNet, CSPDarknet, EfficientNet).</li>
 <li><b>Neck</b>: משלב פיצ'רים מרמות שונות של ה-backbone (FPN, PAN, BiFPN).</li>
 <li><b>Head</b>: חוזה את התוצאה הסופית (תיבות + classes).</li>
 </ul></p>
-<p><b>FPN (Feature Pyramid Network, 2017)</b> — top-down pathway: פיצ'רים סמנטיים (משכבות עמוקות) נמזגים עם פיצ'רים מרחביים (שכבות רדודות). מאפשר זיהוי אובייקטים בגדלים שונים.</p>
-<p><b>PAN (Path Aggregation Network, 2018)</b> — מוסיף bottom-up pathway ל-FPN. פיצ'רים לוקליים חוזרים למעלה. שיפור של ~2-3 mAP.</p>
-<p><b>BiFPN (EfficientDet, 2019)</b> — FPN דו-כיווני עם learnable weights לכל input.</p>
-<p><b>SPPF (Spatial Pyramid Pooling — Fast)</b> — משלב pool בגדלים שונים. מוסיף RF רחב בעלות חישובית נמוכה.</p>
+<p><b>FPN (Feature Pyramid Network, 2017)</b> - top-down pathway: פיצ'רים סמנטיים (משכבות עמוקות) נמזגים עם פיצ'רים מרחביים (שכבות רדודות). מאפשר זיהוי אובייקטים בגדלים שונים.</p>
+<p><b>PAN (Path Aggregation Network, 2018)</b> - מוסיף bottom-up pathway ל-FPN. פיצ'רים לוקליים חוזרים למעלה. שיפור של ~2-3 mAP.</p>
+<p><b>BiFPN (EfficientDet, 2019)</b> - FPN דו-כיווני עם learnable weights לכל input.</p>
+<p><b>SPPF (Spatial Pyramid Pooling - Fast)</b> - משלב pool בגדלים שונים. מוסיף RF רחב בעלות חישובית נמוכה.</p>
 </div>
 
 <div class="intro-section">
-<h3>§10 · YOLO — משפחה מלאה</h3>
+<h3>§10 · YOLO - משפחה מלאה</h3>
 <table class="intro-table">
 <thead><tr><th>גרסה</th><th>שנה</th><th>Backbone</th><th>Anchor</th><th>NMS</th><th>חידוש עיקרי</th></tr></thead>
 <tbody>
@@ -1123,77 +1052,77 @@ __CSS__
 <tr><td>v26</td><td>2026</td><td>Transformer-hybrid</td><td>לא</td><td><b>NMS-free default</b></td><td>End-to-end, one-to-one head default</td></tr>
 </tbody>
 </table>
-<p><b>C2f block (v8)</b> — "Cross Stage Partial 2 features". פיצול ומיזוג של feature maps עם 2 ענפי 3×3 conv. יעיל יותר מ-C3 של v5.</p>
-<p><b>C3k2 block (v11)</b> — שיפור של C2f עם kernel size שניתן לקונפיגורציה, מקטין פרמטרים.</p>
-<p><b>DFL (Distribution Focal Loss)</b> — במקום לחזות ערך יחיד של קואורדינטה, חוזים התפלגות על רגרסיה דיסקרטית. ביטוי ודאות טוב יותר.</p>
-<p><b>Assignment — one-to-one מול one-to-many</b>: כיצד לקבוע איזה prediction אחראי לאיזה GT. one-to-many (anchor-based רגיל) מוציא כמה תיבות לאותו GT → דורש NMS. one-to-one (DETR, YOLOv10) מוציא אחת → NMS-free.</p>
+<p><b>C2f block (v8)</b> - "Cross Stage Partial 2 features". פיצול ומיזוג של feature maps עם 2 ענפי 3×3 conv. יעיל יותר מ-C3 של v5.</p>
+<p><b>C3k2 block (v11)</b> - שיפור של C2f עם kernel size שניתן לקונפיגורציה, מקטין פרמטרים.</p>
+<p><b>DFL (Distribution Focal Loss)</b> - במקום לחזות ערך יחיד של קואורדינטה, חוזים התפלגות על רגרסיה דיסקרטית. ביטוי ודאות טוב יותר.</p>
+<p><b>Assignment - one-to-one מול one-to-many</b>: כיצד לקבוע איזה prediction אחראי לאיזה GT. one-to-many (anchor-based רגיל) מוציא כמה תיבות לאותו GT → דורש NMS. one-to-one (DETR, YOLOv10) מוציא אחת → NMS-free.</p>
 </div>
 
 <div class="intro-section">
 <h3>§11 · ארכיטקטורות CNN היסטוריות</h3>
-<p><b>LeNet-5 (1998, LeCun)</b> — CNN ראשון. MNIST. 5 שכבות.</p>
-<p><b>AlexNet (2012, Krizhevsky)</b> — ניצח ImageNet בהפרש של 10%. 8 שכבות, ReLU, Dropout, GPU. הולדת עידן ה-deep learning.</p>
-<p><b>VGG-16/19 (2014, Simonyan)</b> — פשטות קיצונית: רק שכבות של 3×3 conv ו-2×2 max pool. 138M פרמטרים. אלגנטי אך כבד.</p>
-<p><b>GoogLeNet / Inception (2014)</b> — Inception module: כמה kernels במקביל (1×1, 3×3, 5×5) ואיחוד. הרבה פחות פרמטרים מ-VGG.</p>
-<p><b>ResNet (2015, He)</b> — Residual blocks: F(x) + x. אפשר רשתות של 152 שכבות. פתר vanishing gradient. נקודת מפנה.</p>
-<p><b>DenseNet (2016)</b> — כל שכבה מחוברת לכל השכבות הקודמות. Dense connections.</p>
-<p><b>MobileNet (2017)</b> — Depthwise separable convolutions. מיועד למובייל.</p>
-<p><b>EfficientNet (2019)</b> — שיטת compound scaling: מרחיב רוחב (channels), עומק (layers) ורזולוציה יחד בפרופורציה אופטימלית.</p>
-<p><b>Vision Transformer (ViT, 2020)</b> — מחלק תמונה לפאצ'ים של 16×16, מזין לtransformer רגיל. דורש הרבה data (300M+). Swin Transformer מחליף את ה-global attention בlocal עם shifted windows.</p>
+<p><b>LeNet-5 (1998, LeCun)</b> - CNN ראשון. MNIST. 5 שכבות.</p>
+<p><b>AlexNet (2012, Krizhevsky)</b> - ניצח ImageNet בהפרש של 10%. 8 שכבות, ReLU, Dropout, GPU. הולדת עידן ה-deep learning.</p>
+<p><b>VGG-16/19 (2014, Simonyan)</b> - פשטות קיצונית: רק שכבות של 3×3 conv ו-2×2 max pool. 138M פרמטרים. אלגנטי אך כבד.</p>
+<p><b>GoogLeNet / Inception (2014)</b> - Inception module: כמה kernels במקביל (1×1, 3×3, 5×5) ואיחוד. הרבה פחות פרמטרים מ-VGG.</p>
+<p><b>ResNet (2015, He)</b> - Residual blocks: F(x) + x. אפשר רשתות של 152 שכבות. פתר vanishing gradient. נקודת מפנה.</p>
+<p><b>DenseNet (2016)</b> - כל שכבה מחוברת לכל השכבות הקודמות. Dense connections.</p>
+<p><b>MobileNet (2017)</b> - Depthwise separable convolutions. מיועד למובייל.</p>
+<p><b>EfficientNet (2019)</b> - שיטת compound scaling: מרחיב רוחב (channels), עומק (layers) ורזולוציה יחד בפרופורציה אופטימלית.</p>
+<p><b>Vision Transformer (ViT, 2020)</b> - מחלק תמונה לפאצ'ים של 16×16, מזין לtransformer רגיל. דורש הרבה data (300M+). Swin Transformer מחליף את ה-global attention בlocal עם shifted windows.</p>
 </div>
 
 <div class="intro-section">
 <h3>§12 · Segmentation</h3>
-<p><b>Semantic Segmentation</b> — label לכל פיקסל, ללא הפרדה בין אובייקטים באותו class (כל האנשים = class "person").</p>
-<p><b>Instance Segmentation</b> — מפריד גם בין אובייקטים באותו class (אדם #1, אדם #2, וכו').</p>
-<p><b>Panoptic Segmentation</b> — משלב semantic (stuff: שמיים, דשא) + instance (things: אנשים, רכבים).</p>
-<p><b>U-Net (2015)</b> — encoder-decoder עם skip connections בין שכבות מקבילות. פותח לתמונות רפואיות. הבסיס להרבה ארכיטקטורות segmentation.</p>
-<p><b>Mask R-CNN (2017)</b> — Faster R-CNN + ענף שמפיק מסכה ברמת פיקסל לכל RoI. standard לinstance segmentation.</p>
-<p><b>DeepLab v3+ (2018)</b> — Atrous Spatial Pyramid Pooling (ASPP). קטיפת RF רחב בלי downsampling.</p>
-<p><b>SegFormer (2021, NVIDIA)</b> — Transformer-based semantic segmentation. hierarchical encoder, MLP decoder. מהיר ומדויק.</p>
-<p><b>SAM (Segment Anything Model, 2023, Meta)</b> — foundation model ל-segmentation. מקבל prompts (point, box, text). מאומן על 1.1 מיליארד מסכות.</p>
+<p><b>Semantic Segmentation</b> - label לכל פיקסל, ללא הפרדה בין אובייקטים באותו class (כל האנשים = class "person").</p>
+<p><b>Instance Segmentation</b> - מפריד גם בין אובייקטים באותו class (אדם #1, אדם #2, וכו').</p>
+<p><b>Panoptic Segmentation</b> - משלב semantic (stuff: שמיים, דשא) + instance (things: אנשים, רכבים).</p>
+<p><b>U-Net (2015)</b> - encoder-decoder עם skip connections בין שכבות מקבילות. פותח לתמונות רפואיות. הבסיס להרבה ארכיטקטורות segmentation.</p>
+<p><b>Mask R-CNN (2017)</b> - Faster R-CNN + ענף שמפיק מסכה ברמת פיקסל לכל RoI. standard לinstance segmentation.</p>
+<p><b>DeepLab v3+ (2018)</b> - Atrous Spatial Pyramid Pooling (ASPP). קטיפת RF רחב בלי downsampling.</p>
+<p><b>SegFormer (2021, NVIDIA)</b> - Transformer-based semantic segmentation. hierarchical encoder, MLP decoder. מהיר ומדויק.</p>
+<p><b>SAM (Segment Anything Model, 2023, Meta)</b> - foundation model ל-segmentation. מקבל prompts (point, box, text). מאומן על 1.1 מיליארד מסכות.</p>
 </div>
 
 <div class="intro-section">
 <h3>§13 · Tracking</h3>
-<p><b>Multi-Object Tracking (MOT)</b> — מעקב אחרי כמה אובייקטים בו-זמנית על פני פריימים. בעיות עיקריות: association (מי הוא מי בין פריימים), occlusion (הסתרה זמנית), new/exit tracks.</p>
-<p><b>Tracking-by-Detection</b> — הפרדיגמה המקובלת: מזהה עצמאי לכל פריים, ואז tracker שמקשר detections עוקבות.</p>
-<p><b>Kalman Filter</b> — מסנן סטטיסטי שמעריך מצב של system על פני זמן עם מדידות רועשות. שני שלבים בכל פריים:
+<p><b>Multi-Object Tracking (MOT)</b> - מעקב אחרי כמה אובייקטים בו-זמנית על פני פריימים. בעיות עיקריות: association (מי הוא מי בין פריימים), occlusion (הסתרה זמנית), new/exit tracks.</p>
+<p><b>Tracking-by-Detection</b> - הפרדיגמה המקובלת: מזהה עצמאי לכל פריים, ואז tracker שמקשר detections עוקבות.</p>
+<p><b>Kalman Filter</b> - מסנן סטטיסטי שמעריך מצב של system על פני זמן עם מדידות רועשות. שני שלבים בכל פריים:
 <ol>
-<li><b>Predict</b>: <code dir="ltr">x̂ = F·x + B·u</code> — מצב חזוי לפי מודל תנועה (בד"כ constant velocity).</li>
+<li><b>Predict</b>: <code dir="ltr">x̂ = F·x + B·u</code> - מצב חזוי לפי מודל תנועה (בד"כ constant velocity).</li>
 <li><b>Update</b>: משלב את המצב החזוי עם המדידה החדשה, משוקל לפי ודאות.</li>
 </ol>
 המצב: [x, y, w, h, vx, vy, vw, vh]. משמש ב-SORT, DeepSORT, ByteTrack.</p>
-<p><b>Hungarian Algorithm</b> — אלגוריתם לפתרון assignment problem: איך לשייך N detections ל-M tracks במינימום עלות (מקסימום IoU). O(n³).</p>
-<p><b>SORT (Simple Online Realtime Tracking, 2016)</b> — Kalman + Hungarian. מהיר מאוד, אבל נופל על occlusions ארוכות.</p>
-<p><b>DeepSORT (2017)</b> — SORT + CNN embedding (ReID feature) + cosine distance ל-association. עמיד יותר, איטי יותר.</p>
-<p><b>ByteTrack (2022)</b> — משתמש גם בdetections בביטחון נמוך לשמירת tracks קיימים (לא לפתיחת חדשים). שיפור משמעותי ב-MOTA עם overhead מזערי.</p>
-<p><b>BoT-SORT (2022)</b> — ByteTrack + Camera Motion Compensation + משופר ReID. SOTA ברוב הbenchmarks.</p>
-<p><b>Re-identification (Re-ID)</b> — זיהוי אותו object אחרי שיצא והופיע שוב. מבוסס embedding vectors. <b>OSNet</b> (Omni-Scale Network) הוא מודל פופולרי עם 256D-512D embeddings, מאומן על dataset כמו Market-1501, MSMT17.</p>
+<p><b>Hungarian Algorithm</b> - אלגוריתם לפתרון assignment problem: איך לשייך N detections ל-M tracks במינימום עלות (מקסימום IoU). O(n³).</p>
+<p><b>SORT (Simple Online Realtime Tracking, 2016)</b> - Kalman + Hungarian. מהיר מאוד, אבל נופל על occlusions ארוכות.</p>
+<p><b>DeepSORT (2017)</b> - SORT + CNN embedding (ReID feature) + cosine distance ל-association. עמיד יותר, איטי יותר.</p>
+<p><b>ByteTrack (2022)</b> - משתמש גם בdetections בביטחון נמוך לשמירת tracks קיימים (לא לפתיחת חדשים). שיפור משמעותי ב-MOTA עם overhead מזערי.</p>
+<p><b>BoT-SORT (2022)</b> - ByteTrack + Camera Motion Compensation + משופר ReID. SOTA ברוב הbenchmarks.</p>
+<p><b>Re-identification (Re-ID)</b> - זיהוי אותו object אחרי שיצא והופיע שוב. מבוסס embedding vectors. <b>OSNet</b> (Omni-Scale Network) הוא מודל פופולרי עם 256D-512D embeddings, מאומן על dataset כמו Market-1501, MSMT17.</p>
 <p><b>מדדי Tracking</b>:
 <ul>
 <li><b>MOTA</b> = 1 − (FN + FP + IDSW) / GT. הוותיק, שולט ב-FN.</li>
 <li><b>MOTP</b> = Mean IoU של המטצ'ים. מדד localization.</li>
 <li><b>IDF1</b> = F1 של identity matching. מדד association.</li>
 <li><b>HOTA</b> = √(DetA · AssA). מאזן detection ו-association. הסטנדרט המודרני (2020).</li>
-<li><b>IDSW (ID Switches)</b> — מספר הפעמים שtrack החליף ID.</li>
+<li><b>IDSW (ID Switches)</b> - מספר הפעמים שtrack החליף ID.</li>
 </ul></p>
 </div>
 
 <div class="intro-section">
 <h3>§14 · Pose Estimation</h3>
-<p><b>Pose Estimation</b> — זיהוי מפרקי גוף (keypoints). סטנדרט COCO: 17 keypoints (אף, 2 עיניים, 2 אוזניים, 2 כתפיים, 2 מרפקים, 2 שורשי כף יד, 2 אגנים, 2 ברכיים, 2 קרסוליים).</p>
-<p><b>Top-down</b> — שלב 1: detection של תיבות אנשים. שלב 2: pose על כל תיבה בנפרד. יתרון: pose model רואה אדם בגודל מלא → מדויק. חיסרון: יקר (forward pass לכל אדם).</p>
-<p><b>Bottom-up</b> — שלב 1: מוצא את כל הkeypoints בתמונה. שלב 2: קיבוץ לאנשים. יתרון: קצב תלוי ברזולוציה, לא במספר אנשים. חיסרון: פחות מדויק, בעיות קיבוץ.</p>
-<p><b>OpenPose (2017)</b> — bottom-up. Part Affinity Fields (PAFs) מחברים keypoints לגוף.</p>
-<p><b>HRNet (2019)</b> — שומר רזולוציה גבוהה לאורך כל הרשת. SOTA במשך שנים.</p>
-<p><b>YOLOv8-pose / v11-pose</b> — top-down במסגרת YOLO. חוזה box + 17 keypoints ביחד. מהיר, אינטגרציה קלה.</p>
-<p><b>Gesture Recognition</b> — זיהוי מחוות מעל keypoints. דוגמאות: hand_raised (שורש כף יד מעל כתף), wave (תנועה אופקית), both_hands_up (שתי ידיים מעל כתפיים). דורש גם temporal window (כמה פריימים).</p>
+<p><b>Pose Estimation</b> - זיהוי מפרקי גוף (keypoints). סטנדרט COCO: 17 keypoints (אף, 2 עיניים, 2 אוזניים, 2 כתפיים, 2 מרפקים, 2 שורשי כף יד, 2 אגנים, 2 ברכיים, 2 קרסוליים).</p>
+<p><b>Top-down</b> - שלב 1: detection של תיבות אנשים. שלב 2: pose על כל תיבה בנפרד. יתרון: pose model רואה אדם בגודל מלא → מדויק. חיסרון: יקר (forward pass לכל אדם).</p>
+<p><b>Bottom-up</b> - שלב 1: מוצא את כל הkeypoints בתמונה. שלב 2: קיבוץ לאנשים. יתרון: קצב תלוי ברזולוציה, לא במספר אנשים. חיסרון: פחות מדויק, בעיות קיבוץ.</p>
+<p><b>OpenPose (2017)</b> - bottom-up. Part Affinity Fields (PAFs) מחברים keypoints לגוף.</p>
+<p><b>HRNet (2019)</b> - שומר רזולוציה גבוהה לאורך כל הרשת. SOTA במשך שנים.</p>
+<p><b>YOLOv8-pose / v11-pose</b> - top-down במסגרת YOLO. חוזה box + 17 keypoints ביחד. מהיר, אינטגרציה קלה.</p>
+<p><b>Gesture Recognition</b> - זיהוי מחוות מעל keypoints. דוגמאות: hand_raised (שורש כף יד מעל כתף), wave (תנועה אופקית), both_hands_up (שתי ידיים מעל כתפיים). דורש גם temporal window (כמה פריימים).</p>
 </div>
 
 <div class="intro-section">
 <h3>§15 · Face Detection, Recognition, ו-LPR</h3>
-<p><b>Face Detection</b> — מציאת תיבות של פנים בתמונה.</p>
+<p><b>Face Detection</b> - מציאת תיבות של פנים בתמונה.</p>
 <ul>
 <li><b>Viola-Jones (2001)</b>: Haar cascades. קלאסי, עדיין עובד על CPU.</li>
 <li><b>MTCNN (2016)</b>: cascaded CNN (3 רשתות ברצף).</li>
@@ -1201,52 +1130,52 @@ __CSS__
 <li><b>RetinaFace (2019)</b>: ResNet/MobileNet, מדויק יותר, כבד יותר (~100MB).</li>
 <li><b>MediaPipe Face (Google)</b>: 6 landmarks, מהיר מאוד, מיועד למובייל.</li>
 </ul>
-<p><b>Face Recognition</b> — זיהוי מי האדם.</p>
+<p><b>Face Recognition</b> - זיהוי מי האדם.</p>
 <ul>
 <li><b>FaceNet (2015, Google)</b>: CNN → 128D embedding, אומן עם Triplet Loss.</li>
 <li><b>Triplet Loss</b>: מקרב embedding של אותו אדם, מרחיק של אחרים.</li>
 <li><b>Siamese Network</b>: שתי רשתות עם משקלים משותפים, משוות embeddings.</li>
-<li><b>ArcFace (2018)</b>: Additive Angular Margin — מפריד classes בטווח זוויתי.</li>
+<li><b>ArcFace (2018)</b>: Additive Angular Margin - מפריד classes בטווח זוויתי.</li>
 </ul>
-<p><b>Face Alignment</b> — מורפולוגיה של פנים לתצורה סטנדרטית לפני recognition (עיניים באותו גובה).</p>
-<p><b>License Plate Recognition (LPR)</b> — two-stage:
+<p><b>Face Alignment</b> - מורפולוגיה של פנים לתצורה סטנדרטית לפני recognition (עיניים באותו גובה).</p>
+<p><b>License Plate Recognition (LPR)</b> - two-stage:
 <ol>
 <li><b>Detection</b>: YOLO ייעודי מזהה את מלבן הלוחית.</li>
 <li><b>OCR</b>: crop של הלוחית → מודל שקורא את התווים (CRNN, fast-plate-ocr, PaddleOCR).</li>
 </ol></p>
-<p><b>CTC Loss ב-OCR</b> — מאפשר פלט של רצף תווים ללא alignment. חוזה רצף של characters (כולל blank), ואז collapsing מסיר repetitions ו-blanks. פתרון הסטנדרטי ל-OCR ו-speech.</p>
-<p><b>Country grammar gates</b> — לוחית ישראלית בפורמט 12-345-67 (8 ספרות). קריאה עם אותיות נדחית דטרמיניסטית.</p>
+<p><b>CTC Loss ב-OCR</b> - מאפשר פלט של רצף תווים ללא alignment. חוזה רצף של characters (כולל blank), ואז collapsing מסיר repetitions ו-blanks. פתרון הסטנדרטי ל-OCR ו-speech.</p>
+<p><b>Country grammar gates</b> - לוחית ישראלית בפורמט 12-345-67 (8 ספרות). קריאה עם אותיות נדחית דטרמיניסטית.</p>
 </div>
 
 <div class="intro-section">
 <h3>§16 · CLIP, Vision Transformers, Embeddings</h3>
-<p><b>CLIP (Contrastive Language-Image Pre-training, 2021, OpenAI)</b> — אומן על 400M זוגות תמונה-טקסט מהאינטרנט. שני encoders: אחד לתמונה (ViT או ResNet), אחד לטקסט. שניהם מייצרים embedding באותו מרחב 512D.</p>
-<p><b>Contrastive Learning</b> — מטרה: embedding של תמונה קרוב לembedding של הטקסט שמתאר אותה, ורחוק מטקסטים אחרים. loss: InfoNCE.</p>
-<p><b>Zero-shot Classification</b> — בלי אימון על classes חדשים: "a photo of a cat", "a photo of a dog", ... לוקחים את הembedding של הטקסט, משווים לembedding של התמונה, classifying לפי הקרוב ביותר.</p>
+<p><b>CLIP (Contrastive Language-Image Pre-training, 2021, OpenAI)</b> - אומן על 400M זוגות תמונה-טקסט מהאינטרנט. שני encoders: אחד לתמונה (ViT או ResNet), אחד לטקסט. שניהם מייצרים embedding באותו מרחב 512D.</p>
+<p><b>Contrastive Learning</b> - מטרה: embedding של תמונה קרוב לembedding של הטקסט שמתאר אותה, ורחוק מטקסטים אחרים. loss: InfoNCE.</p>
+<p><b>Zero-shot Classification</b> - בלי אימון על classes חדשים: "a photo of a cat", "a photo of a dog", ... לוקחים את הembedding של הטקסט, משווים לembedding של התמונה, classifying לפי הקרוב ביותר.</p>
 <p><b>שימושים של CLIP</b>:
 <ul>
-<li><b>Image retrieval</b>: "find images like this one" — משווים embeddings.</li>
+<li><b>Image retrieval</b>: "find images like this one" - משווים embeddings.</li>
 <li><b>Text-to-image search</b>: "a building with red roof" → תמונות מתאימות.</li>
 <li><b>Feature extraction</b>: CLIP embedding + classifier פשוט (LogReg) למשימות נישה.</li>
 <li><b>OWL-ViT (2022)</b>: CLIP-like לdetection עם open vocabulary.</li>
 </ul></p>
-<p><b>FAISS (Facebook AI Similarity Search)</b> — ספרייה לחיפוש similarity מהיר על embeddings.</p>
+<p><b>FAISS (Facebook AI Similarity Search)</b> - ספרייה לחיפוש similarity מהיר על embeddings.</p>
 <ul>
 <li><b>IndexFlat</b>: brute force, מדויק. טוב עד 10K embeddings.</li>
 <li><b>IVF (Inverted File)</b>: clustering לפי שכנים. מהיר פי 10-100.</li>
 <li><b>HNSW (Hierarchical Navigable Small World)</b>: graph-based. מהיר פי 1000.</li>
 <li><b>PQ (Product Quantization)</b>: דוחס embeddings, חוסך RAM.</li>
 </ul>
-<p><b>Cosine Similarity</b> — <code dir="ltr">sim(a, b) = (a·b) / (‖a‖·‖b‖)</code>. טווח [-1, 1]. סטנדרט לembedding comparison.</p>
-<p><b>Euclidean Distance</b> — <code dir="ltr">d(a, b) = √Σ(aᵢ − bᵢ)²</code>. שקול ל-cosine על embeddings מנורמלים (L2-normalized).</p>
+<p><b>Cosine Similarity</b> - <code dir="ltr">sim(a, b) = (a·b) / (‖a‖·‖b‖)</code>. טווח [-1, 1]. סטנדרט לembedding comparison.</p>
+<p><b>Euclidean Distance</b> - <code dir="ltr">d(a, b) = √Σ(aᵢ − bᵢ)²</code>. שקול ל-cosine על embeddings מנורמלים (L2-normalized).</p>
 </div>
 
 <div class="intro-section">
 <h3>§17 · Production ו-Real-Time Inference</h3>
-<p><b>ONNX (Open Neural Network Exchange)</b> — פורמט ניטראלי למודלים בין frameworks. מאפשר אימון ב-PyTorch והרצה עם ONNX Runtime ב-C++/JS/Python.</p>
-<p><b>ONNX Runtime (ORT)</b> — מנוע inference אופטם. EP (Execution Providers): CPU, CUDA, OpenVINO, TensorRT, CoreML, DirectML.</p>
-<p><b>OpenVINO (Intel)</b> — toolkit ל-inference אופטם על CPU ו-iGPU של Intel. המרה .pt/.onnx → IR (.xml + .bin). מהיר פי 1.5-2.5 לעומת ORT רגיל על CPU.</p>
-<p><b>TensorRT (NVIDIA)</b> — inference engine אופטם ל-GPU של NVIDIA. graph fusion, kernel auto-tuning, precision calibration. מהיר פי 2-5 לעומת PyTorch על אותו GPU.</p>
+<p><b>ONNX (Open Neural Network Exchange)</b> - פורמט ניטראלי למודלים בין frameworks. מאפשר אימון ב-PyTorch והרצה עם ONNX Runtime ב-C++/JS/Python.</p>
+<p><b>ONNX Runtime (ORT)</b> - מנוע inference אופטם. EP (Execution Providers): CPU, CUDA, OpenVINO, TensorRT, CoreML, DirectML.</p>
+<p><b>OpenVINO (Intel)</b> - toolkit ל-inference אופטם על CPU ו-iGPU של Intel. המרה .pt/.onnx → IR (.xml + .bin). מהיר פי 1.5-2.5 לעומת ORT רגיל על CPU.</p>
+<p><b>TensorRT (NVIDIA)</b> - inference engine אופטם ל-GPU של NVIDIA. graph fusion, kernel auto-tuning, precision calibration. מהיר פי 2-5 לעומת PyTorch על אותו GPU.</p>
 <p><b>Quantization</b>:
 <ul>
 <li><b>FP32 → FP16 (half precision)</b>: פי 2 מהיר ב-GPU, חצי RAM. איבוד דיוק זניח.</li>
@@ -1270,38 +1199,38 @@ __CSS__
 <h3>§18 · Data Augmentation ל-CV</h3>
 <p><b>Geometric augmentation</b>: horizontal flip, rotate (±15°), scale, crop, translate, perspective warp.</p>
 <p><b>Color augmentation (HSV)</b>: שינוי Hue, Saturation, Value. ב-YOLO: hsv_h=0.015, hsv_s=0.7, hsv_v=0.4 בdefaults.</p>
-<p><b>Mosaic Augmentation (YOLOv4+)</b> — 4 תמונות שונות מחוברות לאחת, כל אובייקטי GT עוברים טרנספורמציה לפי המיקום החדש. מלמד את המודל על contexts שונים וגודלים שונים של אותם objects.</p>
-<p><b>MixUp</b> — שתי תמונות עם alpha blending: <code dir="ltr">x = λ·x₁ + (1−λ)·x₂</code>, gt=שילוב. יעיל ל-classification, פחות ל-detection.</p>
-<p><b>CutMix</b> — "קוצצים" אזור מתמונה אחת ודובקים על אחרת, gt=פרופורציה. שילוב של Cutout ו-MixUp.</p>
-<p><b>Copy-Paste</b> — מעתיקים instance segmentation mask של אובייקט ומדביקים על תמונה אחרת. מעולה לclass imbalance.</p>
-<p><b>Cutout / RandomErasing</b> — מחיקת רבוע אקראי מהתמונה. רגולריזציה.</p>
-<p><b>Albumentations / imgaug</b> — ספריות פופולריות לaugmentation ב-Python.</p>
+<p><b>Mosaic Augmentation (YOLOv4+)</b> - 4 תמונות שונות מחוברות לאחת, כל אובייקטי GT עוברים טרנספורמציה לפי המיקום החדש. מלמד את המודל על contexts שונים וגודלים שונים של אותם objects.</p>
+<p><b>MixUp</b> - שתי תמונות עם alpha blending: <code dir="ltr">x = λ·x₁ + (1−λ)·x₂</code>, gt=שילוב. יעיל ל-classification, פחות ל-detection.</p>
+<p><b>CutMix</b> - "קוצצים" אזור מתמונה אחת ודובקים על אחרת, gt=פרופורציה. שילוב של Cutout ו-MixUp.</p>
+<p><b>Copy-Paste</b> - מעתיקים instance segmentation mask של אובייקט ומדביקים על תמונה אחרת. מעולה לclass imbalance.</p>
+<p><b>Cutout / RandomErasing</b> - מחיקת רבוע אקראי מהתמונה. רגולריזציה.</p>
+<p><b>Albumentations / imgaug</b> - ספריות פופולריות לaugmentation ב-Python.</p>
 </div>
 
 <div class="intro-section">
 <h3>§19 · Transfer Learning ו-Domain Shift</h3>
-<p><b>Transfer Learning</b> — שימוש במודל שאומן על dataset גדול (ImageNet, COCO) כבסיס לdataset קטן של משימה חדשה.</p>
-<p><b>Feature Extraction</b> — הקפאת כל השכבות למעט הHead האחרון, אימון head בלבד. מהיר מאוד, מתאים לdataset קטן ודומה.</p>
-<p><b>Fine-tuning</b> — הקפאת רק השכבות הראשונות, אימון השכבות העמוקות. מאפשר התאמה לdomain חדש.</p>
-<p><b>Gradual Unfreezing</b> — מתחילים באימון head בלבד, אחרי כמה epochs פותחים שכבות עמוקות יותר, וכן הלאה.</p>
-<p><b>Discriminative LR</b> — lr נמוך לשכבות מוקדמות (שכבר למדו פיצ'רים טובים), lr גבוה לשכבות עמוקות.</p>
-<p><b>Domain Shift</b> — הפער בין distribution של אימון ו-distribution של פרודקשן. מודל שהגיע ל-99% בdataset כנס יכול לרדת ל-33% בשטח בגלל תאורה, זווית, איכות מצלמה שונים.</p>
-<p><b>Domain Adaptation</b> — שיטות לצמצום Domain Shift: fine-tuning על dataset מהdomain היעד, או unsupervised domain adaptation (DANN).</p>
+<p><b>Transfer Learning</b> - שימוש במודל שאומן על dataset גדול (ImageNet, COCO) כבסיס לdataset קטן של משימה חדשה.</p>
+<p><b>Feature Extraction</b> - הקפאת כל השכבות למעט הHead האחרון, אימון head בלבד. מהיר מאוד, מתאים לdataset קטן ודומה.</p>
+<p><b>Fine-tuning</b> - הקפאת רק השכבות הראשונות, אימון השכבות העמוקות. מאפשר התאמה לdomain חדש.</p>
+<p><b>Gradual Unfreezing</b> - מתחילים באימון head בלבד, אחרי כמה epochs פותחים שכבות עמוקות יותר, וכן הלאה.</p>
+<p><b>Discriminative LR</b> - lr נמוך לשכבות מוקדמות (שכבר למדו פיצ'רים טובים), lr גבוה לשכבות עמוקות.</p>
+<p><b>Domain Shift</b> - הפער בין distribution של אימון ו-distribution של פרודקשן. מודל שהגיע ל-99% בdataset כנס יכול לרדת ל-33% בשטח בגלל תאורה, זווית, איכות מצלמה שונים.</p>
+<p><b>Domain Adaptation</b> - שיטות לצמצום Domain Shift: fine-tuning על dataset מהdomain היעד, או unsupervised domain adaptation (DANN).</p>
 </div>
 
 <div class="intro-section">
 <h3>§20 · Cross-Validation ו-Split Strategies</h3>
-<p><b>Train/Val/Test Split</b> — חלוקה קלאסית: 70/15/15 או 80/10/10. Val ל-hyperparameter tuning, Test לcheck סופי.</p>
-<p><b>K-Fold CV</b> — חלוקה ל-K (בד"כ 5 או 10) folds. אימון על K-1, בדיקה על 1, סיבוב K פעמים. התוצאה: ממוצע.</p>
-<p><b>Stratified KFold</b> — שומר על פרופורציה של classes בכל fold. חיוני ב-imbalanced.</p>
-<p><b>GroupKFold</b> — שומר שקבוצות שלמות (sequence_id, patient_id, user_id) נשארות ב-fold אחד. מונע data leakage.</p>
-<p><b>Time Series Split</b> — חלוקה כרונולוגית. train תמיד לפני test. חיוני לנתוני זמן.</p>
-<p><b>Leave-One-Out CV (LOOCV)</b> — K=N (כל דגימה fold). יקר מאוד.</p>
-<p><b>Data Leakage</b> — מידע מ-test דולף ל-train. גורם ל-overestimate של ביצועים. דוגמאות: פריימים עוקבים באימון ובדיקה, נרמול על dataset שלם לפני split.</p>
+<p><b>Train/Val/Test Split</b> - חלוקה קלאסית: 70/15/15 או 80/10/10. Val ל-hyperparameter tuning, Test לcheck סופי.</p>
+<p><b>K-Fold CV</b> - חלוקה ל-K (בד"כ 5 או 10) folds. אימון על K-1, בדיקה על 1, סיבוב K פעמים. התוצאה: ממוצע.</p>
+<p><b>Stratified KFold</b> - שומר על פרופורציה של classes בכל fold. חיוני ב-imbalanced.</p>
+<p><b>GroupKFold</b> - שומר שקבוצות שלמות (sequence_id, patient_id, user_id) נשארות ב-fold אחד. מונע data leakage.</p>
+<p><b>Time Series Split</b> - חלוקה כרונולוגית. train תמיד לפני test. חיוני לנתוני זמן.</p>
+<p><b>Leave-One-Out CV (LOOCV)</b> - K=N (כל דגימה fold). יקר מאוד.</p>
+<p><b>Data Leakage</b> - מידע מ-test דולף ל-train. גורם ל-overestimate של ביצועים. דוגמאות: פריימים עוקבים באימון ובדיקה, נרמול על dataset שלם לפני split.</p>
 </div>
 
 <div class="intro-section">
-<h3>§21 · הפרויקטים הפרטיים — ארכיטקטורה טכנית</h3>
+<h3>§21 · הפרויקטים הפרטיים - ארכיטקטורה טכנית</h3>
 <p><b>Turkey Footfall (Real-time YOLOv8 של crowd detection)</b>:
 <ul>
 <li><b>Stack</b>: Python · GCP e2-micro (1GB RAM, 2vCPU shared) · Firestore · GitHub Actions · Firebase Storage.</li>
@@ -1318,7 +1247,7 @@ __CSS__
 <li><b>Model</b>: YOLO26-m (OpenVINO IR, פי 1.8 מהיר מ-.pt על UHD 620).</li>
 <li><b>BurstTracker</b>: Python-only, בהשראת ByteTrack. constant velocity motion, 2-tier confidence (high ≥0.45 פותח track, low רק מאריך).</li>
 <li><b>10 שכבות</b>: paths (מסלולים + km/h), pose (top-down על crops, KPS_MIN_BOX_H=96), gestures (hand_raised/wave/both_hands_up), body (fall/fight/erratic), faces (YuNet, FACE_SCORE=0.60, rescue_scale=1.5), line (signed distance sign flip), loiter (polygon + dwell ≥30s), parking (overlap על spots), plates (yolov11-s + fast-plate-ocr cct_s_v2, country grammar), heat (48×27, half-life 180s).</li>
-<li><b>Fall detection</b>: AND של 3 תנאים — FALL_ANGLE ≥65°, FALL_ASPECT ≥1.15, ≥3 ticks של עמידה קודמת. + debounce של 2 ticks רצופים + cooldown 10s.</li>
+<li><b>Fall detection</b>: AND של 3 תנאים - FALL_ANGLE ≥65°, FALL_ASPECT ≥1.15, ≥3 ticks של עמידה קודמת. + debounce של 2 ticks רצופים + cooldown 10s.</li>
 </ul></p>
 <p><b>RoadGuard (road damage triage)</b>:
 <ul>
@@ -1340,7 +1269,7 @@ __CSS__
 </div>
 
 <div class="intro-section">
-<h3>§22 · טבלת refrence של מדדים — נוסחאות</h3>
+<h3>§22 · טבלת refrence של מדדים - נוסחאות</h3>
 <table class="intro-table">
 <thead><tr><th>מדד</th><th>נוסחה</th><th>טווח</th></tr></thead>
 <tbody>
@@ -1397,10 +1326,15 @@ __JS__
 
 
 def main() -> int:
-    slides = [slide_html(q, i) for i, q in enumerate(BANK)]
+    # Group questions into pages of 10
+    pages = []
+    PAGE_SIZE = 10
+    for p in range(0, len(BANK), PAGE_SIZE):
+        chunk = BANK[p:p + PAGE_SIZE]
+        pages.append(page_html(chunk, p // PAGE_SIZE + 1, p))
     content = HTML_TEMPLATE
     content = content.replace("__CSS__", CSS)
-    content = content.replace("__SLIDES__", "\n".join(slides))
+    content = content.replace("__SLIDES__", "\n".join(pages))
     content = content.replace("__JS__", JS)
     content = content.replace("__N__", str(len(BANK)))
     OUT.parent.mkdir(parents=True, exist_ok=True)
