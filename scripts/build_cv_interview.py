@@ -99,7 +99,6 @@ def bold_fmt(s: str) -> str:
 
 def slide_html(q: Q, idx: int) -> str:
     diff_class = DIFF_CLASS[q.difficulty]
-    chapter_idx = CHAPTERS.index(q.chapter)
     project_chip = (
         f'<span class="chip project">פרויקט: {esc(q.project)}</span>'
         if q.project else ""
@@ -112,6 +111,10 @@ def slide_html(q: Q, idx: int) -> str:
             f'<div class="opt-content">{bold_fmt(opt_text)}</div>'
             f'</div>'
         )
+    # Stimulus SVG (for visual questions)
+    stimulus_html = ""
+    if hasattr(q, 'stimulus_svg') and q.stimulus_svg:
+        stimulus_html = f'<div class="stimulus">{q.stimulus_svg}</div>'
     # Solution content
     sol_parts = [f'<div class="sol-answer">{fmt_multiline(q.answer)}</div>']
     if q.code:
@@ -126,17 +129,20 @@ def slide_html(q: Q, idx: int) -> str:
         )
     solution = "".join(sol_parts)
 
+    # Page number = idx // 10 + 1 (10 questions per page)
+    page_num = idx // 10 + 1
     return (
-        f'<section class="slide" data-idx="{idx}" data-chapter="{chapter_idx}" '
+        f'<section class="slide" data-idx="{idx}" data-page="{page_num}" '
         f'data-correct="{q.correct}" data-qid="{esc(q.qid)}" '
         f'data-difficulty="{q.difficulty}">'
-        f'<div class="layer-context"><span class="layer-name">{esc(q.chapter)}</span> · שאלה {idx + 1}</div>'
+        f'<div class="layer-context">שאלה {idx + 1}</div>'
         f'<div class="entry-head"><h2>{esc(q.title)}</h2><span class="qid">{esc(q.qid)}</span></div>'
         f'<div class="meta-row">'
         f'<span class="chip {diff_class}">רמה: {esc(DIFF_LABEL[q.difficulty])}</span>'
         f'{project_chip}'
         f'</div>'
         f'<div class="question-prompt">{bold_fmt(q.prompt)}</div>'
+        f'{stimulus_html}'
         f'<div class="options-grid">{"".join(opts_html)}</div>'
         f'<div class="q-actions">'
         f'<button class="mark-btn" data-action="mark">⚑ סמן לחזרה</button>'
@@ -265,6 +271,13 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--muted); }
   border: 1px solid var(--border); border-right: 3px solid var(--accent);
   border-radius: 4px; margin-bottom: 14px; font-size: 16px; line-height: 1.7;
 }
+.stimulus {
+  background: var(--bg); padding: 16px;
+  border: 1px solid var(--border); border-radius: 4px;
+  margin: 0 0 14px 0; text-align: center;
+  overflow-x: auto;
+}
+.stimulus svg { max-width: 100%; height: auto; display: inline-block; }
 .question-prompt code { background: var(--accent-soft); padding: 1px 6px; border-radius: 3px;
   direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 14px; }
 .question-prompt strong { font-weight: 700; }
@@ -427,7 +440,9 @@ JS = r"""
   document.documentElement.classList.add('js-enabled');
 
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  var totalQ = slides.filter(function(s) { return s.dataset.chapter !== 'results'; }).length;
+  var totalQ = slides.filter(function(s) { return s.dataset.page !== 'results'; }).length;
+  var PAGE_SIZE = 10;
+  var totalPages = Math.ceil(totalQ / PAGE_SIZE);
   var state = {
     current: 0,
     answers: new Array(totalQ).fill(null),
@@ -472,22 +487,21 @@ JS = r"""
     renderTopbar();
     renderDrawerToc();
     document.getElementById('slidesArea').scrollTop = 0;
-    // Disable nav buttons at boundaries
     qs('#prevBtn').disabled = (i === 0);
     qs('#nextBtn').disabled = (i >= slides.length - 1);
-    if (i === slides.length - 1 && slides[i].dataset.chapter === 'results') {
+    if (i === slides.length - 1 && slides[i].dataset.page === 'results') {
       renderResults();
     }
   }
 
   function renderTopbar() {
     var cur = state.current;
-    if (slides[cur].dataset.chapter === 'results') {
+    if (slides[cur].dataset.page === 'results') {
       qs('#counter').textContent = 'תוצאות';
     } else {
-      qs('#counter').textContent = (cur + 1) + ' / ' + totalQ;
+      var pg = Math.floor(cur / PAGE_SIZE) + 1;
+      qs('#counter').textContent = (cur + 1) + ' / ' + totalQ + ' · עמוד ' + pg;
     }
-    // Live score: correct / answered
     var answered = 0, correct = 0;
     for (var i = 0; i < totalQ; i++) {
       if (state.answers[i] !== null) {
@@ -514,7 +528,7 @@ JS = r"""
     for (var i = 0; i < slides.length; i++) {
       var d = document.createElement('button');
       d.className = 'dot';
-      d.textContent = (slides[i].dataset.chapter === 'results') ? 'ת' : (i + 1);
+      d.textContent = (slides[i].dataset.page === 'results') ? 'ת' : (i + 1);
       if (i === state.current) { d.classList.add('active'); activeDot = d; }
       if (i < totalQ) {
         if (state.marked[i]) d.classList.add('marked');
@@ -531,30 +545,30 @@ JS = r"""
       (function(k) { d.addEventListener('click', function() { go(k); }); })(i);
       dots.appendChild(d);
     }
-    // Scroll the active dot into view so it's always visible on mobile
     if (activeDot && activeDot.scrollIntoView) {
       try { activeDot.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'instant'}); }
       catch(e) { activeDot.scrollIntoView(); }
     }
   }
 
-  var CHAPTER_NAMES = __CHAPTER_NAMES__;
-
   function renderDrawerToc() {
     var toc = qs('#drawerToc');
     toc.innerHTML = '';
+    // Group by page (10 questions per page)
     var groups = {};
     slides.forEach(function(s, idx) {
-      if (s.dataset.chapter === 'results') return;
-      var ch = s.dataset.chapter;
-      if (!groups[ch]) groups[ch] = [];
-      groups[ch].push({ idx: idx, title: s.querySelector('h2').textContent, qid: s.dataset.qid });
+      if (s.dataset.page === 'results') return;
+      var pg = Math.floor(idx / PAGE_SIZE) + 1;
+      if (!groups[pg]) groups[pg] = [];
+      groups[pg].push({ idx: idx, title: s.querySelector('h2').textContent, qid: s.dataset.qid });
     });
-    Object.keys(groups).forEach(function(k) {
+    Object.keys(groups).sort(function(a,b){return +a - +b;}).forEach(function(k) {
       var det = document.createElement('details');
       det.open = (groups[k][0].idx <= state.current && state.current <= groups[k][groups[k].length-1].idx);
       var sum = document.createElement('summary');
-      sum.textContent = CHAPTER_NAMES[parseInt(k, 10)] + ' (' + groups[k].length + ')';
+      var first = groups[k][0].idx + 1;
+      var last = groups[k][groups[k].length - 1].idx + 1;
+      sum.textContent = 'עמוד ' + k + ' (שאלות ' + first + '-' + last + ')';
       det.appendChild(sum);
       var ul = document.createElement('ul');
       groups[k].forEach(function(item) {
@@ -596,7 +610,7 @@ JS = r"""
   }, 500);
 
   slides.forEach(function(slide, idx) {
-    if (slide.dataset.chapter === 'results') return;
+    if (slide.dataset.page === "results") return;
     qsa('.option', slide).forEach(function(opt, oi) {
       function select() {
         state.answers[idx] = oi;
@@ -649,7 +663,7 @@ JS = r"""
   }
 
   slides.forEach(function(slide, idx) {
-    if (slide.dataset.chapter === 'results') return;
+    if (slide.dataset.page === "results") return;
     updateSlideFeedback(slide, idx);
   });
 
@@ -680,7 +694,7 @@ JS = r"""
       state.mode = r.value;
       saveState();
       slides.forEach(function(s, i) {
-        if (s.dataset.chapter === 'results') return;
+        if (s.dataset.page === "results") return;
         updateSlideFeedback(s, i);
       });
       renderDots();
@@ -691,7 +705,7 @@ JS = r"""
     state.finished = true;
     saveState();
     slides.forEach(function(s, i) {
-      if (s.dataset.chapter === 'results') return;
+      if (s.dataset.page === "results") return;
       updateSlideFeedback(s, i);
     });
     go(slides.length - 1);
@@ -705,7 +719,7 @@ JS = r"""
     state.timerStart = Date.now();
     saveState();
     slides.forEach(function(s, i) {
-      if (s.dataset.chapter === 'results') return;
+      if (s.dataset.page === "results") return;
       updateSlideFeedback(s, i);
     });
     renderDots();
@@ -718,23 +732,23 @@ JS = r"""
     var body = qs('#resultsBody');
     var total = totalQ;
     var answered = 0, correct = 0;
-    var byChapter = {};
+    var byPage = {};
     var byDiff = {};
     slides.forEach(function(s, i) {
-      if (s.dataset.chapter === 'results') return;
+      if (s.dataset.page === "results") return;
       var ans = state.answers[i];
       var right = parseInt(s.dataset.correct, 10);
-      var ch = s.dataset.chapter;
+      var pg = s.dataset.page;
       var diff = s.dataset.difficulty;
-      byChapter[ch] = byChapter[ch] || { total: 0, correct: 0 };
+      byPage[pg] = byPage[pg] || { total: 0, correct: 0 };
       byDiff[diff] = byDiff[diff] || { total: 0, correct: 0 };
-      byChapter[ch].total++;
+      byPage[pg].total++;
       byDiff[diff].total++;
       if (ans !== null) {
         answered++;
         if (ans === right) {
           correct++;
-          byChapter[ch].correct++;
+          byPage[pg].correct++;
           byDiff[diff].correct++;
         }
       }
@@ -749,10 +763,10 @@ JS = r"""
     html += '<div class="result-card"><div class="big">' + answered + ' / ' + total + '</div><div class="label">נענו (' + answeredPct + '%)</div></div>';
     html += '<div class="result-card"><div class="big">' + formatTime(elapsed) + '</div><div class="label">זמן כולל</div></div>';
     html += '</div>';
-    html += '<div class="result-breakdown"><h3>פילוח לפי פרק</h3>';
-    Object.keys(byChapter).forEach(function(k) {
-      var d = byChapter[k];
-      html += '<div class="row"><span>' + CHAPTER_NAMES[parseInt(k, 10)] + '</span><span>' + d.correct + ' / ' + d.total + ' (' + Math.round(d.correct / d.total * 100) + '%)</span></div>';
+    html += '<div class="result-breakdown"><h3>פילוח לפי עמוד</h3>';
+    Object.keys(byPage).sort(function(a,b){return +a - +b;}).forEach(function(k) {
+      var d = byPage[k];
+      html += '<div class="row"><span>עמוד ' + k + '</span><span>' + d.correct + ' / ' + d.total + ' (' + Math.round(d.correct / d.total * 100) + '%)</span></div>';
     });
     html += '</div>';
     html += '<div class="result-breakdown"><h3>פילוח לפי רמת קושי</h3>';
@@ -762,7 +776,7 @@ JS = r"""
       html += '<div class="row"><span>' + k + '</span><span>' + d.correct + ' / ' + d.total + ' (' + Math.round(d.correct / d.total * 100) + '%)</span></div>';
     });
     html += '</div>';
-    html += '<p style="margin-top:16px;color:var(--muted);font-size:13px">הערה: המבחן הוא כלי הכנה — לא תחליף לראיון אמיתי. השתמש בפילוח לזיהוי תחומים שדורשים חיזוק.</p>';
+    html += '<p style="margin-top:16px;color:var(--muted);font-size:13px">הערה: המבחן הוא כלי הכנה — לא תחליף לראיון אמיתי.</p>';
     body.innerHTML = html;
   }
 
@@ -823,7 +837,7 @@ __CSS__
 
 <main class="slides-area" id="slidesArea">
 __SLIDES__
-<section class="slide" data-idx="__N__" data-chapter="results">
+<section class="slide" data-idx="__N__" data-page="results">
   <div class="layer-context"><span class="layer-name">תוצאות</span></div>
   <div class="entry-head"><h2>סיכום ביצועים</h2></div>
   <div id="resultsBody"></div>
@@ -852,11 +866,10 @@ __JS__
 
 def main() -> int:
     slides = [slide_html(q, i) for i, q in enumerate(BANK)]
-    chapter_names_js = "[" + ",".join(f'"{esc(c)}"' for c in CHAPTERS) + "]"
     content = HTML_TEMPLATE
     content = content.replace("__CSS__", CSS)
     content = content.replace("__SLIDES__", "\n".join(slides))
-    content = content.replace("__JS__", JS.replace("__CHAPTER_NAMES__", chapter_names_js))
+    content = content.replace("__JS__", JS)
     content = content.replace("__N__", str(len(BANK)))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(content, encoding="utf-8")
