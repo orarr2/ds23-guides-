@@ -247,7 +247,8 @@ aside.drawer a.marked::after { content: " ⚑"; color: var(--muted); }
 .slide { display: none; max-width: 100%; margin: 0; }
 .slide.active { display: block; }
 /* Intro: allow the guide to stretch wide too */
-.slide[data-page="intro"] .intro-body { max-width: none; width: 100%; }
+.slide[data-page="intro"] .intro-body,
+.slide[data-page="intro2"] .intro-body { max-width: none; width: 100%; }
 
 /* Strip at the top of each question page showing page number */
 .page-header-strip {
@@ -501,7 +502,10 @@ JS = r"""
   document.documentElement.classList.add('js-enabled');
 
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  function isQuestionPage(s) { return s.dataset.page !== 'intro' && s.dataset.page !== 'results'; }
+  function isQuestionPage(s) {
+    var p = s.dataset.page;
+    return p !== 'intro' && p !== 'intro2' && p !== 'results';
+  }
   // All question articles across all pages (global question index = article order)
   var allQuestions = Array.prototype.slice.call(document.querySelectorAll('.question'));
   var totalQ = allQuestions.length;
@@ -561,6 +565,8 @@ JS = r"""
       qs('#counter').textContent = 'תוצאות';
     } else if (s.dataset.page === 'intro') {
       qs('#counter').textContent = 'מדריך ההכנה';
+    } else if (s.dataset.page === 'intro2') {
+      qs('#counter').textContent = 'פרויקט Turkey';
     } else {
       // Count question-pages only, exclude intro/results
       var qPages = slides.filter(isQuestionPage).length;
@@ -595,6 +601,7 @@ JS = r"""
       var d = document.createElement('button');
       d.className = 'dot';
       if (s.dataset.page === 'intro') d.textContent = 'מ';
+      else if (s.dataset.page === 'intro2') d.textContent = 'ט';
       else if (s.dataset.page === 'results') d.textContent = 'ת';
       else d.textContent = s.dataset.page;
       if (i === state.current) { d.classList.add('active'); activeDot = d; }
@@ -628,18 +635,19 @@ JS = r"""
   function renderDrawerToc() {
     var toc = qs('#drawerToc');
     toc.innerHTML = '';
-    var introSlide = slides[0] && slides[0].dataset.page === 'intro' ? 0 : -1;
-    if (introSlide >= 0) {
+    // Show all intro slides at top
+    slides.forEach(function(s, idx) {
+      if (s.dataset.page !== 'intro' && s.dataset.page !== 'intro2') return;
       var introLi = document.createElement('div');
       introLi.className = 'drawer-intro-link';
       var aIntro = document.createElement('a');
       aIntro.href = '#';
-      aIntro.textContent = 'מדריך ההכנה';
-      if (state.current === introSlide) aIntro.classList.add('active');
-      aIntro.addEventListener('click', function(e) { e.preventDefault(); closeDrawer(); go(introSlide); });
+      aIntro.textContent = s.dataset.page === 'intro' ? 'מדריך ההכנה' : 'פרויקט Turkey Footfall';
+      if (state.current === idx) aIntro.classList.add('active');
+      aIntro.addEventListener('click', function(e) { e.preventDefault(); closeDrawer(); go(idx); });
       introLi.appendChild(aIntro);
       toc.appendChild(introLi);
-    }
+    });
     slides.forEach(function(s, slideIdx) {
       if (!isQuestionPage(s)) return;
       var det = document.createElement('details');
@@ -1669,6 +1677,220 @@ __CSS__
 
   </div>
 </section>
+
+<section class="slide" data-idx="-0.5" data-page="intro2">
+  <div class="entry-head"><h2>פרויקט Turkey Footfall — צלילה טכנית</h2></div>
+  <div class="intro-body">
+
+<p class="intro-toc-note">מערכת לניתוח תנועת הולכי רגל וכלי רכב ממצלמות רחוב פומביות, ממומשת בארבע מצלמות HLS בטורקיה, תאילנד, יפן וארה"ב. הצינור: HLS → YOLOv8s → Re-ID → Firestore → דשבורד. רץ על GCP e2-micro במסלול Always Free ב-$0 לחודש.</p>
+
+<div class="intro-section">
+<h3>מה המערכת מייצרת</h3>
+<p>המערכת ממירה 4 מצלמות רחוב פומביות לזרם נתונים כמותי:</p>
+<p><code dir="ltr" style="display:block;padding:8px;font-size:11px">Live HLS stream → YOLOv8 frame inference → counts + appearance Re-ID → Firestore → real-time web dashboard + Jupyter analytics</code></p>
+<p>בכל סבב דגימה (40 שניות בפריסת הענן), הקולקטור אוסף burst של פריימים מכל מצלמה, מריץ YOLO על כל פריים, מחשב ספירות מדוללות, חתימות מראה ושערי אנומליה, ואז כותב את התוצאה ל-Firestore. הדשבורד נרשם עם <code>onSnapshot</code> — בלי polling.</p>
+<ul>
+<li><b>Footfall:</b> כמה אנשים / כלי רכב בכל מצלמה בכל סבב.</li>
+<li><b>Re-identification:</b> זיהוי מחדש של אותה ישות לאורך זמן (OSNet embeddings כאשר קובץ ONNX קיים, HSV histogram כגיבוי).</li>
+<li><b>אנומליות:</b> עומס קיצוני, חסימת מצלמה, החשכה, שהייה ממושכת, מבקר חוזר, חפץ נטוש, חשד לנפילה.</li>
+<li><b>מהירות אופיינית של רכבים:</b> בקמ"ש — מוצגת רק כשיש מסה סטטיסטית (לפחות 5 דגימות ולפחות 10% מהסבבים).</li>
+<li><b>דוח PDF:</b> במייל לפי דרישה; דיגסט מתוזמן פעמיים ביום.</li>
+</ul>
+</div>
+
+<div class="intro-section">
+<h3>ארכיטקטורה — איפה כל דבר רץ</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" style="max-width:100%;height:auto">
+  <!-- GCP VM container -->
+  <rect x="10" y="10" width="620" height="100" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="320" y="28" text-anchor="middle" font-size="12" fill="#92400E" font-weight="700">GCP e2-micro VM (1 GB RAM, 24/7, $0/month)</text>
+  <!-- collector box -->
+  <rect x="30" y="40" width="580" height="55" fill="#FFF" stroke="#92400E" stroke-width="1"/>
+  <text x="320" y="62" text-anchor="middle" font-size="11" fill="#111" font-weight="600">collector.py</text>
+  <text x="320" y="80" text-anchor="middle" font-size="10" fill="#6B7280" font-family="monospace">loop { grab_frame → YOLO → count → Re-ID → events }  —  4 cameras parallel, ~40s/round</text>
+  <!-- Arrow down -->
+  <path d="M 320 113 L 320 140" stroke="#111" stroke-width="2" marker-end="url(#ar_turkey)"/>
+  <defs><marker id="ar_turkey" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#111"/>
+  </marker></defs>
+  <text x="340" y="130" font-size="10" fill="#6B7280">Firestore + Storage</text>
+  <!-- Bottom row: Dashboard + Report -->
+  <rect x="50" y="145" width="260" height="70" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="180" y="170" text-anchor="middle" font-size="12" fill="#1E40AF" font-weight="700">Dashboard (onSnapshot)</text>
+  <text x="180" y="188" text-anchor="middle" font-size="10" fill="#1E40AF">localhost:8000 · ציבורי דרך Firebase</text>
+  <text x="180" y="204" text-anchor="middle" font-size="10" fill="#6B7280">4 אריחי וידאו חיים + טלמטריה</text>
+  <rect x="340" y="145" width="260" height="70" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="470" y="170" text-anchor="middle" font-size="12" fill="#166534" font-weight="700">Report on-demand</text>
+  <text x="470" y="188" text-anchor="middle" font-size="10" fill="#166534">כפתור "Send Report" → PDF במייל</text>
+  <text x="470" y="204" text-anchor="middle" font-size="10" fill="#6B7280">דיגסט אוטומטי 12:00 ו-20:00</text>
+  <!-- Training sync loop -->
+  <path d="M 180 225 Q 180 245 320 245 Q 460 245 460 225" fill="none" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <text x="320" y="255" text-anchor="middle" font-size="9" fill="#6B7280">operator labels → Storage → GitHub Actions → hot-load של ראש אימון חדש</text>
+</svg>
+<div class="fig-caption">המערכת מורכבת מ-VM אחד בענן, Firestore כמסד נתונים חי, דשבורד שנרשם ב-onSnapshot, ולולאת אימון חוזרת.</div>
+</div>
+<table class="intro-table">
+<thead><tr><th>מרכיב</th><th>פרטים</th></tr></thead>
+<tbody>
+<tr><td><b>VM</b></td><td>GCP e2-micro — 2 vCPU shared (0.25 guaranteed), 1024 MB RAM, 30 GB SSD, Debian 12, us-east1-c. כלול ב-Always Free.</td></tr>
+<tr><td><b>Firestore</b></td><td>מסד נתונים NoSQL של גוגל. הדשבורד נרשם ב-<code>onSnapshot</code> — כל כתיבה מגיעה מיד.</td></tr>
+<tr><td><b>Firebase Storage</b></td><td>snapshots JPEG + ייצוא JSON של heatmap. lifecycle של 24 שעות על <code>snapshots/</code>.</td></tr>
+<tr><td><b>GitHub Actions</b></td><td>CI חינמי — אימון הראש (head-only fine-tune) רץ שם. ראש מקודם נוחת ב-Storage, הקולקטור עושה hot-swap ללא restart.</td></tr>
+<tr><td><b>Cloudflare Worker</b></td><td>מחזיר את זרם IBB של איסטנבול כשהוא חסום גיאוגרפית מה-VM (שרץ ב-us-east1).</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>10 שכבות הניתוח החי</h3>
+<p>כל אריח בדשבורד יכול להריץ ניתוח חי על אותה מצלמה שהוא מנגן. שכבה אחת פעילה בכל רגע. הנתונים נסרקים ל-JSON ומצוירים על קנבס שקוף מעל הווידאו (poll כל 500ms).</p>
+<table class="intro-table">
+<thead><tr><th>שכבה</th><th>מה היא עושה</th><th>ספים עיקריים</th></tr></thead>
+<tbody>
+<tr><td><b>Paths</b></td><td>מסלול + קמ"ש לכל track של רכב. מחשב scale מ-pixels ל-meters לפי אורכי רכב ידועים (4.5m לרכב, 12m לאוטובוס).</td><td>chip קמ"ש רק ב-≥8 קמ"ש ו-≥5 דגימות</td></tr>
+<tr><td><b>Pose</b></td><td>17 נקודות ציון של COCO, top-down על תיבות אנשים.</td><td>גובה תיבה מינימלי 96 פיקסלים</td></tr>
+<tr><td><b>Gestures</b></td><td>3 מחוות: hand_raised, both_hands_up, wave. חלון זמני של keypoints.</td><td>wave: ≥2 חציות מרפק בפריים pose</td></tr>
+<tr><td><b>Body</b></td><td>זיהוי התנהגות: fall/fight/erratic/running/standing/dwelling. לוקחת flags מהשלד + course reversals + קינמטיקה.</td><td>FALL_ANGLE=65°, FALL_ASPECT=1.15, ≥3 ticks עמידה קודמת</td></tr>
+<tr><td><b>Faces</b></td><td>YuNet של OpenCV. סף 0.60, צלע מלבן ≥24 פיקסלים.</td><td>FACE_RESCUE_SCALE=1.5 (ריצה שנייה על הגדלה)</td></tr>
+<tr><td><b>Line</b></td><td>חציית קו וירטואלי שהמפעיל צייר. IN/OUT לפי היפוך סימן של foot point.</td><td>—</td></tr>
+<tr><td><b>Loiter</b></td><td>שהייה בפוליגון. ray casting ל-containment, קירור לכל track.</td><td>DEFAULT_LOITER_DWELL_S=30s</td></tr>
+<tr><td><b>Parking</b></td><td>היפוך תפוסה של מקומות חניה שהמפעיל צייר. סריקה חוזרת כל 12 שניות.</td><td>חפיפת תיבה-משבצת</td></tr>
+<tr><td><b>Plates</b></td><td>LPR דו-שלבי: yolov11-s לזיהוי לוחית + fast-plate-ocr cct_s_v2 לקריאה. מטמון לכל track, grammar gates פר-מדינה.</td><td>אינטגרציה רב-פריימית (majority vote)</td></tr>
+<tr><td><b>Heat</b></td><td>מפת חום של פעילות בגריד 48×27 (16:9 aspect). צבירת foot-point עם דעיכת חצי-חיים.</td><td>HEAT_HALF_LIFE_S=180s</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>סולם fallback של מדינות</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 150" style="max-width:100%;height:auto">
+  <rect x="20" y="30" width="110" height="70" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="75" y="55" text-anchor="middle" font-size="12" fill="#991B1B" font-weight="700">🇹🇷 טורקיה</text>
+  <text x="75" y="75" text-anchor="middle" font-size="9" fill="#991B1B">IBB Istanbul</text>
+  <text x="75" y="90" text-anchor="middle" font-size="9" fill="#991B1B">(נושא הפרויקט)</text>
+  <path d="M 130 65 L 160 65" stroke="#111" stroke-width="1.5" marker-end="url(#ar_country)"/>
+  <defs><marker id="ar_country" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6 Z" fill="#111"/>
+  </marker></defs>
+  <rect x="165" y="30" width="110" height="70" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="220" y="55" text-anchor="middle" font-size="12" fill="#92400E" font-weight="700">🇹🇭 תאילנד</text>
+  <text x="220" y="75" text-anchor="middle" font-size="9" fill="#92400E">skylinewebcams</text>
+  <text x="220" y="90" text-anchor="middle" font-size="9" fill="#92400E">(גיבוי 1)</text>
+  <path d="M 275 65 L 305 65" stroke="#111" stroke-width="1.5" marker-end="url(#ar_country)"/>
+  <rect x="310" y="30" width="110" height="70" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="365" y="55" text-anchor="middle" font-size="12" fill="#166534" font-weight="700">🇯🇵 יפן</text>
+  <text x="365" y="75" text-anchor="middle" font-size="9" fill="#166534">webcamera24</text>
+  <text x="365" y="90" text-anchor="middle" font-size="9" fill="#166534">(גיבוי 2)</text>
+  <path d="M 420 65 L 450 65" stroke="#111" stroke-width="1.5" marker-end="url(#ar_country)"/>
+  <rect x="455" y="30" width="95" height="70" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="502" y="55" text-anchor="middle" font-size="12" fill="#1E40AF" font-weight="700">🇺🇸 ארה"ב</text>
+  <text x="502" y="75" text-anchor="middle" font-size="9" fill="#1E40AF">YouTube Live</text>
+  <text x="502" y="90" text-anchor="middle" font-size="9" fill="#1E40AF">(גיבוי סופי)</text>
+  <text x="280" y="125" text-anchor="middle" font-size="10" fill="#6B7280">הגריד עובר למדינה הבאה רק כשהפעילה לא מעמידה אפילו מצלמה אחת חיה</text>
+  <text x="280" y="140" text-anchor="middle" font-size="9" fill="#6B7280">שדות day/night בדוח בוחרים לפי אזור הזמן של כל מצלמה</text>
+</svg>
+<div class="fig-caption">המערכת מציגה 4 מצלמות ממדינה אחת ועוברת למדינה הבאה רק אם הפעילה קרסה לגמרי.</div>
+</div>
+<p><b>HostBreaker:</b> 4 סירובי גישה רצופים (HTTP 403/429) גורמים לכל מצלמות ה-host לנוח 20 דקות; בקשת גישוש בודדת מחזירה אותן. CDN חוסם מקבל ~3 בקשות בשעה במקום ~120.</p>
+<p><b>Cooldown:</b> מצלמה שהחטיאה 3 דגימות ברצף נחה 15 דקות. מצלמות <code>tvkur</code> (קוניה) הן מסלול fail-fast — החמצה אחת מספיקה.</p>
+<p><b>התאוששות לפני הדוח:</b> כמה דקות לפני כל דוח מתוזמן (12:00 ו-20:00 שעון ישראל), המערכת מגששת שוב את המדינות בעדיפות גבוהה יותר — כדי שטורקיה תחזור לגריד ברגע ש-IBB משתחררת.</p>
+</div>
+
+<div class="intro-section">
+<h3>הצינור של טיק אחד</h3>
+<p>כל מחזור עיבוד של פריים אחד עובר דרך צינור משותף של 7 שלבים:</p>
+<table class="intro-table">
+<thead><tr><th>שלב</th><th>פונקציה</th><th>מה קורה</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>resolve_stream(cam)</code></td><td>פענוח המקור: HLS / YouTube / skyline → כתובת סטרים. מטמון ב-<code>data/resolve_cache.json</code>.</td></tr>
+<tr><td>2</td><td><code>grab_frame(url, timeout)</code></td><td>פותח VideoCapture, קופץ לזנב ה-HLS, מפענח פעם אחת. זמן נחסם בקשיחות כדי שמצלמה תקועה לא תקפיא את הלולאה.</td></tr>
+<tr><td>3</td><td><code>_infer(frame)</code></td><td>YOLOv8s מייצר תיבות. שערי ביטחון פר-קלאס + סינון ל-COCO classes רלוונטיים.</td></tr>
+<tr><td>4</td><td><code>tracker.update(boxes)</code></td><td>BurstTracker: 2-tier confidence — high-conf (≥0.45) פותח track, low-conf רק מאריך. EMA של מהירות עם משקל 0.6.</td></tr>
+<tr><td>5</td><td><code>_pose_pass(frame)</code></td><td>רק כש-layer ∈ pose/gestures/body. top-down על crops של אנשים (imgsz=256, pad=25%).</td></tr>
+<tr><td>6</td><td><code>_accumulate(boxes)</code></td><td>heat + line counter + anomaly state.</td></tr>
+<tr><td>7</td><td><code>_publish(img)</code></td><td>JSON טלמטריה קומפקטי + JPEG גולמי ל-frontend.</td></tr>
+</tbody>
+</table>
+<p><b>Lock על המנוע:</b> <code>INFER_LOCK</code> מסדר בטור כל קריאה למודל בתהליך הזה (Ultralytics predict לא thread-safe על מודל משותף). על CPU: סשן חי אחד — 1-2 fps, ארבעה במקביל — 0.3-0.5 fps כל אחד.</p>
+</div>
+
+<div class="intro-section">
+<h3>שערים (Gates) מרכזיים</h3>
+<table class="intro-table">
+<thead><tr><th>שער</th><th>ערך</th><th>משמעות</th></tr></thead>
+<tbody>
+<tr><td><code>LIVE_IMGSZ</code></td><td>512</td><td>גודל הקלט למנוע בזמן אמת (הוקטן מ-640 לקיצור טיק ב-30-40% על CPU).</td></tr>
+<tr><td><code>LIVE_CONF_FLOOR</code></td><td>0.12</td><td>רצפת המודל — כל זיהוי מתחתיה נזרק מהמודל עצמו.</td></tr>
+<tr><td><code>LIVE_GATE_SCALE</code></td><td>0.7</td><td>שער פר-class כפול ערך זה במסלול הלייב.</td></tr>
+<tr><td><code>TRACK_HIGH_CONF</code></td><td>0.45</td><td>מעליו זיהוי יכול להתחיל track חדש; מתחתיו רק להאריך קיים.</td></tr>
+<tr><td><code>DISPLAY_MIN_CONF</code></td><td>0.32</td><td>שער תצוגה — הציור מפרסם רק אובייקטים שאושרו על ידי הטרקר.</td></tr>
+<tr><td><code>NIGHT_LUMA_ON/OFF</code></td><td>65 / 80</td><td>מתחת ל-65 בהירות ממוצעת נדלק פרופיל לילה (CLAHE). כבה רק מעל 80 (היסטרזיס).</td></tr>
+<tr><td>חסימת מצלמה</td><td>שטח ≥50% + conf ≥0.45</td><td>אירוע obstruction נפלט פעם אחת במעבר מצב, בכל שכבה.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>Re-identification (Re-ID)</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" style="max-width:100%;height:auto">
+  <!-- Person crop -->
+  <rect x="20" y="30" width="80" height="120" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="60" y="95" text-anchor="middle" font-size="11" fill="#92400E" font-weight="700">crop</text>
+  <text x="60" y="110" text-anchor="middle" font-size="10" fill="#92400E">128×256</text>
+  <text x="60" y="170" text-anchor="middle" font-size="9" fill="#6B7280">bbox אדם</text>
+  <path d="M 105 90 L 135 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar_reid)"/>
+  <defs><marker id="ar_reid" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6 Z" fill="#111"/>
+  </marker></defs>
+  <!-- OSNet -->
+  <rect x="140" y="55" width="110" height="70" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="195" y="85" text-anchor="middle" font-size="12" fill="#1E40AF" font-weight="700">OSNet x0_25</text>
+  <text x="195" y="105" text-anchor="middle" font-size="10" fill="#1E40AF">ONNX ~5MB</text>
+  <text x="195" y="145" text-anchor="middle" font-size="9" fill="#6B7280">Omni-Scale CNN</text>
+  <path d="M 255 90 L 285 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar_reid)"/>
+  <!-- Embedding -->
+  <rect x="290" y="55" width="110" height="70" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="345" y="85" text-anchor="middle" font-size="12" fill="#166534" font-weight="700">Embedding</text>
+  <text x="345" y="105" text-anchor="middle" font-size="10" fill="#166534">256D / 512D</text>
+  <text x="345" y="145" text-anchor="middle" font-size="9" fill="#6B7280">וקטור</text>
+  <path d="M 405 90 L 435 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar_reid)"/>
+  <!-- SQLite -->
+  <rect x="440" y="55" width="100" height="70" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="490" y="85" text-anchor="middle" font-size="12" fill="#991B1B" font-weight="700">SQLite</text>
+  <text x="490" y="105" text-anchor="middle" font-size="10" fill="#991B1B">cosine &gt; 0.75</text>
+  <text x="490" y="145" text-anchor="middle" font-size="9" fill="#6B7280">TTL 24h</text>
+  <text x="280" y="190" text-anchor="middle" font-size="9" fill="#6B7280">אם ONNX לא זמין — fallback ל-HSV histogram</text>
+</svg>
+<div class="fig-caption">זיהוי חזרות של אדם שיצא והופיע שוב — בתוך אותה מצלמה, לאותו יום.</div>
+</div>
+</div>
+
+<div class="intro-section">
+<h3>מבנה התיקיות ב-VM</h3>
+<pre class="code" style="font-size:11px;line-height:1.5">/opt/turkey-footfall/                ← הריפו, clone של main
+├── src/
+│   ├── app/                         ← מודולי פייתון
+│   ├── data/
+│   │   ├── reid.db                  ← SQLite של embeddings
+│   │   ├── osnet_x0_25_msmt17.onnx  ← מודל Re-ID (~5MB)
+│   │   ├── per_camera_conf.json     ← gates מכוילי-precision
+│   │   └── adapters/                ← ראשים אחרי fine-tune
+│   ├── web/                         ← dashboard
+│   └── .venv/                       ← Python venv (~2GB)
+├── yolov8s.pt                       ← משקולות zero-shot
+/etc/turkey-footfall/                ← סודות
+├── serviceAccount.json              ← Firebase Admin key
+├── proxy.env                        ← IBB relay secrets
+└── digest.env                       ← Gmail app password
+/swapfile                            ← 2GB swap (שלב ידני)</pre>
+</div>
+
+  </div>
+</section>
+
 __SLIDES__
 <section class="slide" data-idx="__N__" data-page="results">
   <div class="layer-context"><span class="layer-name">תוצאות</span></div>
