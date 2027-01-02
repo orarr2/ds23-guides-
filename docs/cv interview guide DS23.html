@@ -1493,6 +1493,329 @@ html.js-enabled header.topbar, html.js-enabled footer.bottomnav { display: flex;
 
   </div>
 </section>
+<section class="slide" data-idx="-0.15" data-page="intro4">
+  <div class="entry-head"><h2>פרויקט IGDB-PS-Finder — Visual Similarity Recommender</h2></div>
+  <div class="intro-body">
+
+<p class="intro-toc-note">אפליקציית PWA להמלצת משחקי PlayStation (PS1-PS5, 7000+ כותרים מ-IGDB). שלוש גישות המלצה: <strong>Smart</strong> (מטא-דאטה), <strong>Looks alike</strong> (ראיית מחשב על gameplay screenshots), ו-<strong>Hidden gems</strong> (מבוסס דירוגי ביקורות). <strong>המיקוד של הדף הזה:</strong> תעצור CV - CLIP embeddings, visual similarity, pgvector, ו-browser inference עם ONNX.</p>
+
+<div class="intro-section">
+<h3>מה המערכת עושה</h3>
+<ul>
+<li><strong>Looks alike:</strong> משתמש מזין משחק שהוא אוהב ←מערכת מחזירה משחקים שנראים דומים חזותית על בסיס screenshots.</li>
+<li><strong>Search by image:</strong> משתמש מעלה screenshot כלשהו → המערכת מוצאת משחקים דומים חזותית.</li>
+<li><strong>Hidden gems:</strong> דירוג גבוה אבל מעט ביקורות.</li>
+<li><strong>Upcoming:</strong> משחקים שיוצאים ב-3 החודשים הקרובים.</li>
+</ul>
+<p>האפליקציה עצמה PWA (Progressive Web App) - מותקנת על iOS דרך Safari &quot;Add to Home Screen&quot;, ללא App Store.</p>
+</div>
+
+<div class="intro-section">
+<h3>מנוע הראייה ממוחשבת</h3>
+<table class="intro-table">
+<thead><tr><th>מודל</th><th>תפקיד</th><th>פרטים</th></tr></thead>
+<tbody>
+<tr><td><code>OpenCLIP ViT-B/32</code></td><td>Primary embedding</td><td>512-d וקטור לכל screenshot. אומן על 400M זוגות (image, text) של LAION.</td></tr>
+<tr><td><code>Jina-CLIP v2</code></td><td>Secondary embedding</td><td>768-d, דגש multimodal/multilingual. משלים את OpenCLIP.</td></tr>
+<tr><td><code>CNN NN features</code></td><td>Baseline השוואה</td><td>מוציא features מרשת pre-trained (ResNet50), מאגד k=20 cosine neighbours.</td></tr>
+</tbody>
+</table>
+<p>המשקלים מומרים ל-<code>ONNX</code> ומוקטנים (INT8 quantization) לפני פריסה ל-browser.</p>
+</div>
+
+<div class="intro-section">
+<h3>ארכיטקטורה — הצינור החי</h3>
+<table class="intro-table">
+<thead><tr><th>שלב</th><th>איפה רץ</th><th>מה קורה</th></tr></thead>
+<tbody>
+<tr><td>1. <code>collect_igdb.py</code></td><td>GitHub Actions (CPU)</td><td>משיכת ~7000 משחקים מה-IGDB API דרך Twitch OAuth. שמירה ב-<code>games.parquet</code>.</td></tr>
+<tr><td>2. <code>load_to_supabase.py</code></td><td>GitHub Actions</td><td>טעינת metadata ל-<code>games</code> table ב-Supabase Postgres.</td></tr>
+<tr><td>3. Vision pipeline</td><td>GitHub Actions (CPU)</td><td>משיכת screenshots מה-IGDB CDN. OpenCLIP + Jina-CLIP רצים על הפריימים ומחזירים embeddings.</td></tr>
+<tr><td>4. pgvector store</td><td>Supabase Postgres</td><td>שמירה ב-<code>game_clip_oss</code> (512D), <code>game_clip_embeddings</code> (768D), <code>visual_neighbors</code> (top-K cosine).</td></tr>
+<tr><td>5. Frontend</td><td>Browser (React PWA)</td><td>Live app: חיפוש, המלצות, Search by image (onnxruntime-web).</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>Search by Image — הצינור החי</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" style="max-width:100%;height:auto">
+  <rect x="10" y="30" width="110" height="60" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="65" y="55" text-anchor="middle" font-size="11" fill="#92400E" font-weight="700">user uploads</text>
+  <text x="65" y="70" text-anchor="middle" font-size="10" fill="#92400E">screenshot</text>
+  <path d="M 125 60 L 155 60" stroke="#111" stroke-width="1.5" marker-end="url(#ar_igdb)"/>
+  <defs><marker id="ar_igdb" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#111"/></marker></defs>
+  <rect x="160" y="30" width="130" height="60" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="225" y="50" text-anchor="middle" font-size="11" fill="#1E40AF" font-weight="700">CLIP ONNX</text>
+  <text x="225" y="65" text-anchor="middle" font-size="10" fill="#1E40AF">(client-side)</text>
+  <text x="225" y="80" text-anchor="middle" font-size="9" fill="#6B7280">onnxruntime-web WASM</text>
+  <path d="M 295 60 L 325 60" stroke="#111" stroke-width="1.5" marker-end="url(#ar_igdb)"/>
+  <rect x="330" y="30" width="130" height="60" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="395" y="50" text-anchor="middle" font-size="11" fill="#166534" font-weight="700">vector 512D</text>
+  <text x="395" y="65" text-anchor="middle" font-size="10" fill="#166534">POST to Edge Fn</text>
+  <path d="M 465 60 L 495 60" stroke="#111" stroke-width="1.5" marker-end="url(#ar_igdb)"/>
+  <rect x="500" y="30" width="130" height="60" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="565" y="50" text-anchor="middle" font-size="11" fill="#991B1B" font-weight="700">pgvector kNN</text>
+  <text x="565" y="65" text-anchor="middle" font-size="10" fill="#991B1B">cosine &lt;=&gt;</text>
+  <text x="565" y="80" text-anchor="middle" font-size="9" fill="#6B7280">LIMIT 20</text>
+  <path d="M 565 100 L 565 150 L 320 150 L 320 180" stroke="#111" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#ar_igdb)"/>
+  <rect x="220" y="185" width="200" height="30" fill="#FFF" stroke="#111" stroke-width="1.5"/>
+  <text x="320" y="204" text-anchor="middle" font-size="11" fill="#111" font-weight="700">results rendered in browser</text>
+</svg>
+</div>
+<p>התמונה <strong>לא עוזבת את המכשיר</strong> - רק הוקטור 512D (2KB) נשלח לשרת. פרטיות + אפס עלות GPU בשרת.</p>
+</div>
+
+<div class="intro-section">
+<h3>pgvector — למה זה עובד עם 7K רשומות</h3>
+<ul>
+<li><strong>Flat index</strong> (brute force) - מדויק 100%, &lt;10ms לשאילתה עם 7K × 512D.</li>
+<li>לא משתמשים ב-IVFFlat או HNSW כי הם משתלמים רק מ-100K+ וקטורים.</li>
+<li>Query טיפוסית: <code>SELECT g.*, 1 - (e.embedding &lt;=&gt; $1) AS sim FROM embeddings e JOIN games g ORDER BY e.embedding &lt;=&gt; $1 LIMIT 20;</code></li>
+<li><code>&lt;=&gt;</code> = cosine distance, <code>1 - dist</code> = similarity.</li>
+</ul>
+</div>
+
+<div class="intro-section">
+<h3>שאלות ליבה שכדאי להכין עבור הפרויקט הזה</h3>
+<ul>
+<li><strong>CLIP:</strong> איך אומן (400M זוגות, contrastive loss)? למה embedding space ולא classifier?</li>
+<li><strong>ONNX browser:</strong> למה onnxruntime-web ולא PyTorch.js (שלא קיים)?</li>
+<li><strong>Quantization:</strong> איך INT8 על CLIP משפיע על איכות ה-embedding? מה ההפרש ב-cosine distance?</li>
+<li><strong>pgvector:</strong> מתי IVFFlat עדיף, מתי HNSW, מתי Flat?</li>
+<li><strong>Cold start:</strong> מה לעשות עם משחק חדש שנוסף לקטלוג? (לחשב embedding ולהכניס - כמה זמן?)</li>
+<li><strong>Latency budget:</strong> מאיפה בא ה-&lt;500ms ל-search-by-image? איפה הצוואר?</li>
+<li><strong>Privacy:</strong> למה שליחת וקטור במקום תמונה? מה חוזר בשלב ה-server?</li>
+</ul>
+</div>
+
+  </div>
+</section>
+<section class="slide" data-idx="-0.1" data-page="intro5">
+  <div class="entry-head"><h2>פרויקט RoadGuard — In-Browser Road Damage Detection</h2></div>
+  <div class="intro-body">
+
+<p class="intro-toc-note">אפליקציה web ל-smart city: <strong>אזרח מצלם נזק כביש בטלפון</strong> ← YOLOv8n רץ <strong>בדפדפן</strong> ומזהה 4 סוגי נזק (RDD2022) ← שכבת agent בשרת מחליטה <code>urgent</code> / <code>standard</code> / <code>human_review</code>. <strong>המיקוד של הדף הזה:</strong> ליבת ה-CV - מודל הזיהוי, הפריסה בדפדפן, מבנה הקלאסים, וההתמודדות עם אילוצי טלפון.</p>
+
+<div class="intro-section">
+<h3>מה המערכת עושה</h3>
+<ul>
+<li>אזרח מעלה תמונה של נזק כביש.</li>
+<li>הזיהוי הראשוני רץ <strong>בדפדפן של הטלפון</strong> (YOLOv8n ב-onnxruntime-web).</li>
+<li>המערכת שולחת את התוצאות לשרת, שם agent layer (LangGraph + RAG + LLM) מחליט את סיווג הטיפול.</li>
+<li>לפני כל verdict &quot;urgent&quot; או &quot;human_review&quot; - אישור אנושי באישיה.</li>
+<li>Deterministic summary לאזרח: מה זוהה, כמה המודל בטוח, חומרת הבעיה, הצעד הבא.</li>
+</ul>
+</div>
+
+<div class="intro-section">
+<h3>מודל הזיהוי — YOLOv8n על RDD2022</h3>
+<table class="intro-table">
+<thead><tr><th>Code</th><th>שם</th><th>הסבר</th><th>חומרה טיפוסית</th></tr></thead>
+<tbody>
+<tr><td><code>D00</code></td><td>Longitudinal crack</td><td>סדק לאורך ציר הנסיעה - ממרטף או תזוזה תרמית.</td><td>בינונית</td></tr>
+<tr><td><code>D10</code></td><td>Transverse crack</td><td>סדק רוחבי (ניצב לציר הנסיעה).</td><td>בינונית</td></tr>
+<tr><td><code>D20</code></td><td>Alligator crack</td><td>רשת סדקים כמו קשקשי תנין - עייפות חומר, סימן מקדים למהמורה.</td><td>גבוהה</td></tr>
+<tr><td><code>D40</code></td><td>Pothole</td><td>מהמורה, חור באספלט - סיכון בטיחותי מיידי.</td><td>קריטית</td></tr>
+</tbody>
+</table>
+<p><strong>למה רק 4 קלאסים</strong> מתוך 11 של RDD2022: actionable (רק אלו דורשים פעולה עירונית), model size (YOLOv8n קטן - צריך head קצר כדי לרוץ בדפדפן), class separability (4 קלאסים ויזואלית שונים).</p>
+</div>
+
+<div class="intro-section">
+<h3>פריסה בדפדפן — אילוצים ופתרונות</h3>
+<table class="intro-table">
+<thead><tr><th>אילוץ</th><th>פתרון</th></tr></thead>
+<tbody>
+<tr><td>זיכרון מוגבל (500MB-2GB בטלפון)</td><td>YOLOv8n בלבד (~6MB ONNX לאחר INT8 quantization).</td></tr>
+<tr><td>CPU חלש (אין GPU ייעודי בטלפון)</td><td>onnxruntime-web עם WASM backend + SIMD; תמונה מוקטנת ל-<code>imgsz=640</code> לפני inference.</td></tr>
+<tr><td>Cache cellular (4MB limit)</td><td>ONNX חד-קובצי (&lt;4MB) ולא shards של TF.js.</td></tr>
+<tr><td>Cold start איטי</td><td>ServiceWorker שומר את ה-ONNX אחרי טעינה ראשונה - כניסה שנייה &lt;500ms.</td></tr>
+<tr><td>אין GPU inference</td><td>WebGL backend כגיבוי כשזמין (מעט מכשירים).</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>הצינור — מהצילום ועד הפסיקה</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" style="max-width:100%;height:auto">
+  <rect x="10" y="10" width="620" height="120" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="320" y="28" text-anchor="middle" font-size="12" fill="#92400E" font-weight="700">browser (user&apos;s phone)</text>
+  <rect x="30" y="45" width="140" height="50" fill="#FFF" stroke="#92400E" stroke-width="1"/>
+  <text x="100" y="70" text-anchor="middle" font-size="11" fill="#111">camera / upload</text>
+  <rect x="190" y="45" width="140" height="50" fill="#FFF" stroke="#92400E" stroke-width="1"/>
+  <text x="260" y="70" text-anchor="middle" font-size="11" fill="#111">phash dedup</text>
+  <rect x="350" y="45" width="140" height="50" fill="#FFF" stroke="#92400E" stroke-width="1"/>
+  <text x="420" y="65" text-anchor="middle" font-size="11" fill="#111">YOLOv8n ONNX</text>
+  <text x="420" y="80" text-anchor="middle" font-size="9" fill="#6B7280">imgsz=640, INT8</text>
+  <rect x="510" y="45" width="100" height="50" fill="#FFF" stroke="#92400E" stroke-width="1"/>
+  <text x="560" y="70" text-anchor="middle" font-size="11" fill="#111">detections</text>
+  <text x="560" y="82" text-anchor="middle" font-size="9" fill="#6B7280">+ confidences</text>
+  <path d="M 320 135 L 320 165" stroke="#111" stroke-width="2" marker-end="url(#ar_rg)"/>
+  <defs><marker id="ar_rg" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#111"/></marker></defs>
+  <rect x="10" y="170" width="620" height="100" fill="#DBEAFE" stroke="#2563EB" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="320" y="188" text-anchor="middle" font-size="12" fill="#1E40AF" font-weight="700">server (FastAPI + LangGraph)</text>
+  <rect x="30" y="205" width="110" height="50" fill="#FFF" stroke="#1E40AF" stroke-width="1"/>
+  <text x="85" y="230" text-anchor="middle" font-size="11" fill="#111">signal extractor</text>
+  <rect x="160" y="205" width="110" height="50" fill="#FFF" stroke="#1E40AF" stroke-width="1"/>
+  <text x="215" y="230" text-anchor="middle" font-size="11" fill="#111">RAG retriever</text>
+  <rect x="290" y="205" width="110" height="50" fill="#FFF" stroke="#1E40AF" stroke-width="1"/>
+  <text x="345" y="220" text-anchor="middle" font-size="11" fill="#111">Decision</text>
+  <text x="345" y="240" text-anchor="middle" font-size="9" fill="#6B7280">urgent/standard/human</text>
+  <rect x="420" y="205" width="110" height="50" fill="#FFF" stroke="#1E40AF" stroke-width="1"/>
+  <text x="475" y="230" text-anchor="middle" font-size="11" fill="#111">approval gate</text>
+  <rect x="550" y="205" width="80" height="50" fill="#FFF" stroke="#1E40AF" stroke-width="1"/>
+  <text x="590" y="230" text-anchor="middle" font-size="11" fill="#111">summary</text>
+</svg>
+</div>
+</div>
+
+<div class="intro-section">
+<h3>Deduplication — phash floor</h3>
+<p>לפני שליחת כל תמונה ל-inference, המערכת מחשבת <strong>perceptual hash (phash)</strong>: וקטור binary של 64 bits שמייצג את המבנה הכללי של התמונה (DCT על גרסת luma מקטן).</p>
+<ul>
+<li>אם יש תמונה קיימת בקטלוג עם <code>hamming_distance &lt; phash_floor</code> בתוך רדיוס גאוגרפי → <code>known_image</code> verdict.</li>
+<li>אין סיבה להריץ YOLO על אותו נזק פעמיים מאותה נקודה.</li>
+<li>חוסך זמן ו-battery של הטלפון.</li>
+</ul>
+</div>
+
+<div class="intro-section">
+<h3>שאלות ליבה שכדאי להכין עבור הפרויקט הזה</h3>
+<ul>
+<li><strong>YOLOv8n vs YOLOv8s:</strong> למה nano ולא small? (רוחב פס, מהירות, זיכרון בטלפון.)</li>
+<li><strong>onnxruntime-web vs TF.js:</strong> למה ONNX? (ייצוא ישיר מ-ultralytics, single-file, אותו runtime בשרת ובדפדפן.)</li>
+<li><strong>INT8 quantization של YOLO:</strong> איך משפיע על mAP? איזה calibration set השתמשת?</li>
+<li><strong>phash:</strong> מה זה ולמה עדיף על MD5? איך handle shift קל של הזווית?</li>
+<li><strong>RDD2022:</strong> למה 4 קלאסים ולא יותר? מהו dataset bias של Japan?</li>
+<li><strong>Cold start בדפדפן:</strong> איך ServiceWorker עוזר?</li>
+<li><strong>Agent + CV:</strong> איך הפלטים של YOLO מתורגמים לפרומפט של LangGraph?</li>
+</ul>
+</div>
+
+  </div>
+</section>
+<section class="slide" data-idx="-0.05" data-page="intro6">
+  <div class="entry-head"><h2>פרויקט Beirut Street View — Urban Scene Parsing</h2></div>
+  <div class="intro-body">
+
+<p class="intro-toc-note">Notebook pipeline שלוקח <strong>43,611 תמונות Mapillary</strong> של בירות, לבנון (2014-2024) ומייצר: סיווג נזק מבנים, סגמנטציה סמנטית, מפות ירוק, ניתוח שינוי לפני/אחרי פיצוץ נמל 4.8.2020, ו-3D dataset browser. <strong>המיקוד של הדף הזה:</strong> 3 מודלי CV שעובדים בפרויקט והאופן שבו הם מוזמנים יחד.</p>
+
+<div class="intro-section">
+<h3>מה המערכת עושה</h3>
+<ol>
+<li><strong>CLIP embeddings</strong> לכל תמונה. פנורמות עוברות cubemap unwrap ל-4 פנים פרספקטיבות קודם.</li>
+<li><strong>SegFormer-Cityscapes</strong> - semantic segmentation, מוציא פרופורציות של <code>vegetation_frac</code>, <code>sky_frac</code>, <code>road_frac</code>, <code>building_frac</code>, <code>terrain_frac</code>.</li>
+<li><strong>Damage classifier</strong> (Approach A) - CLIP + Logistic Regression, 5-fold GroupKFold CV (sequence-aware), AUC=0.901, KS=0.666.</li>
+<li><strong>Metadata-only Random Forest</strong> (Approach B) - lat/lon/altitude/time/density. בדיקה: האם CLIP באמת מוסיף מעל מטא-דאטה?</li>
+<li><strong>Greenery analysis</strong> - מפת עיר, שינוי שנתי, לפני/אחרי הפיצוץ.</li>
+<li><strong>CLIP + FAISS similarity search</strong> - &quot;מצא תמונות שנראות כמו זו&quot;.</li>
+<li><strong>3D dataset browser</strong> - HTML אחד עצמאי עם 2D Leaflet + 3D Plotly + sidebar filters.</li>
+</ol>
+</div>
+
+<div class="intro-section">
+<h3>3 מודלי CV - מה כל אחד עושה</h3>
+<table class="intro-table">
+<thead><tr><th>מודל</th><th>מה הוא מייצר</th><th>שימוש בפרויקט</th></tr></thead>
+<tbody>
+<tr><td><code>OpenCLIP ViT-B/32</code></td><td>Embedding 512D לכל תמונה</td><td>Classifier של נזק (Approach A) + FAISS similarity search</td></tr>
+<tr><td><code>SegFormer-b0 (Cityscapes)</code></td><td>Per-pixel classification ל-19 קטגוריות</td><td>מאגד <code>vegetation_frac</code>, <code>sky_frac</code>, <code>road_frac</code>, <code>building_frac</code></td></tr>
+<tr><td><code>py360convert</code> (לא מודל)</td><td>Equirectangular → Cubemap</td><td>Preprocessing לפני CLIP על פנורמות</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>טיפול ב-Mapillary panoramas - cubemap unwrap</h3>
+<div class="intro-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" style="max-width:100%;height:auto">
+  <rect x="10" y="30" width="200" height="110" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="110" y="55" text-anchor="middle" font-size="11" fill="#92400E" font-weight="700">Equirectangular</text>
+  <text x="110" y="75" text-anchor="middle" font-size="10" fill="#92400E">panorama 360°</text>
+  <text x="110" y="95" text-anchor="middle" font-size="9" fill="#6B7280">8192 × 4096 px</text>
+  <text x="110" y="110" text-anchor="middle" font-size="9" fill="#6B7280">stretch בקטבים</text>
+  <path d="M 215 90 L 245 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar_beirut)"/>
+  <defs><marker id="ar_beirut" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#111"/></marker></defs>
+  <rect x="250" y="30" width="110" height="110" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="305" y="55" text-anchor="middle" font-size="11" fill="#1E40AF" font-weight="700">py360convert</text>
+  <text x="305" y="75" text-anchor="middle" font-size="10" fill="#1E40AF">e2c()</text>
+  <text x="305" y="95" text-anchor="middle" font-size="9" fill="#6B7280">face_w=512</text>
+  <path d="M 365 90 L 395 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar_beirut)"/>
+  <g>
+    <rect x="400" y="40" width="50" height="50" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="425" y="70" text-anchor="middle" font-size="10" fill="#166534">F</text>
+    <rect x="455" y="40" width="50" height="50" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="480" y="70" text-anchor="middle" font-size="10" fill="#166534">R</text>
+    <rect x="400" y="95" width="50" height="50" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="425" y="125" text-anchor="middle" font-size="10" fill="#166534">B</text>
+    <rect x="455" y="95" width="50" height="50" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="480" y="125" text-anchor="middle" font-size="10" fill="#166534">L</text>
+  </g>
+  <path d="M 510 90 L 540 90" stroke="#111" stroke-width="1.5" marker-end="url(#ar_beirut)"/>
+  <rect x="545" y="50" width="90" height="70" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="590" y="80" text-anchor="middle" font-size="11" fill="#991B1B" font-weight="700">CLIP</text>
+  <text x="590" y="100" text-anchor="middle" font-size="10" fill="#991B1B">mean(4 embeds)</text>
+</svg>
+</div>
+<p>Up ו-Down (שמיים, כביש) מדולגים כי אין בהם מבנים. 4 פנים × CLIP → mean pooling → וקטור 512D יחיד לפנורמה.</p>
+</div>
+
+<div class="intro-section">
+<h3>Damage classifier - CLIP + Logistic Regression</h3>
+<table class="intro-table">
+<thead><tr><th>מרכיב</th><th>פרטים</th></tr></thead>
+<tbody>
+<tr><td>Features</td><td>CLIP embedding 512D לכל תמונה (לאחר cubemap unwrap לפנורמות)</td></tr>
+<tr><td>Labels</td><td>~500 תמונות labeled נזק + 43,000 לא-labeled (treated as negatives ב-semi-supervised fashion)</td></tr>
+<tr><td>Classifier</td><td>Logistic Regression (sklearn) עם L2 regularization</td></tr>
+<tr><td>Cross-validation</td><td><strong>GroupKFold 5-fold, group=sequence_id</strong> - תמונות באותו Mapillary sequence כמעט זהות ומייצרות leakage ב-KFold רגיל</td></tr>
+<tr><td>Metrics</td><td>AUC = 0.901, KS = 0.666 (מבחן Kolmogorov-Smirnov - הפרדת התפלגויות חיוביות/שליליות)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="intro-section">
+<h3>למה GroupKFold ולא KFold רגיל</h3>
+<p>Mapillary &quot;sequences&quot; הן רצפי תמונות מאותה נסיעה. תמונה במטר מרחק מהקודמת כמעט זהה. אם KFold רגיל יפצל sequence בין train ל-test → <strong>data leakage</strong> (המודל &quot;זוכר&quot; את התמונה האחורית שלה במאגר האימון).</p>
+<ul>
+<li><strong>GroupKFold:</strong> כל sequence שלמה נשארת ב-train או ב-test, לא מפוצלת.</li>
+<li>AUC עם KFold רגיל: ~0.98 (מזויף).</li>
+<li>AUC עם GroupKFold: 0.901 (האמיתי, מייצג ביצועים על נסיעות חדשות).</li>
+</ul>
+<p>זה מקרה ספציפי של הכלל הכללי: <strong>כשיש &quot;קבוצות&quot; בדאטה שנוצרות מאותה יחידה פיזית/זמנית, שמור אותן יחד בחלוקה.</strong></p>
+</div>
+
+<div class="intro-section">
+<h3>Greenery analysis עם SegFormer</h3>
+<p>SegFormer-Cityscapes הוא ViT-based segmentation model שאומן על 5,000 תמונות עירוניות עם 19 קלאסים. המאפיין המרכזי: <strong>self-attention מהשכבה הראשונה</strong> - שדה קליטה גלובלי.</p>
+<p>בפרויקט:</p>
+<ul>
+<li>לכל תמונה: <code>mask = segformer(image)</code></li>
+<li><code>vegetation_frac = ((mask == VEG_ID) | (mask == TERRAIN_ID)).mean()</code></li>
+<li>מפת עיר-שלמה של ירוק, year-over-year trend, היסטוגרמה לפני/אחרי 4.8.2020 בתוך 1 ק&quot;מ מהנמל.</li>
+</ul>
+<p><strong>ממצא מעניין:</strong> אחרי הפיצוץ <em>יותר</em> ירוק באזור הנמל - שטחים שנהרסו ונטשו חזרו להיות מכוסים צמחייה ספונטנית.</p>
+</div>
+
+<div class="intro-section">
+<h3>שאלות ליבה שכדאי להכין עבור הפרויקט הזה</h3>
+<ul>
+<li><strong>Cubemap unwrap:</strong> מה זה equirectangular? למה CLIP לא עובד עליו ישירות?</li>
+<li><strong>CLIP + LogReg:</strong> למה זה עדיף על fine-tune של ResNet-50 כאן?</li>
+<li><strong>GroupKFold:</strong> מה זה leakage? איך GroupKFold מונע אותו?</li>
+<li><strong>SegFormer vs U-Net/DeepLab:</strong> מה היתרון של transformer לסגמנטציה?</li>
+<li><strong>Cityscapes vs ADE20K:</strong> למה Cityscapes מתאים פה יותר?</li>
+<li><strong>Approach A vs B:</strong> איך יודעים שהMLP מוסיף ערך מעל מטא-דאטה? (Pearson + top-K overlap.)</li>
+<li><strong>AUC vs KS:</strong> מה כל מדד מודד? למה משתמשים בשניהם?</li>
+<li><strong>Greenery trend:</strong> איך מבחינים שינוי אמיתי בירוק מרעש סטטיסטי?</li>
+</ul>
+</div>
+
+  </div>
+</section>
 <section class="slide page-of-questions" data-page="1"><div class="page-header-strip">שאלות 1–10</div><article class="question" data-idx="0" data-correct="0" data-qid="CV-CN-001"><div class="q-num">שאלה 1</div><h3 class="q-title">מהו kernel ברשת קונבולוציה</h3><div class="question-prompt">מהו kernel (נקרא גם filter) ברשת קונבולוציה?</div><div class="options-grid"><div class="option" data-idx="0" role="button" tabindex="0"><span class="opt-label">א</span><div class="opt-content">מטריצת משקלים קטנה (לרוב 3×3 או 5×5) שמחליקה על פני התמונה.</div></div><div class="option" data-idx="1" role="button" tabindex="0"><span class="opt-label">ב</span><div class="opt-content">שכבה שלמה ברשת. התנהגות זו משתנה בגרסאות מאוחרות יותר.</div></div><div class="option" data-idx="2" role="button" tabindex="0"><span class="opt-label">ג</span><div class="opt-content">הפונקציה שמקבלת החלטה בסוף הרשת. תקף לתמונות בגודל 640 פיקסלים ומעלה.</div></div><div class="option" data-idx="3" role="button" tabindex="0"><span class="opt-label">ד</span><div class="opt-content">מאגר האימון של הרשת. תלוי האם משתמשים במשקלים מאומנים מראש או באימון מאפס.</div></div></div><details class="solution"><summary>הצג פתרון מלא</summary><div class="sol-body"><div class="sol-answer"><p>ה-kernel הוא מטריצת משקלים קטנה שלומדים באימון. בקונבולוציה הוא מחליק (convolves) על כל מיקום בתמונה. בכל מיקום מחשבים מכפלה סקלרית בין המטריצה לאזור המקביל בתמונה. התוצאה היא פיקסל יחיד במפת התכונות. המטרה: לזהות תבנית מקומית (קצה, פינה, טקסטורה) בכל מקום בתמונה.</p><br><p>גדלים נפוצים: 3×3 (הכי שימושי), 5×5, 7×7. ככל שהגרעין גדול יותר - הוא רואה אזור רחב יותר אבל מוסיף הרבה יותר פרמטרים.</p></div><div class="sol-gotchas"><strong>שים לב:</strong> באפיק RGB ה-kernel הוא בעצם 3×3×3 - לכל ערוץ צבע יש משקלים משלו.</div><div class="sol-followups"><strong>להעמקה:</strong> למה 3×3 הפך לסטנדרט? מה היתרון על 7×7 בודד?</div></div></details></article><article class="question" data-idx="1" data-correct="1" data-qid="CV-CN-002"><div class="q-num">שאלה 2</div><h3 class="q-title">מהי פעולת הקונבולוציה</h3><div class="question-prompt">איך מתבצעת פעולת הקונבולוציה בין kernel בגודל 3×3 לתמונה?</div><div class="options-grid"><div class="option" data-idx="0" role="button" tabindex="0"><span class="opt-label">א</span><div class="opt-content">מכפילים כל פיקסל בתמונה במשקל הראשון של הגרעין.</div></div><div class="option" data-idx="1" role="button" tabindex="0"><span class="opt-label">ב</span><div class="opt-content">מזיזים את הגרעין על פני התמונה, ובכל מיקום מחשבים סכום מכפלות (element-wise) בין תשעת התאים של הגרעין לתשעת הפיקסלים שמתחתיו.</div></div><div class="option" data-idx="2" role="button" tabindex="0"><span class="opt-label">ג</span><div class="opt-content">מסדרים את התמונה כווקטור ומכפילים אותה במטריצה. נכון כשקבוצת האימון קטנה; בקבוצה גדולה ההתנהגות שונה. נכון יותר כשהמאגר מכיל יותר מעשרת אלפים תמונות.</div></div><div class="option" data-idx="3" role="button" tabindex="0"><span class="opt-label">ד</span><div class="opt-content">מחשבים את הממוצע של כל הפיקסלים בתמונה.</div></div></div><details class="solution"><summary>הצג פתרון מלא</summary><div class="sol-body"><div class="sol-answer"><p>הקונבולוציה בפועל היא לולאה כפולה: הגרעין זז על כל מיקום (x, y) בתמונה, ובכל מיקום: לוקחים את חלון 3×3 של הפיקסלים סביב (x, y), מכפילים אותם element-wise במשקלי הגרעין, ומסכמים. מוסיפים הטיה (bias), מעבירים דרך פונקציית אקטיבציה (ReLU), ומקבלים פיקסל אחד במפת התכונות.</p><br><p>אם התמונה 32×32 והגרעין 3×3 בלי ריפוד - מפת התכונות תצא בגודל 30×30 (מאבדים שורה/עמודה בכל קצה).</p></div><pre class="code"># pseudo-code של קונבולוציה
 for y in range(H-2):
   for x in range(W-2):
@@ -1843,15 +2166,20 @@ distances, indices = index.search(query_emb, k=10)  # top 10 similar</pre><br><p
     toc.innerHTML = '';
     // Show all intro slides at top
     slides.forEach(function(s, idx) {
-      if (s.dataset.page !== 'intro' && s.dataset.page !== 'intro2' && s.dataset.page !== 'intro3') return;
+      if (!s.dataset.page || !s.dataset.page.startsWith('intro')) return;
       var introLi = document.createElement('div');
       introLi.className = 'drawer-intro-link';
       var aIntro = document.createElement('a');
       aIntro.href = '#';
-      var introLabel = 'מדריך ההכנה';
-      if (s.dataset.page === 'intro2') introLabel = 'פרויקט Turkey Footfall';
-      else if (s.dataset.page === 'intro3') introLabel = 'פרויקט Real-Time CV Object Tracking';
-      aIntro.textContent = introLabel;
+      var introLabels = {
+        'intro':  'מדריך ההכנה',
+        'intro2': 'פרויקט Turkey Footfall',
+        'intro3': 'פרויקט Real-Time CV Object Tracking',
+        'intro4': 'פרויקט IGDB-PS-Finder',
+        'intro5': 'פרויקט RoadGuard',
+        'intro6': 'פרויקט Beirut Street View'
+      };
+      aIntro.textContent = introLabels[s.dataset.page] || 'פרויקט';
       if (state.current === idx) aIntro.classList.add('active');
       aIntro.addEventListener('click', function(e) { e.preventDefault(); closeDrawer(); go(idx); });
       introLi.appendChild(aIntro);
